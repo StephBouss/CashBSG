@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/landing/Reveal";
 import logoIcon from "@/assets/logo-icon.png";
 import { plans, priceFormatter, totalValeur } from "@/components/landing/pricingData";
+import { PlanPriceBlock } from "@/components/landing/PlanPriceBlock";
 
 const testimonials = [
   { name: "Aminata Diallo", job: "Entrepreneur", text: "Grâce à Iwadu Cash, j'épargne chaque mois sans effort. En 3 mois j'ai atteint mon fonds d'urgence." },
@@ -136,175 +137,71 @@ export function LandingSocialProof() {
         </Reveal>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto relative z-10 items-start">
-          {plans.map((plan, planIndex) => {
-            const valeurTotale = totalValeur(plan.items);
-            const reduction = plan.prixBarre
-              ? Math.round((1 - plan.prixAppel / plan.prixBarre) * 100)
-              : null;
-
-            return (
-              <Reveal key={plan.key} delay={planIndex * 140}>
-                <div
-                  className={`rounded-3xl overflow-hidden transition-transform duration-300 relative h-full flex flex-col ${
-                    plan.featured ? "lg:-translate-y-3 hover:lg:-translate-y-4" : "hover:-translate-y-1.5"
-                  }`}
-                  style={{
-                    background: plan.featured
-                      ? "linear-gradient(160deg, #0F2D22 0%, #0B1F2E 100%)"
-                      : "rgba(255,255,255,0.96)",
-                    backdropFilter: "blur(40px)",
-                    border: plan.featured ? "2px solid #34D399" : "1px solid rgba(16,185,129,0.3)",
-                    boxShadow: plan.featured
-                      ? "0 44px 110px rgba(16,185,129,0.4), 0 8px 32px rgba(0,0,0,0.35)"
-                      : "0 32px 80px rgba(0,0,0,0.22)",
-                  }}
-                >
-                  {plan.featured && (
-                    <div
-                      className="absolute top-0 right-0 px-4 py-1.5 rounded-bl-2xl text-xs font-semibold text-white"
-                      style={{ background: "linear-gradient(135deg, #F59E0B, #D97706)" }}
-                    >
-                      👑 Le plus populaire
-                    </div>
-                  )}
-
+          {plans.map((plan, planIndex) => (
+            <Reveal key={plan.key} delay={planIndex * 140}>
+              <div
+                className={`rounded-3xl overflow-hidden transition-transform duration-300 relative h-full flex flex-col ${
+                  plan.featured ? "lg:-translate-y-3 hover:lg:-translate-y-4" : "hover:-translate-y-1.5"
+                }`}
+                style={{
+                  background: plan.featured
+                    ? "linear-gradient(160deg, #FDE9C8 0%, #FBCB6B 100%)"
+                    : "rgba(255,255,255,0.96)",
+                  backdropFilter: "blur(40px)",
+                  border: plan.featured ? "2px solid #F59E0B" : "1px solid rgba(16,185,129,0.3)",
+                  boxShadow: plan.featured
+                    ? "0 44px 110px rgba(245,158,11,0.35), 0 8px 32px rgba(0,0,0,0.15)"
+                    : "0 32px 80px rgba(0,0,0,0.22)",
+                }}
+              >
+                {plan.featured && (
                   <div
-                    className="px-8 py-6 border-b"
-                    style={{ borderColor: plan.featured ? "rgba(52,211,153,0.25)" : "rgba(16,185,129,0.15)" }}
+                    className="absolute top-0 right-0 px-4 py-1.5 rounded-bl-2xl text-xs font-semibold text-white"
+                    style={{ background: "linear-gradient(135deg, #F59E0B, #D97706)" }}
                   >
-                    <p
-                      className="font-headings font-semibold"
-                      style={{ color: plan.featured ? "#34D399" : "#10B981", fontSize: "22px" }}
-                    >
-                      {plan.title}
-                    </p>
-                    <p
-                      className="text-xs mt-1"
-                      style={{ color: plan.featured ? "rgba(255,255,255,0.55)" : undefined }}
-                    >
-                      {!plan.featured && <span className="text-muted-foreground">{plan.subtitle}</span>}
-                      {plan.featured && plan.subtitle}
-                    </p>
+                    👑 Le plus populaire
                   </div>
+                )}
 
-                  <div className="px-8 py-8 flex-1 flex flex-col">
-                    <div className="flex flex-col gap-3">
-                      {plan.items.map((item) => (
-                        <div key={item.label} className="flex items-start justify-between gap-3">
-                          <div className="flex items-start gap-2">
-                            <Icon
-                              i="check-circle"
-                              size={14}
-                              style={{ color: plan.featured ? "#34D399" : "#10B981", flexShrink: 0, marginTop: "2px" }}
-                            />
-                            <p
-                              className="text-sm"
-                              style={{ color: plan.featured ? "rgba(255,255,255,0.85)" : "var(--color-ink)", opacity: plan.featured ? 1 : 0.8 }}
-                            >
-                              {item.label}
-                            </p>
-                          </div>
-                          {!plan.free && (
-                            <p
-                              className="text-xs font-medium flex-shrink-0 whitespace-nowrap"
-                              style={{ color: plan.featured ? "rgba(255,255,255,0.45)" : undefined }}
-                            >
-                              <span className={plan.featured ? "" : "text-muted-foreground"}>
-                                {priceFormatter.format(item.valeur)}
-                              </span>
-                            </p>
-                          )}
-                        </div>
-                      ))}
+                <div
+                  className="px-8 py-6 border-b"
+                  style={{ borderColor: plan.featured ? "rgba(180,83,9,0.2)" : "rgba(16,185,129,0.15)" }}
+                >
+                  <p
+                    className="font-headings font-semibold"
+                    style={{ color: plan.featured ? "#B45309" : "#10B981", fontSize: "22px" }}
+                  >
+                    {plan.title}
+                  </p>
+                  <p className="text-xs mt-1 text-muted-foreground">{plan.subtitle}</p>
+                </div>
+
+                <div className="px-8 py-8 flex-1 flex flex-col">
+                  <div className="mt-auto">
+                    <div className="mb-6">
+                      <PlanPriceBlock plan={plan} />
                     </div>
 
-                    <div className="mt-auto">
-                      {!plan.free && (
-                        <div
-                          className="py-3 px-4 rounded-lg mt-6 mb-6"
-                          style={{
-                            background: plan.featured ? "rgba(52,211,153,0.12)" : "rgba(16,185,129,0.08)",
-                            border: plan.featured ? "1px solid rgba(52,211,153,0.25)" : "1px solid rgba(16,185,129,0.15)",
-                          }}
-                        >
-                          <div className="flex items-center justify-between">
-                            <p
-                              className="text-sm font-semibold"
-                              style={{ color: plan.featured ? "white" : "var(--color-ink)" }}
-                            >
-                              Valeur totale
-                            </p>
-                            <p className="text-base font-semibold line-through" style={{ color: plan.featured ? "#34D399" : "#10B981" }}>
-                              {priceFormatter.format(valeurTotale)} FCFA
-                            </p>
-                          </div>
-                        </div>
-                      )}
+                    <Link
+                      to="/signup"
+                      className="block text-center w-full py-4 rounded-xl text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.02] active:scale-95"
+                      style={
+                        plan.featured
+                          ? { background: "linear-gradient(135deg, #F59E0B, #D97706)", boxShadow: "0 8px 32px rgba(245,158,11,0.4)" }
+                          : { background: "linear-gradient(135deg, #10B981, #059669)", boxShadow: "0 8px 32px rgba(16,185,129,0.32)" }
+                      }
+                    >
+                      {plan.free ? "Commencer gratuitement" : "Créer mon compte gratuitement"}
+                    </Link>
 
-                      <div className="text-center mb-6 mt-6">
-                        {plan.free ? (
-                          <p className="font-headings font-semibold" style={{ fontSize: "44px", lineHeight: 1 }}>
-                            <span style={{ color: "#10B981" }}>Gratuit</span>
-                          </p>
-                        ) : (
-                          <>
-                            {reduction !== null && plan.prixBarre ? (
-                              <div className="flex items-center justify-center gap-2 mb-1">
-                                <span className="text-sm line-through" style={{ color: "rgba(255,255,255,0.45)" }}>
-                                  {priceFormatter.format(plan.prixBarre)} FCFA
-                                </span>
-                                <span
-                                  className="text-xs font-semibold px-2 py-0.5 rounded-full text-white"
-                                  style={{ background: "linear-gradient(135deg, #F59E0B, #D97706)" }}
-                                >
-                                  -{reduction}%
-                                </span>
-                              </div>
-                            ) : (
-                              <p
-                                className="text-sm font-medium mb-1"
-                                style={{ color: plan.featured ? "rgba(255,255,255,0.6)" : undefined }}
-                              >
-                                <span className={plan.featured ? "" : "text-muted-foreground"}>
-                                  Aujourd&apos;hui, à partir de
-                                </span>
-                              </p>
-                            )}
-                            <p
-                              className="font-headings font-semibold"
-                              style={{ fontSize: "38px", lineHeight: 1, color: plan.featured ? "white" : "var(--color-ink)" }}
-                            >
-                              <span style={{ color: plan.featured ? "#34D399" : "#10B981" }}>
-                                {priceFormatter.format(plan.prixAppel)}
-                              </span>
-                            </p>
-                            <p
-                              className="text-sm mt-1"
-                              style={{ color: plan.featured ? "rgba(255,255,255,0.55)" : undefined }}
-                            >
-                              <span className={plan.featured ? "" : "text-muted-foreground"}>FCFA/mois</span>
-                            </p>
-                          </>
-                        )}
-                      </div>
-
-                      <Link
-                        to="/signup"
-                        className="block text-center w-full py-4 rounded-xl text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.02] active:scale-95"
-                        style={
-                          plan.featured
-                            ? { background: "linear-gradient(135deg, #F59E0B, #D97706)", boxShadow: "0 8px 32px rgba(245,158,11,0.4)" }
-                            : { background: "linear-gradient(135deg, #10B981, #059669)", boxShadow: "0 8px 32px rgba(16,185,129,0.32)" }
-                        }
-                      >
-                        {plan.free ? "Commencer gratuitement" : "Créer mon compte gratuitement"}
-                      </Link>
-                    </div>
+                    <button type="button" className="block text-center w-full mt-3 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                      Voir le détail des fonctionnalités →
+                    </button>
                   </div>
                 </div>
-              </Reveal>
-            );
-          })}
+              </div>
+            </Reveal>
+          ))}
         </div>
       </GlassSection>
 
