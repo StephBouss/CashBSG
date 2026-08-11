@@ -3,12 +3,12 @@ import { useCreateUpgradeRequest, usePendingUpgradeRequest } from "@/hooks/useUp
 import { usePlanCatalog } from "@/hooks/usePlanCatalog";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Icon } from "@/components/ui/Icon";
-import { PLAN_LABELS, PLAN_PRICES, PLAN_ORDER, planFeatureList, upgradeOptions } from "@/lib/plan";
+import { PLAN_LABELS, PLAN_ORDER, planFeatureList, upgradeOptions } from "@/lib/plan";
 
 export default function UpgradePage() {
   const { data: profile } = useProfile();
   const { data: pendingRequest, isLoading: loadingPending } = usePendingUpgradeRequest();
-  const { data: catalog } = usePlanCatalog();
+  const { data: catalog, isLoading: loadingCatalog, isError: catalogError } = usePlanCatalog();
   const createRequest = useCreateUpgradeRequest();
 
   if (!profile) return null;
@@ -53,7 +53,20 @@ export default function UpgradePage() {
         </GlassCard>
       )}
 
-      {options.length === 0 ? (
+      {catalogError ? (
+        <GlassCard className="p-8 text-center">
+          <Icon i="alert-triangle" size={28} style={{ color: "#EF4444" }} className="mx-auto mb-3" />
+          <p className="text-sm text-foreground">
+            Les offres ne sont pas disponibles pour le moment. Réessayez dans un instant.
+          </p>
+        </GlassCard>
+      ) : loadingCatalog || !catalog ? (
+        <div className="grid gap-5" style={{ gridTemplateColumns: `repeat(${Math.max(options.length, 1)}, minmax(0, 1fr))` }}>
+          {options.map((plan) => (
+            <GlassCard key={plan} className="p-6 h-56 animate-pulse" />
+          ))}
+        </div>
+      ) : options.length === 0 ? (
         <GlassCard className="p-8 text-center">
           <Icon i="check-circle" size={28} style={{ color: "#10B981" }} className="mx-auto mb-3" />
           <p className="text-sm text-foreground">
@@ -62,33 +75,37 @@ export default function UpgradePage() {
         </GlassCard>
       ) : (
         <div className="grid gap-5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-          {options.map((plan) => (
-            <GlassCard key={plan} className="p-6 flex flex-col">
-              <p className="font-headings font-semibold text-foreground" style={{ fontSize: "18px" }}>
-                {PLAN_LABELS[plan]}
-              </p>
-              <p className="text-sm mt-1" style={{ color: "#10B981" }}>
-                {PLAN_PRICES[plan]}
-              </p>
-              <ul className="flex flex-col gap-2 my-5 flex-1">
-                {planFeatureList(plan).map((perk) => (
-                  <li key={perk} className="flex items-start gap-2 text-sm text-foreground">
-                    <Icon i="check" size={14} style={{ color: "#10B981", marginTop: "3px", flexShrink: 0 }} />
-                    <span>{perk}</span>
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                disabled={!!pendingRequest || loadingPending || createRequest.isPending}
-                onClick={() => createRequest.mutate({ currentPlan: profile.plan, requestedPlan: plan })}
-                className="w-full px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-transform duration-200 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
-                style={{ background: "linear-gradient(135deg, #7C3AED, #4F46E5)", boxShadow: "0 8px 24px rgba(124,58,237,0.3)" }}
-              >
-                Passer à {PLAN_LABELS[plan]}
-              </button>
-            </GlassCard>
-          ))}
+          {options.map((plan) => {
+            const entry = catalog.find((c) => c.plan === plan);
+            if (!entry) return null;
+            return (
+              <GlassCard key={plan} className="p-6 flex flex-col">
+                <p className="font-headings font-semibold text-foreground" style={{ fontSize: "18px" }}>
+                  {PLAN_LABELS[plan]}
+                </p>
+                <p className="text-sm mt-1" style={{ color: "#10B981" }}>
+                  {entry.priceDisplay}
+                </p>
+                <ul className="flex flex-col gap-2 my-5 flex-1">
+                  {planFeatureList(entry).map((perk) => (
+                    <li key={perk} className="flex items-start gap-2 text-sm text-foreground">
+                      <Icon i="check" size={14} style={{ color: "#10B981", marginTop: "3px", flexShrink: 0 }} />
+                      <span>{perk}</span>
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  disabled={!!pendingRequest || loadingPending || createRequest.isPending}
+                  onClick={() => createRequest.mutate({ currentPlan: profile.plan, requestedPlan: plan })}
+                  className="w-full px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-transform duration-200 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
+                  style={{ background: "linear-gradient(135deg, #7C3AED, #4F46E5)", boxShadow: "0 8px 24px rgba(124,58,237,0.3)" }}
+                >
+                  Passer à {PLAN_LABELS[plan]}
+                </button>
+              </GlassCard>
+            );
+          })}
         </div>
       )}
 

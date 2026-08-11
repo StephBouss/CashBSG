@@ -247,7 +247,22 @@ Deno.serve(async (req) => {
         .join(", ") || "aucun"
     }`;
 
-    const conversationHistory = (history ?? [])
+    // IC-006 — deux bornes sur l'historique transmis au fournisseur : 10
+    // messages maximum (déjà appliqué par le .limit(10) ci-dessus) ET 12 000
+    // caractères cumulés maximum, la plus restrictive des deux s'applique.
+    // `history` est trié du plus récent au plus ancien : on accumule depuis
+    // le plus récent et on s'arrête avant de dépasser la limite, sans jamais
+    // couper un message en deux (troncature par message entier).
+    const MAX_HISTORY_CHARS = 12000;
+    const boundedHistory: { role: string; content: string }[] = [];
+    let historyChars = 0;
+    for (const m of history ?? []) {
+      if (historyChars + m.content.length > MAX_HISTORY_CHARS) break;
+      boundedHistory.push(m);
+      historyChars += m.content.length;
+    }
+
+    const conversationHistory = boundedHistory
       .reverse()
       .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
 

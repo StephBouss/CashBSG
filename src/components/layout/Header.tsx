@@ -51,7 +51,7 @@ export function Header({ onOpenMenu }: HeaderProps) {
           type="button"
           aria-label="Ouvrir le menu"
           onClick={onOpenMenu}
-          className="flex md:hidden items-center justify-center w-9 h-9 rounded-lg flex-shrink-0"
+          className="flex md:hidden items-center justify-center w-11 h-11 rounded-lg flex-shrink-0"
           style={{ background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.6)", border: "1px solid rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.75)" }}
         >
           <Icon i="menu" size={16} />
@@ -167,7 +167,7 @@ export function Header({ onOpenMenu }: HeaderProps) {
           onClick={() => signOut()}
           title="Déconnexion"
           aria-label="Déconnexion"
-          className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+          className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0"
           style={{
             background: "rgba(239,68,68,0.1)",
             border: "1px solid rgba(239,68,68,0.25)",

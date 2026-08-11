@@ -16,7 +16,7 @@ const features = [
   { icon: "trending-up", title: "Gestion des revenus", desc: "Ajoutez toutes vos sources de revenus.", tooltip: "Centralisez tous vos revenus (salaire, freelance, revenus passifs) avec un suivi détaillé par source et par période." },
   { icon: "credit-card", title: "Dépenses", desc: "Suivez toutes vos charges.", tooltip: "Catégorisez et suivez vos dépenses en temps réel. Visualisez où va chaque franc avec des graphiques détaillés." },
   { icon: "calendar", title: "Échéances", desc: "Recevez des rappels automatiques.", tooltip: "Suivez chaque date limite depuis votre tableau de bord. Ne ratez plus aucune facture importante." },
-  { icon: "bar-chart-2", title: "Investissements", desc: "Suivez vos placements et leur évolution.", tooltip: "Gérez tous vos placements au même endroit. Suivez les performances et l'évolution en temps réel." },
+  { icon: "bar-chart-2", title: "Investissements", desc: "Enregistrez vos placements et leur valeur déclarée.", tooltip: "Centralisez tous vos placements au même endroit et suivez l'évolution du montant que vous y avez déclaré, mise à jour à chaque dépôt ou retrait que vous enregistrez." },
   { icon: "piggy-bank", title: "Épargne", desc: "Visualisez votre progression.", tooltip: "Fixez des règles d'épargne et visualisez votre fonds d'urgence croître chaque mois. Motivant et transparent." },
   { icon: "target", title: "Objectifs", desc: "Voiture, maison, voyage, fonds d'urgence…", tooltip: "Définissez vos objectifs financiers et suivez votre progression étape par étape." },
   { icon: "file-bar-chart", title: "Rapports", desc: "Graphiques et statistiques.", tooltip: "Générez des rapports complets avec graphiques, tendances et analyses de votre situation financière." },

@@ -6,7 +6,8 @@ import { useAiMessages, sendAdvisorMessage } from "@/hooks/useAiMessages";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
-import { AI_MESSAGE_QUOTA, effectivePlan } from "@/lib/plan";
+import { usePlanCatalog } from "@/hooks/usePlanCatalog";
+import { effectivePlan } from "@/lib/plan";
 
 const timeFormatter = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
@@ -15,14 +16,16 @@ export function AIAdvisorChat() {
   const queryClient = useQueryClient();
   const { data: profile } = useProfile();
   const { data: messages = [] } = useAiMessages();
+  const { data: catalog } = usePlanCatalog();
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // C3.1 — quota affiché côté front, dérivé des mêmes messages déjà chargés
-  // pour la conversation (la vraie limite est imposée côté serveur).
+  // IC-010 — quota affiché côté front dérivé du catalogue serveur
+  // (plan_catalog), plus d'une table dupliquée dans src/lib/plan.ts ; la
+  // vraie limite reste imposée côté serveur (consume_ai_quota).
   const plan = profile ? effectivePlan(profile.plan, profile.planExpiresAt) : "free";
-  const quotaLimit = AI_MESSAGE_QUOTA[plan];
+  const quotaLimit = catalog?.find((c) => c.plan === plan)?.aiQuota ?? 0;
   const usedThisMonth = useMemo(() => {
     const monthStart = startOfMonth(new Date());
     return messages.filter((m) => m.role === "user" && new Date(m.createdAt) >= monthStart).length;

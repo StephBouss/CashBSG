@@ -207,7 +207,7 @@ function PreferenceSelect<T extends { code: string; label: string; flag: string 
         <select
           value={pending}
           onChange={(e) => setPending(e.target.value)}
-          className="text-sm font-medium rounded-lg px-3 py-2 border outline-none flex-shrink-0 max-w-[160px]"
+          className="text-sm font-medium rounded-lg px-3 py-2.5 border outline-none flex-shrink-0 max-w-[160px]"
           style={{ background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.8)", borderColor: "rgba(0,0,0,0.1)", color: "var(--color-ink)" }}
         >
           {options.map((opt) => (
@@ -221,7 +221,7 @@ function PreferenceSelect<T extends { code: string; label: string; flag: string 
             type="button"
             onClick={handleValidate}
             disabled={saving}
-            className="text-xs font-semibold px-3 py-2 rounded-lg text-white disabled:opacity-60 whitespace-nowrap"
+            className="text-xs font-semibold px-3 py-2.5 rounded-lg text-white disabled:opacity-60 whitespace-nowrap"
             style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))" }}
           >
             {saving ? "…" : "Valider"}
@@ -348,7 +348,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={saveName}
                   disabled={savingName}
-                  className="flex-1 py-2 rounded-lg text-sm font-semibold text-white disabled:opacity-60"
+                  className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-60"
                   style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))" }}
                 >
                   {savingName ? "…" : "Valider"}
@@ -356,7 +356,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setEditingName(false)}
-                  className="flex-1 py-2 rounded-lg text-sm font-medium"
+                  className="flex-1 py-2.5 rounded-lg text-sm font-medium"
                   style={{ background: "rgba(0,0,0,0.06)", color: "var(--color-ink)" }}
                 >
                   Annuler
@@ -390,7 +390,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={saveWhatsapp}
                   disabled={savingWhatsapp}
-                  className="flex-1 py-2 rounded-lg text-sm font-semibold text-white disabled:opacity-60"
+                  className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-60"
                   style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))" }}
                 >
                   {savingWhatsapp ? "…" : "Valider"}
@@ -398,7 +398,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setEditingWhatsapp(false)}
-                  className="flex-1 py-2 rounded-lg text-sm font-medium"
+                  className="flex-1 py-2.5 rounded-lg text-sm font-medium"
                   style={{ background: "rgba(0,0,0,0.06)", color: "var(--color-ink)" }}
                 >
                   Annuler

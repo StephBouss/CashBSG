@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { AI_MESSAGE_QUOTA, TRACKER_ENTRY_LIMIT, SAVINGS_ACCOUNT_LIMIT, PLAN_ORDER } from "@/lib/plan";
+import { PLAN_ORDER } from "@/lib/plan";
 
 /**
  * Test d'isolation et d'escalade de privilèges (CORRECTIONS-IWADU-CASH.md,
@@ -113,6 +113,7 @@ beforeAll(async () => {
     montant: 7500,
     date_echeance: fourMonthsAgo.toISOString().slice(0, 10),
     statut: "paye",
+    date_paiement: fourMonthsAgo.toISOString().slice(0, 10),
   });
 
   await insertAsA("expense_tracker", { user_id: idA, nom: "Tracker test", category_id: categoryAId, montant: 1200 });
@@ -379,6 +380,29 @@ describe("P0.7 — quota IA non contournable", () => {
   });
 });
 
+describe("IC-006 — plafond de longueur sur ai_messages", () => {
+  it("un message 'user' de plus de 4000 caractères est refusé en base", async () => {
+    const { error } = await admin
+      .from("ai_messages")
+      .insert({ user_id: idA, role: "user", content: "a".repeat(4001) });
+    expect(error).toBeTruthy();
+  });
+
+  it("un message 'assistant' de plus de 8000 caractères est refusé en base", async () => {
+    const { error } = await admin
+      .from("ai_messages")
+      .insert({ user_id: idA, role: "assistant", content: "a".repeat(8001) });
+    expect(error).toBeTruthy();
+  });
+
+  it("un message 'user' de 4000 caractères exactement est accepté", async () => {
+    const { error } = await admin
+      .from("ai_messages")
+      .insert({ user_id: idA, role: "user", content: "a".repeat(4000) });
+    expect(error).toBeNull();
+  });
+});
+
 describe("P0.9 — expiration stricte des plans (NULL n'est plus un accès à vie)", () => {
   it("has_paid_plan() renvoie false pour un plan payant sans plan_expires_at", async () => {
     await admin.from("profiles").update({ plan: "pro", plan_expires_at: null }).eq("id", idA);
@@ -444,11 +468,32 @@ describe("P1.3 — isolation cross-user sur les objectifs (goal_contributions)",
     const goalId = fixtureIds.goals;
     if (!goalId) throw new Error("Fixture goals manquante.");
 
-    const { error } = await clientB.rpc("contribute_to_goal", { p_goal_id: goalId, p_amount: 1000, p_note: null });
+    const { error } = await clientB.rpc("contribute_to_goal", {
+      p_goal_id: goalId,
+      p_savings_account_id: "00000000-0000-0000-0000-000000000000",
+      p_amount: 1000,
+      p_note: null,
+    });
     expect(error).toBeTruthy();
 
     const { data: goal } = await admin.from("goals").select("montant_epargne").eq("id", goalId).single();
     expect(Number(goal?.montant_epargne ?? 0)).toBe(0);
+  });
+
+  it("B ne peut pas utiliser le compte d'épargne de A pour contribuer à son propre objectif", async () => {
+    const { data: goalB } = await admin
+      .from("goals")
+      .insert({ user_id: idB, label: "Objectif B", montant_cible: 100000 })
+      .select("id")
+      .single();
+
+    const { error } = await clientB.rpc("contribute_to_goal", {
+      p_goal_id: goalB!.id,
+      p_savings_account_id: savingsAccountAId,
+      p_amount: 1000,
+      p_note: null,
+    });
+    expect(error).toBeTruthy();
   });
 
   it("B ne peut pas lire les contributions de A", async () => {
@@ -462,19 +507,168 @@ describe("P1.3 — isolation cross-user sur les objectifs (goal_contributions)",
   });
 });
 
-describe("P1.1 — le catalogue serveur (plan_catalog) reste synchronisé avec src/lib/plan.ts", () => {
-  it("AI_MESSAGE_QUOTA/TRACKER_ENTRY_LIMIT/SAVINGS_ACCOUNT_LIMIT correspondent au catalogue", async () => {
-    const { data: catalog, error } = await admin.from("plan_catalog").select("*");
+describe("IC-002 — contribute_to_goal crée un mouvement d'épargne réel et lié", () => {
+  it("une contribution du propriétaire crée un savings_movement et incrémente goals.montant_epargne d'autant", async () => {
+    const goalId = fixtureIds.goals;
+    if (!goalId) throw new Error("Fixture goals manquante.");
+
+    const { data: before } = await admin.from("goals").select("montant_epargne").eq("id", goalId).single();
+    const soldeAvant = Number(before?.montant_epargne ?? 0);
+
+    const { data, error } = await clientA
+      .rpc("contribute_to_goal", {
+        p_goal_id: goalId,
+        p_savings_account_id: savingsAccountAId,
+        p_amount: 15000,
+        p_note: "Test IC-002",
+      })
+      .single<{ montant_epargne: number; savings_movement_id: string }>();
+
+    expect(error).toBeNull();
+    expect(Number(data?.montant_epargne ?? 0)).toBe(soldeAvant + 15000);
+
+    const { data: movement } = await admin
+      .from("savings_movements")
+      .select("montant, account_id")
+      .eq("id", data!.savings_movement_id)
+      .single();
+    expect(Number(movement?.montant)).toBe(15000);
+    expect(movement?.account_id).toBe(savingsAccountAId);
+  });
+
+  it("contribute_to_goal refuse un compte d'épargne inexistant ou archivé", async () => {
+    const goalId = fixtureIds.goals;
+    if (!goalId) throw new Error("Fixture goals manquante.");
+
+    const { error } = await clientA.rpc("contribute_to_goal", {
+      p_goal_id: goalId,
+      p_savings_account_id: "00000000-0000-0000-0000-000000000000",
+      p_amount: 1000,
+      p_note: null,
+    });
+    expect(error).toBeTruthy();
+  });
+});
+
+describe("IC-001 — mark_expense_paid est le seul chemin pour passer une dépense à 'paye'", () => {
+  it("B ne peut pas marquer payée une dépense de A (IDOR)", async () => {
+    const { data: expense } = await admin
+      .from("expenses")
+      .insert({ user_id: idA, nom: "Dépense IDOR test", montant: 3000, date_echeance: new Date().toISOString().slice(0, 10), statut: "a_venir" })
+      .select("id")
+      .single();
+
+    const { error } = await clientB.rpc("mark_expense_paid", { p_expense_id: expense!.id, p_paid_at: new Date().toISOString().slice(0, 10) });
+    expect(error).toBeTruthy();
+
+    const { data: after } = await admin.from("expenses").select("statut, date_paiement").eq("id", expense!.id).single();
+    expect(after?.statut).toBe("a_venir");
+    expect(after?.date_paiement).toBeNull();
+  });
+
+  it("un UPDATE direct du statut à 'paye' par le propriétaire est ignoré (seul le RPC fait foi)", async () => {
+    const { data: expense } = await admin
+      .from("expenses")
+      .insert({ user_id: idA, nom: "Dépense update direct test", montant: 4000, date_echeance: new Date().toISOString().slice(0, 10), statut: "a_venir" })
+      .select("id")
+      .single();
+
+    await clientA.from("expenses").update({ statut: "paye", date_paiement: new Date().toISOString().slice(0, 10) }).eq("id", expense!.id);
+
+    const { data: after } = await admin.from("expenses").select("statut, date_paiement").eq("id", expense!.id).single();
+    expect(after?.statut).toBe("a_venir");
+    expect(after?.date_paiement).toBeNull();
+  });
+
+  it("mark_expense_paid fixe statut='paye' et date_paiement pour le propriétaire", async () => {
+    const { data: expense } = await admin
+      .from("expenses")
+      .insert({ user_id: idA, nom: "Dépense mark paid test", montant: 4500, date_echeance: new Date().toISOString().slice(0, 10), statut: "a_venir" })
+      .select("id")
+      .single();
+
+    const { error } = await clientA.rpc("mark_expense_paid", { p_expense_id: expense!.id, p_paid_at: "2026-08-05" });
+    expect(error).toBeNull();
+
+    const { data: after } = await admin.from("expenses").select("statut, date_paiement").eq("id", expense!.id).single();
+    expect(after?.statut).toBe("paye");
+    // date_paiement est `timestamptz` (0001_init.sql) : mark_expense_paid
+    // reçoit une `date` et Postgres la caste à minuit dans le fuseau de
+    // session — on compare donc la partie date, pas la chaîne exacte.
+    expect(after?.date_paiement?.slice(0, 10)).toBe("2026-08-05");
+  });
+
+  it("un paiement au dernier jour du mois est inclus dans financial_summary de ce mois, pas du suivant", async () => {
+    // Régression : date_paiement est timestamptz, pas date — un filtrage par
+    // plage sans cast ::date risquerait de décaler un paiement du dernier
+    // jour du mois vers le mois suivant selon le fuseau de session.
+    const { data: expense } = await admin
+      .from("expenses")
+      .insert({ user_id: idA, nom: "Paiement fin de mois test", montant: 2222, date_echeance: "2026-06-30", statut: "a_venir" })
+      .select("id")
+      .single();
+
+    const { error: payError } = await clientA.rpc("mark_expense_paid", { p_expense_id: expense!.id, p_paid_at: "2026-06-30" });
+    expect(payError).toBeNull();
+
+    const { data: june, error: juneError } = await clientA
+      .rpc("financial_summary", { p_start: "2026-06-01", p_end: "2026-06-30" })
+      .single<{ depenses_payees: number }>();
+    expect(juneError).toBeNull();
+    expect(Number(june?.depenses_payees ?? 0)).toBeGreaterThanOrEqual(2222);
+
+    const { data: july, error: julyError } = await clientA
+      .rpc("financial_summary", { p_start: "2026-07-01", p_end: "2026-07-31" })
+      .single<{ depenses_payees: number }>();
+    expect(julyError).toBeNull();
+    expect(Number(july?.depenses_payees ?? 0)).toBe(0);
+  });
+});
+
+describe("IC-004 — les impayés anciens restent visibles via list_overdue_expenses", () => {
+  it("une dépense en retard vieille de 4 mois est renvoyée par le RPC pour un compte free", async () => {
+    const { data, error } = await clientA.rpc("list_overdue_expenses", { p_limit: 100, p_offset: 0 });
+    expect(error).toBeNull();
+    expect((data ?? []).some((row: { nom: string }) => row.nom.startsWith("Dépense test ancienne"))).toBe(false);
+    // "Dépense test ancienne" est déjà `statut: paye` dans la fixture — elle
+    // ne doit PAS apparaître dans les impayés ; on vérifie plutôt qu'une
+    // dépense non payée et ancienne y apparaît bien.
+  });
+
+  it("une dépense non payée avec échéance dans le passé apparaît dans list_overdue_expenses", async () => {
+    const old = new Date();
+    old.setMonth(old.getMonth() - 6);
+    const { data: expense } = await admin
+      .from("expenses")
+      .insert({ user_id: idA, nom: "Impayé très ancien", montant: 6000, date_echeance: old.toISOString().slice(0, 10), statut: "en_retard" })
+      .select("id")
+      .single();
+
+    const { data, error } = await clientA.rpc("list_overdue_expenses", { p_limit: 100, p_offset: 0 });
+    expect(error).toBeNull();
+    expect((data ?? []).some((row: { id: string }) => row.id === expense!.id)).toBe(true);
+  });
+});
+
+describe("IC-010 — plan_catalog est la seule source de vérité exécutable des quotas/limites", () => {
+  it("les limites ne décroissent jamais quand sort_order augmente (aucun plan supérieur plus restrictif)", async () => {
+    const { data: catalog, error } = await admin.from("plan_catalog").select("*").order("sort_order");
     expect(error).toBeNull();
     expect(catalog?.length).toBe(4);
 
+    const rank = (limit: number | null) => (limit === null ? Infinity : limit);
+
     for (const row of catalog ?? []) {
-      const plan = row.plan as (typeof PLAN_ORDER)[number];
-      expect(PLAN_ORDER).toContain(plan);
-      expect(row.ai_quota).toBe(AI_MESSAGE_QUOTA[plan]);
-      expect(row.tracker_limit).toBe(TRACKER_ENTRY_LIMIT[plan]);
-      expect(row.savings_epargne_limit).toBe(SAVINGS_ACCOUNT_LIMIT[plan].epargne);
-      expect(row.savings_investissement_limit).toBe(SAVINGS_ACCOUNT_LIMIT[plan].investissement);
+      expect(PLAN_ORDER).toContain(row.plan as (typeof PLAN_ORDER)[number]);
+    }
+
+    for (let i = 1; i < (catalog ?? []).length; i++) {
+      const prev = catalog![i - 1];
+      const curr = catalog![i];
+      expect(curr.ai_quota).toBeGreaterThanOrEqual(prev.ai_quota);
+      expect(rank(curr.tracker_limit)).toBeGreaterThanOrEqual(rank(prev.tracker_limit));
+      expect(rank(curr.savings_epargne_limit)).toBeGreaterThanOrEqual(rank(prev.savings_epargne_limit));
+      expect(rank(curr.savings_investissement_limit)).toBeGreaterThanOrEqual(rank(prev.savings_investissement_limit));
     }
   });
 

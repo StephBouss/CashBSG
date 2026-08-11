@@ -21,7 +21,7 @@ export default function FinancesPage() {
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className="px-4 py-2 rounded-lg text-sm font-medium"
+            className="px-4 py-2.5 rounded-lg text-sm font-medium"
             style={
               tab === t.key
                 ? { background: "rgba(16,185,129,0.15)", border: "1px solid rgba(16,185,129,0.3)", color: "var(--color-primary)" }

@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  canAccessGoals,
-  canAccessFullHistory,
-  effectivePlan,
-  AI_MESSAGE_QUOTA,
-  TRACKER_ENTRY_LIMIT,
-  SAVINGS_ACCOUNT_LIMIT,
-  PLAN_LABELS,
-  PLAN_ORDER,
-} from "@/lib/plan";
+import { canAccessGoals, canAccessFullHistory, effectivePlan, PLAN_LABELS, PLAN_ORDER } from "@/lib/plan";
 
 // P1.2 — ce test contredisait l'implémentation réelle (canAccessGoals
 // renvoie toujours true, cf. le commentaire dans plan.ts : gating désactivé
@@ -63,42 +54,13 @@ describe("effectivePlan", () => {
   });
 });
 
-describe("AI_MESSAGE_QUOTA", () => {
-  it("has an increasing quota for every plan", () => {
-    expect(AI_MESSAGE_QUOTA.free).toBeLessThan(AI_MESSAGE_QUOTA.essentiel);
-    expect(AI_MESSAGE_QUOTA.essentiel).toBeLessThanOrEqual(AI_MESSAGE_QUOTA.pro);
-  });
-});
-
-// P1.2 — matrice de tests par plan pour les entitlements majeurs : un plan
-// supérieur ne doit jamais être plus restrictif qu'un plan inférieur, ce qui
-// aurait immédiatement révélé le type d'incohérence relevé par l'audit
-// ("25 messages IA Free dans un endroit et 10 ailleurs"). null = illimité,
-// toujours considéré comme la valeur la plus haute.
+// IC-010 — AI_MESSAGE_QUOTA/TRACKER_ENTRY_LIMIT/SAVINGS_ACCOUNT_LIMIT ont été
+// retirés de plan.ts : plan_catalog (base) est désormais la seule source de
+// vérité exécutable, plus aucune table de valeurs dupliquée côté client à
+// tester ici. La matrice de monotonicité correspondante vit maintenant dans
+// security.integration.test.ts ("IC-010 — plan_catalog est la seule source
+// de vérité..."), directement contre les lignes réelles de plan_catalog.
 describe("Matrice d'entitlements par plan (monotone croissante)", () => {
-  const rank = (limit: number | null) => (limit === null ? Infinity : limit);
-
-  it("AI_MESSAGE_QUOTA ne décroît jamais quand on monte de plan", () => {
-    for (let i = 1; i < PLAN_ORDER.length; i++) {
-      expect(AI_MESSAGE_QUOTA[PLAN_ORDER[i]]).toBeGreaterThanOrEqual(AI_MESSAGE_QUOTA[PLAN_ORDER[i - 1]]);
-    }
-  });
-
-  it("TRACKER_ENTRY_LIMIT ne décroît jamais quand on monte de plan", () => {
-    for (let i = 1; i < PLAN_ORDER.length; i++) {
-      expect(rank(TRACKER_ENTRY_LIMIT[PLAN_ORDER[i]])).toBeGreaterThanOrEqual(rank(TRACKER_ENTRY_LIMIT[PLAN_ORDER[i - 1]]));
-    }
-  });
-
-  it("SAVINGS_ACCOUNT_LIMIT (épargne et investissement) ne décroît jamais quand on monte de plan", () => {
-    for (let i = 1; i < PLAN_ORDER.length; i++) {
-      const prev = SAVINGS_ACCOUNT_LIMIT[PLAN_ORDER[i - 1]];
-      const curr = SAVINGS_ACCOUNT_LIMIT[PLAN_ORDER[i]];
-      expect(rank(curr.epargne)).toBeGreaterThanOrEqual(rank(prev.epargne));
-      expect(rank(curr.investissement)).toBeGreaterThanOrEqual(rank(prev.investissement));
-    }
-  });
-
   it("canAccessFullHistory : seul le plan free est restreint", () => {
     for (const plan of PLAN_ORDER) {
       expect(canAccessFullHistory(plan)).toBe(plan !== "free");

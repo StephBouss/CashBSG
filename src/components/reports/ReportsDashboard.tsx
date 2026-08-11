@@ -66,13 +66,9 @@ export function ReportsDashboard() {
 
   return (
     <div>
-      {/* Header with period selector */}
-      <div className="flex items-center justify-between mb-6 px-2">
-        <div>
-          <p className="text-sm font-semibold text-foreground">Rapports financiers</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Analyses détaillées et tendances</p>
-        </div>
-        <div className="flex gap-2">
+      {/* Period selector */}
+      <div className="flex items-center justify-end mb-6 px-2">
+        <div className="flex gap-2 flex-wrap justify-end">
           {PERIODS.map((p) => {
             const isLocked = p.locked && !hasFullHistory;
             return (
@@ -81,7 +77,7 @@ export function ReportsDashboard() {
                 onClick={() => !isLocked && setPeriod(p.key)}
                 disabled={isLocked}
                 title={isLocked ? "Historique complet réservé aux offres payantes (Essentiel, Pro, Business)" : undefined}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium disabled:cursor-not-allowed"
                 style={
                   effectivePeriod === p.key
                     ? { background: "rgba(16,185,129,0.15)", border: "1px solid rgba(16,185,129,0.3)", color: "var(--color-primary)" }

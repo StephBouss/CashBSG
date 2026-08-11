@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { useSavingsAccounts } from "@/hooks/useSavingsAccounts";
 import { useProfile } from "@/hooks/useProfile";
-import { effectivePlan, SAVINGS_ACCOUNT_LIMIT } from "@/lib/plan";
+import { usePlanCatalog } from "@/hooks/usePlanCatalog";
+import { effectivePlan } from "@/lib/plan";
 import { SavingsAccountCard } from "@/components/finances/SavingsAccountCard";
 import { NewSavingsAccountModal } from "@/components/finances/NewSavingsAccountModal";
 import type { SavingsAccountType } from "@/types/budget";
@@ -18,9 +19,11 @@ export function SavingsSection({ type, title, color }: SavingsSectionProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const { data: accounts = [], refetch } = useSavingsAccounts(type);
   const { data: profile } = useProfile();
+  const { data: catalog } = usePlanCatalog();
 
   const plan = profile ? effectivePlan(profile.plan, profile.planExpiresAt) : "free";
-  const limit = SAVINGS_ACCOUNT_LIMIT[plan][type];
+  const entry = catalog?.find((c) => c.plan === plan);
+  const limit = type === "epargne" ? entry?.savingsEpargneLimit ?? null : entry?.savingsInvestissementLimit ?? null;
   const limitReached = limit !== null && accounts.length >= limit;
 
   return (

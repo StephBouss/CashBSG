@@ -4,12 +4,6 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/landing/Reveal";
 import logoIcon from "@/assets/logo-icon.svg";
 
-const testimonials = [
-  { name: "Aminata Diallo", job: "Entrepreneur", text: "Grâce à Iwadu Cash, j'épargne chaque mois sans effort. En 3 mois j'ai atteint mon fonds d'urgence." },
-  { name: "Kofi Mensah", job: "Ingénieur salarié", text: "J'avais toujours des surprises en fin de mois. Maintenant je sais exactement où va chaque franc." },
-  { name: "Fatou Ba", job: "Freelance designer", text: "La fonction objectifs m'a aidée à financer mon voyage en 6 mois. Je recommande à tous les jeunes actifs." },
-];
-
 const forWho = [
   { icon: "briefcase", label: "Salariés" },
   { icon: "trending-up", label: "Entrepreneurs" },
@@ -33,6 +27,12 @@ interface PricingItem {
   valeur: number;
 }
 
+// IC-015 — Free et Essentiel ont déjà un accès réel (quota réduit) au
+// conseiller IA (voir plan_catalog.ai_quota) : ce n'est donc pas un
+// avantage exclusif à Pro/Business, seul le volume de questions augmente.
+const iaBasiqueItem: PricingItem = { label: "Assistant IA « Iwadu » (quota mensuel réduit)", valeur: 10000 };
+const iaItem: PricingItem = { label: "Assistant IA « Iwadu » — quota mensuel élevé", valeur: 25000 };
+
 const essentielItems: PricingItem[] = [
   { label: "Gestion illimitée des revenus", valeur: 50000 },
   { label: "Gestion des dépenses & échéances", valeur: 35000 },
@@ -41,6 +41,7 @@ const essentielItems: PricingItem[] = [
   { label: "Rapports & statistiques détaillés", valeur: 25000 },
   { label: "Historique complet & synchronisation cloud", valeur: 25000 },
   { label: "Sauvegarde sécurisée des données", valeur: 15000 },
+  iaBasiqueItem,
 ];
 
 const gratuitLabels = new Set([
@@ -50,9 +51,13 @@ const gratuitLabels = new Set([
   "Rapports & statistiques détaillés",
   "Sauvegarde sécurisée des données",
 ]);
-const gratuitItems: PricingItem[] = essentielItems.filter((item) => gratuitLabels.has(item.label));
+const gratuitItems: PricingItem[] = [...essentielItems.filter((item) => gratuitLabels.has(item.label)), iaBasiqueItem];
 
-const iaItem: PricingItem = { label: "Assistant IA personnalisé (conseils & analyses)", valeur: 25000 };
+/** Pro/Business : même socle qu'Essentiel, mais avec un quota IA plus élevé
+ * (pas un accès qui n'existerait qu'à partir de là). */
+function withElevatedIa(items: PricingItem[]): PricingItem[] {
+  return items.map((item) => (item === iaBasiqueItem ? iaItem : item));
+}
 
 const businessItems: PricingItem[] = [
   { label: "Accompagnement prioritaire", valeur: 20000 },
@@ -99,10 +104,9 @@ const plans: Plan[] = [
   {
     key: "complet",
     title: "Iwadu Pro",
-    subtitle: "Tout l'essentiel + l'IA",
-    items: [...essentielItems, iaItem],
-    prixAppel: 15000,
-    prixBarre: 20000,
+    subtitle: "Tout l'essentiel, avec un quota IA élargi",
+    items: withElevatedIa(essentielItems),
+    prixAppel: 9000,
     featured: true,
     free: false,
   },
@@ -110,7 +114,7 @@ const plans: Plan[] = [
     key: "business",
     title: "Iwadu Business",
     subtitle: "Pour aller plus loin, en priorité",
-    items: [...essentielItems, iaItem, ...businessItems],
+    items: [...withElevatedIa(essentielItems), ...businessItems],
     prixAppel: 25000,
     featured: false,
     free: false,
@@ -135,23 +139,6 @@ function GlassSection({
       style={{ background, colorScheme: dark ? "dark" : "light" }}
     >
       {children}
-    </div>
-  );
-}
-
-function Avatar({ name }: { name: string }) {
-  const initials = name
-    .split(" ")
-    .map((p) => p[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-  return (
-    <div
-      className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-semibold flex-shrink-0"
-      style={{ background: "linear-gradient(135deg, #10B981, #3B82F6)" }}
-    >
-      {initials}
     </div>
   );
 }
@@ -396,45 +383,22 @@ export function LandingSocialProof() {
         </div>
       </GlassSection>
 
-      {/* Testimonials */}
+      {/* Beta invite — IC-016 : pas de témoignage tant qu'aucun retour vérifiable
+          et autorisé n'a été recueilli. */}
       <GlassSection id="temoignages" background="linear-gradient(160deg, #FFFFFF 0%, #F5F7FB 100%)">
-        <Reveal className="text-center mb-14 relative z-10">
+        <Reveal className="text-center relative z-10 max-w-xl mx-auto">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-5" style={{ background: "rgba(59,130,246,0.1)", border: "1px solid rgba(59,130,246,0.22)", color: "#3B82F6" }}>
-            Témoignages
+            Bêta privée
           </div>
-          <h2 className="font-headings font-semibold text-foreground" style={{ fontSize: "36px" }}>
-            Ils ont repris le contrôle
+          <h2 className="font-headings font-semibold text-foreground mb-4" style={{ fontSize: "36px" }}>
+            Rejoignez les premiers testeurs
           </h2>
+          <p className="text-sm leading-relaxed text-foreground" style={{ opacity: 0.72 }}>
+            Iwadu Cash est en bêta privée : nous construisons encore avec un petit groupe d&apos;utilisateurs.
+            Aucun témoignage affiché ici tant qu&apos;il n&apos;a pas été recueilli et autorisé par un vrai
+            testeur — créez votre compte pour faire partie des premiers retours.
+          </p>
         </Reveal>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
-          {testimonials.map((item, i) => (
-            <Reveal key={item.name} delay={i * 90}>
-              <div
-                className="p-7 rounded-2xl flex flex-col gap-5 transition-all duration-300 hover:-translate-y-1.5"
-                style={{
-                  background: "rgba(255,255,255,0.6)",
-                  backdropFilter: "blur(32px)",
-                  border: "1px solid rgba(255,255,255,0.8)",
-                  boxShadow: "0 8px 32px rgba(120,120,180,0.09)",
-                }}
-              >
-                <div className="flex gap-1">
-                  {Array.from({ length: 5 }).map((_, j) => (
-                    <Icon key={j} i="star" size={14} style={{ color: "#F59E0B" }} />
-                  ))}
-                </div>
-                <p className="text-sm leading-relaxed text-foreground" style={{ opacity: 0.72 }}>« {item.text} »</p>
-                <div className="flex items-center gap-3 mt-auto pt-3" style={{ borderTop: "1px solid rgba(0,0,0,0.06)" }}>
-                  <Avatar name={item.name} />
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">{item.name}</p>
-                    <p className="text-xs text-muted-foreground">{item.job}</p>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
       </GlassSection>
 
       {/* For Who */}

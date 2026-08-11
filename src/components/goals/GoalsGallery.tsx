@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { contributeToGoal, deleteGoal } from "@/hooks/useGoals";
+import { deleteGoal, useUnreconciledOpeningBalances } from "@/hooks/useGoals";
 import { goalProgressPct, isGoalAchieved } from "@/lib/goalsProgress";
+import { ContributeToGoalModal } from "@/components/goals/ContributeToGoalModal";
 import type { Goal } from "@/types/budget";
 
 interface GoalsGalleryProps {
@@ -29,14 +31,15 @@ export function GoalsGallery({ goals, onChanged, onAddClick, onEditClick }: Goal
   const avgCompletion = goals.length
     ? Math.round(goals.reduce((s, g) => s + goalProgressPct(g.montantEpargne, g.montantCible), 0) / goals.length)
     : 0;
+  const { data: unreconciled = [] } = useUnreconciledOpeningBalances();
+  const [contributingGoal, setContributingGoal] = useState<Goal | null>(null);
+  const [reconcilingGoal, setReconcilingGoal] = useState<{ goal: Goal; contributionId: string; montant: number } | null>(
+    null
+  );
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6 px-2">
-        <div>
-          <p className="text-sm font-semibold text-foreground">Objectifs financiers</p>
-          <p className="text-xs text-muted-foreground mt-0.5">Suivi de vos économies et progression</p>
-        </div>
+      <div className="flex items-center justify-end mb-6 px-2">
         <button
           onClick={onAddClick}
           className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white"
@@ -57,6 +60,7 @@ export function GoalsGallery({ goals, onChanged, onAddClick, onEditClick }: Goal
           {goals.map((goal) => {
             const p = goalProgressPct(goal.montantEpargne, goal.montantCible);
             const remaining = daysLeft(goal.dateCible);
+            const openingBalance = unreconciled.find((u) => u.goalId === goal.id);
             return (
               <div
                 key={goal.id}
@@ -77,19 +81,38 @@ export function GoalsGallery({ goals, onChanged, onAddClick, onEditClick }: Goal
                       <p className="text-xs text-muted-foreground mt-1">
                         {remaining !== null ? `Atteint dans ${remaining} jours` : "Aucune échéance"}
                       </p>
+                      {openingBalance && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setReconcilingGoal({
+                              goal,
+                              contributionId: openingBalance.id,
+                              montant: openingBalance.montant,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 mt-1.5 px-2 py-1 rounded text-[11px] font-medium"
+                          style={{ background: "rgba(245,158,11,0.12)", color: "#B45309", border: "1px solid rgba(245,158,11,0.3)" }}
+                        >
+                          <Icon i="alert-triangle" size={11} />
+                          Solde déclaré à rapprocher
+                        </button>
+                      )}
                     </div>
                   </div>
                   <div className="flex gap-1">
                     <button
                       onClick={() => onEditClick(goal)}
-                      className="p-1.5 rounded text-xs"
+                      aria-label="Modifier l'objectif"
+                      className="w-10 h-10 rounded flex items-center justify-center"
                       style={{ background: "rgba(0,0,0,0.06)", color: "var(--color-ink)" }}
                     >
                       <Icon i="edit-2" size={13} />
                     </button>
                     <button
                       onClick={() => deleteGoal(goal.id).then(onChanged)}
-                      className="p-1.5 rounded text-xs"
+                      aria-label="Supprimer l'objectif"
+                      className="w-10 h-10 rounded flex items-center justify-center"
                       style={{ background: "rgba(239,68,68,0.1)", color: "#EF4444" }}
                     >
                       <Icon i="trash-2" size={13} />
@@ -141,13 +164,13 @@ export function GoalsGallery({ goals, onChanged, onAddClick, onEditClick }: Goal
                       {fmt(goal.contributionMensuelle)} FCFA/mois
                     </p>
                   </div>
-                  {goal.contributionMensuelle > 0 && !isGoalAchieved(goal.montantEpargne, goal.montantCible) && (
+                  {!isGoalAchieved(goal.montantEpargne, goal.montantCible) && (
                     <button
-                      onClick={() => contributeToGoal(goal.id, goal.contributionMensuelle).then(onChanged)}
+                      onClick={() => setContributingGoal(goal)}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium text-white"
                       style={{ background: goal.couleur, boxShadow: `0 2px 8px ${goal.couleur}40` }}
                     >
-                      + Ajouter {fmt(goal.contributionMensuelle)} FCFA
+                      + Contribuer
                     </button>
                   )}
                 </div>
@@ -181,6 +204,23 @@ export function GoalsGallery({ goals, onChanged, onAddClick, onEditClick }: Goal
             <p className="text-xl font-semibold" style={{ color: "#F59E0B" }}>{avgCompletion}%</p>
           </div>
         </div>
+      )}
+
+      {contributingGoal && (
+        <ContributeToGoalModal
+          goal={contributingGoal}
+          onClose={() => setContributingGoal(null)}
+          onCreated={onChanged}
+        />
+      )}
+
+      {reconcilingGoal && (
+        <ContributeToGoalModal
+          goal={reconcilingGoal.goal}
+          reconcile={{ contributionId: reconcilingGoal.contributionId, montant: reconcilingGoal.montant }}
+          onClose={() => setReconcilingGoal(null)}
+          onCreated={onChanged}
+        />
       )}
     </div>
   );

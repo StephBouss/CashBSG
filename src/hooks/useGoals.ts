@@ -69,9 +69,11 @@ export interface CreateGoalInput {
 
 /**
  * Crée l'objectif à montant_epargne = 0, puis enregistre le "déjà épargné"
- * comme une contribution tracée (via contribute_to_goal) plutôt que comme
- * une valeur d'insertion directe — montant_epargne doit toujours être
- * dérivable de goal_contributions (P0.5).
+ * comme un solde déclaré tracé (is_opening_balance) plutôt que comme une
+ * valeur d'insertion directe — montant_epargne doit toujours être dérivable
+ * de goal_contributions (P0.5/IC-002). Ce solde de départ n'est rattaché à
+ * aucun compte d'épargne réel tant que l'utilisateur ne le rapproche pas
+ * explicitement (voir reconcileGoalOpeningBalance).
  */
 export async function createGoal(userId: string, input: CreateGoalInput, soldeDepart?: number) {
   const { data, error } = await supabase
@@ -91,7 +93,7 @@ export async function createGoal(userId: string, input: CreateGoalInput, soldeDe
   if (error) throw error;
 
   if (soldeDepart && soldeDepart > 0) {
-    await contributeToGoal(data.id, soldeDepart, "Solde de départ");
+    await declareGoalOpeningBalance(data.id, soldeDepart, "Solde de départ déclaré à la création");
   }
 }
 
@@ -122,13 +124,96 @@ export async function deleteGoal(goalId: string) {
   if (error) throw error;
 }
 
-/** Enregistre une contribution réelle et tracée (montant positif ou négatif
- * pour un retrait/correction) via le ledger goal_contributions. */
-export async function contributeToGoal(goalId: string, amount: number, note?: string) {
+/** IC-002 — contribution réelle : exige un compte d'épargne actif de
+ * l'appelant, crée son mouvement de dépôt puis la contribution liée, dans
+ * la même transaction (contribute_to_goal, SECURITY DEFINER). La clé
+ * d'idempotence évite qu'une résoumission réseau ne crée deux fois la même
+ * contribution. */
+export async function contributeToGoal(
+  goalId: string,
+  savingsAccountId: string,
+  amount: number,
+  note?: string,
+  idempotencyKey?: string
+) {
   const { error } = await supabase.rpc("contribute_to_goal", {
+    p_goal_id: goalId,
+    p_savings_account_id: savingsAccountId,
+    p_amount: amount,
+    p_note: note ?? null,
+    p_idempotency_key: idempotencyKey ?? null,
+  });
+
+  if (error) throw error;
+}
+
+/** Retrait/correction : mouvement et contribution négatifs liés, sans
+ * jamais réécrire une ligne historique existante. */
+export async function withdrawFromGoal(
+  goalId: string,
+  savingsAccountId: string,
+  amount: number,
+  note?: string
+) {
+  const { error } = await supabase.rpc("withdraw_from_goal", {
+    p_goal_id: goalId,
+    p_savings_account_id: savingsAccountId,
+    p_amount: amount,
+    p_note: note ?? null,
+  });
+
+  if (error) throw error;
+}
+
+/** Solde déclaré non rattaché à un compte réel (ex: "déjà épargné" saisi à
+ * la création). Reste marqué "à rapprocher" côté UI jusqu'à reconciliation. */
+export async function declareGoalOpeningBalance(goalId: string, amount: number, note?: string) {
+  const { error } = await supabase.rpc("declare_goal_opening_balance", {
     p_goal_id: goalId,
     p_amount: amount,
     p_note: note ?? null,
+  });
+
+  if (error) throw error;
+}
+
+export interface UnreconciledOpeningBalance {
+  id: string;
+  goalId: string;
+  montant: number;
+}
+
+/** Soldes déclarés (is_opening_balance) jamais rattachés à un compte réel —
+ * sert à afficher "Solde à rapprocher" tant que l'utilisateur n'a pas
+ * explicitement choisi le compte d'épargne correspondant. */
+export function useUnreconciledOpeningBalances() {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["goal-opening-balances", user?.id],
+    enabled: !!user,
+    ...LIVE_QUERY_OPTIONS,
+    queryFn: async (): Promise<UnreconciledOpeningBalance[]> => {
+      const { data, error } = await supabase
+        .from("goal_contributions")
+        .select("id, goal_id, montant")
+        .eq("is_opening_balance", true)
+        .is("savings_movement_id", null);
+
+      if (error) throw error;
+
+      return data.map((row) => ({ id: row.id, goalId: row.goal_id, montant: row.montant }));
+    },
+  });
+}
+
+/** Rattache a posteriori un solde déclaré à un compte réel : crée le
+ * mouvement manquant pour le même montant que la ligne d'origine, sans
+ * jamais modifier ce montant historique. */
+export async function reconcileGoalOpeningBalance(contributionId: string, savingsAccountId: string) {
+  const { error } = await supabase.rpc("reconcile_goal_opening_balance", {
+    p_contribution_id: contributionId,
+    p_savings_account_id: savingsAccountId,
   });
 
   if (error) throw error;

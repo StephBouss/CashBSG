@@ -1,4 +1,5 @@
-import type { Plan, SavingsAccountType } from "@/types/budget";
+import type { Plan } from "@/types/budget";
+import type { PlanCatalogEntry } from "@/hooks/usePlanCatalog";
 
 export const PLAN_LABELS: Record<Plan, string> = {
   free: "Iwadu Free",
@@ -8,13 +9,6 @@ export const PLAN_LABELS: Record<Plan, string> = {
 };
 
 export const PLAN_ORDER: Plan[] = ["free", "essentiel", "pro", "business"];
-
-export const PLAN_PRICES: Record<Plan, string> = {
-  free: "Gratuit",
-  essentiel: "5 000 FCFA/mois",
-  pro: "15 000 FCFA/mois",
-  business: "25 000 FCFA/mois",
-};
 
 /** Offres au-dessus du plan actuel, dans l'ordre. */
 export function upgradeOptions(plan: Plan): Plan[] {
@@ -34,15 +28,6 @@ export function canAccessFullHistory(plan: Plan): boolean {
   return plan !== "free";
 }
 
-/** Quota mensuel de messages au conseiller IA (C3.1) — Pro/Business plafonnés
- * "raisonnablement" plutôt qu'illimités, pour borner le coût DeepSeek. */
-export const AI_MESSAGE_QUOTA: Record<Plan, number> = {
-  free: 25,
-  essentiel: 100,
-  pro: 1000,
-  business: 3000,
-};
-
 /** Le plan réellement actif compte tenu de l'expiration — même règle stricte
  * que has_paid_plan()/effective_plan() côté serveur (P0.9,
  * supabase/migrations/20260806101500_strict_plan_expiration.sql) : un plan
@@ -56,43 +41,24 @@ export function effectivePlan(plan: Plan, planExpiresAt: string | null): Plan {
   return plan;
 }
 
-/** Nombre d'entrées Tracker autorisées (expenses.source = 'tracker'),
- * null = illimité. Appliqué aussi côté serveur (trigger enforce_tracker_limit). */
-export const TRACKER_ENTRY_LIMIT: Record<Plan, number | null> = {
-  free: 5,
-  essentiel: 10,
-  pro: null,
-  business: null,
-};
-
-/** Nombre de comptes savings_accounts autorisés par type (épargne /
- * investissement), null = illimité. Appliqué aussi côté serveur (trigger
- * enforce_savings_account_limit). */
-export const SAVINGS_ACCOUNT_LIMIT: Record<Plan, Record<SavingsAccountType, number | null>> = {
-  free: { epargne: 1, investissement: 1 },
-  essentiel: { epargne: 2, investissement: 1 },
-  pro: { epargne: null, investissement: null },
-  business: { epargne: null, investissement: null },
-};
-
-/** P1.1 — description des entitlements d'un plan dérivée des constantes
- * ci-dessus (source unique), pour que l'écran de mise à niveau n'aie pas sa
- * propre liste de perks indépendante et potentiellement divergente. Ces
- * valeurs doivent rester synchronisées avec le catalogue serveur
- * (supabase/migrations/20260806120000_plan_catalog.sql) — vérifié par un
- * test d'intégration dédié. */
-export function planFeatureList(plan: Plan): string[] {
-  const trackerLimit = TRACKER_ENTRY_LIMIT[plan];
-  const savings = SAVINGS_ACCOUNT_LIMIT[plan];
+/**
+ * IC-010 — description des entitlements d'un plan dérivée du catalogue
+ * serveur (plan_catalog) reçu en argument, plus aucune table de valeurs
+ * dupliquée côté client : impossible de faire diverger l'affichage de ce
+ * que le serveur applique réellement.
+ */
+export function planFeatureList(entry: PlanCatalogEntry): string[] {
   const features = [
-    trackerLimit === null ? "Tracker de dépenses illimité" : `Tracker de dépenses : ${trackerLimit} entrées`,
-    savings.epargne === null && savings.investissement === null
+    entry.trackerLimit === null
+      ? "Tracker de dépenses illimité"
+      : `Tracker de dépenses : ${entry.trackerLimit} entrées/mois`,
+    entry.savingsEpargneLimit === null && entry.savingsInvestissementLimit === null
       ? "Comptes épargne & investissement illimités"
-      : `Comptes épargne (${savings.epargne ?? "illimité"}) et investissement (${savings.investissement ?? "illimité"})`,
+      : `Comptes épargne (${entry.savingsEpargneLimit ?? "illimité"}) et investissement (${entry.savingsInvestissementLimit ?? "illimité"})`,
   ];
-  if (canAccessFullHistory(plan)) {
+  if (canAccessFullHistory(entry.plan)) {
     features.push("Historique complet & rapports détaillés");
   }
-  features.push(`Conseiller IA « Iwadu » : ${AI_MESSAGE_QUOTA[plan]} questions/mois`);
+  features.push(`Conseiller IA « Iwadu » : ${entry.aiQuota} questions/mois`);
   return features;
 }

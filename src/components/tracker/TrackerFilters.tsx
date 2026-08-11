@@ -44,7 +44,7 @@ export function TrackerFilters({
         />
       </div>
 
-      <div
+      <label
         className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg text-sm sm:w-52"
         style={inputStyle}
       >
@@ -61,9 +61,9 @@ export function TrackerFilters({
           ))}
         </select>
         <Icon i="chevron-down" size={14} className="flex-shrink-0" />
-      </div>
+      </label>
 
-      <div
+      <label
         className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg text-sm sm:w-52"
         style={inputStyle}
       >
@@ -78,7 +78,7 @@ export function TrackerFilters({
           <option value="mois">Ce mois-ci</option>
         </select>
         <Icon i="calendar" size={14} className="flex-shrink-0" />
-      </div>
+      </label>
     </div>
   );
 }

@@ -19,23 +19,20 @@ export interface UseExpensesOptions {
    * a une raison fonctionnelle de restreindre explicitement à `"facture"`.
    */
   source?: "facture" | "tracker";
-  /**
-   * P0.6 — un filtre borné au mois courant fait disparaître une facture
-   * impayée d'un mois précédent dès que le calendrier tourne. Quand true,
-   * la requête inclut aussi tout impayé antérieur à `start` (backlog non
-   * soldé), en plus des échéances du mois — sans borne basse, comme
-   * financial_summary(). Pertinent seulement pour une vue "mois courant" ;
-   * ne l'activez pas pour un mois de comparaison passé.
-   */
-  includeBacklog?: boolean;
 }
 
+/**
+ * IC-004 — le backlog d'impayés (au-delà du mois courant, quel que soit le
+ * plan) vient désormais exclusivement de useOverdueExpenses() ci-dessous
+ * (RPC canonique, non borné par la fenêtre d'historique Free) : cette
+ * requête reste un simple filtre "mois courant".
+ */
 export function useExpenses(month: Date = new Date(), options: UseExpensesOptions = {}) {
-  const { realtime = true, source, includeBacklog = false } = options;
+  const { realtime = true, source } = options;
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { start, end } = monthRange(month);
-  const queryKey = ["expenses", user?.id, start, source ?? "all", includeBacklog];
+  const queryKey = ["expenses", user?.id, start, source ?? "all"];
 
   const query = useQuery({
     queryKey,
@@ -47,11 +44,8 @@ export function useExpenses(month: Date = new Date(), options: UseExpensesOption
         .select(
           "id, user_id, category_id, nom, montant, date_echeance, priorite, statut, date_paiement"
         )
+        .gte("date_echeance", start)
         .lte("date_echeance", end);
-
-      request = includeBacklog
-        ? request.or(`date_echeance.gte.${start},statut.neq.paye`)
-        : request.gte("date_echeance", start);
 
       if (source) {
         request = request.eq("source", source);
@@ -95,11 +89,65 @@ export function useExpenses(month: Date = new Date(), options: UseExpensesOption
   return query;
 }
 
-export async function markExpensePaid(expenseId: string) {
-  const { error } = await supabase
-    .from("expenses")
-    .update({ statut: "paye", date_paiement: new Date().toISOString() })
-    .eq("id", expenseId);
+/**
+ * IC-004 — impayés toujours visibles, quel que soit le plan : RPC canonique
+ * (list_overdue_expenses, SECURITY DEFINER) qui n'applique pas la fenêtre
+ * d'historique par plan (RLS `expenses_history_by_plan`) — un impayé Free
+ * vieux de plusieurs mois ne doit jamais disparaître silencieusement de la
+ * liste des retards.
+ */
+interface OverdueExpenseRow {
+  id: string;
+  category_id: string | null;
+  nom: string;
+  montant: number;
+  date_echeance: string;
+  priorite: string | null;
+  statut: Expense["statut"];
+  date_paiement: string | null;
+}
+
+export function useOverdueExpenses(limit = 100) {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["overdue-expenses", user?.id, limit],
+    enabled: !!user,
+    ...LIVE_QUERY_OPTIONS,
+    queryFn: async (): Promise<Expense[]> => {
+      const { data, error } = await supabase.rpc("list_overdue_expenses", { p_limit: limit, p_offset: 0 });
+
+      if (error) throw error;
+
+      return (data as OverdueExpenseRow[]).map((row) => ({
+        id: row.id,
+        userId: user!.id,
+        categoryId: row.category_id,
+        nom: row.nom,
+        montant: row.montant,
+        dateEcheance: row.date_echeance,
+        priorite: row.priorite,
+        statut: row.statut,
+        datePaiement: row.date_paiement,
+      }));
+    },
+  });
+}
+
+/** IC-001 — passage par RPC atomique : seul chemin autorisé pour faire
+ * transiter `statut`/`date_paiement` sur une ligne existante (trigger de
+ * garde protect_expense_payment_fields), propriétaire vérifié côté serveur. */
+export async function markExpensePaid(expenseId: string, paidAt?: string) {
+  const { error } = await supabase.rpc("mark_expense_paid", {
+    p_expense_id: expenseId,
+    p_paid_at: paidAt ?? new Date().toISOString().slice(0, 10),
+  });
+
+  if (error) throw error;
+}
+
+export async function markExpenseUnpaid(expenseId: string) {
+  const { error } = await supabase.rpc("mark_expense_unpaid", { p_expense_id: expenseId });
 
   if (error) throw error;
 }

@@ -8,6 +8,8 @@ export interface PlanCatalogEntry {
   sortOrder: number;
   label: string;
   priceDisplay: string;
+  priceMonthlyXaf: number;
+  priceAnnualXaf: number;
   aiQuota: number;
   trackerLimit: number | null;
   savingsEpargneLimit: number | null;
@@ -21,6 +23,8 @@ interface PlanCatalogRow {
   sort_order: number;
   label: string;
   price_display: string;
+  price_monthly_xaf: number;
+  price_annual_xaf: number;
   ai_quota: number;
   tracker_limit: number | null;
   savings_epargne_limit: number | null;
@@ -29,11 +33,14 @@ interface PlanCatalogRow {
   commercialisable: boolean;
 }
 
-/** P2.3/P1.1 — catalogue serveur des plans (supabase/migrations/20260806120000_plan_catalog.sql).
- * Seul consommateur pour l'instant : filtrer les offres réellement
- * commercialisables (masquer Business sans le supprimer, cf. P2.3) — les
- * quotas/prix affichés ailleurs restent dérivés des constantes statiques de
- * src/lib/plan.ts (synchronisation vérifiée par un test d'intégration dédié). */
+/**
+ * IC-010 — catalogue serveur des plans
+ * (supabase/migrations/20260806120000_plan_catalog.sql,
+ * 20260807130000_plan_catalog_single_source.sql) : seule source de vérité
+ * exécutable des prix/quotas/limites. `src/lib/plan.ts` ne conserve plus
+ * que des types et helpers purs (aucune table de valeurs dupliquée) — tout
+ * affichage de prix/quota consomme ce hook directement.
+ */
 export function usePlanCatalog() {
   return useQuery({
     queryKey: ["plan-catalog"],
@@ -47,6 +54,8 @@ export function usePlanCatalog() {
         sortOrder: row.sort_order,
         label: row.label,
         priceDisplay: row.price_display,
+        priceMonthlyXaf: Number(row.price_monthly_xaf),
+        priceAnnualXaf: Number(row.price_annual_xaf),
         aiQuota: row.ai_quota,
         trackerLimit: row.tracker_limit,
         savingsEpargneLimit: row.savings_epargne_limit,

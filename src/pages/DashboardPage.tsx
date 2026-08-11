@@ -1,12 +1,12 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useIncomes } from "@/hooks/useIncomes";
 import { useExpenses } from "@/hooks/useExpenses";
 import { useCategories } from "@/hooks/useCategories";
 import { useGoals } from "@/hooks/useGoals";
 import { useMonthlyTrend } from "@/hooks/useMonthlyTrend";
+import { useCategoryTotalsRange } from "@/hooks/useCategoryTotalsRange";
 import { useFinancialSummary, ZERO_FINANCIAL_SUMMARY } from "@/hooks/useFinancialSummary";
 import { useProfile } from "@/hooks/useProfile";
-import { expensesByCategory } from "@/lib/expensesByCategory";
 import { subMonths } from "date-fns";
 
 import { SummaryCards } from "@/components/dashboard/SummaryCards";
@@ -39,8 +39,12 @@ export default function DashboardPage() {
   const { data: financials = ZERO_FINANCIAL_SUMMARY } = useFinancialSummary();
   const { data: previousFinancials } = useFinancialSummary(previousMonth);
 
-  const categoryTotals = useMemo(() => expensesByCategory(expenses, categories, 6), [expenses, categories]);
-  const totalDepenses = useMemo(() => expenses.reduce((s, e) => s + e.montant, 0), [expenses]);
+  // IC-003 — même base trésorerie réelle (date_paiement) que SummaryCards/
+  // "Dépenses payées" ci-dessus, via le RPC canonique expense_category_summary
+  // : le camembert et l'histogramme n'affichent plus un total concurrent qui
+  // inclurait aussi les dépenses non encore payées.
+  const { totals: categoryTotals } = useCategoryTotalsRange(1, 6);
+  const totalDepenses = financials.depensesPayees;
 
   const refetchAll = () => {
     refetchIncomes();
@@ -75,10 +79,10 @@ export default function DashboardPage() {
       <SummaryCards financials={financials} previousFinancials={previousFinancials} devise={devise} />
 
       {/* Charts row */}
-      <div className="flex gap-5 mt-6">
+      <div className="flex flex-col md:flex-row gap-5 mt-6">
         <GlassCard className="flex-1">
-          <div className="flex gap-8">
-            <div className="flex-shrink-0" style={{ width: "260px" }}>
+          <div className="flex flex-col md:flex-row gap-8">
+            <div className="w-full md:w-[260px] md:flex-shrink-0">
               <PieChart data={categoryTotals} total={totalDepenses} devise={devise} />
             </div>
             <div className="flex-1 min-w-0">
@@ -89,7 +93,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Bottom row */}
-      <div className="flex gap-5 mt-5">
+      <div className="flex flex-col md:flex-row gap-5 mt-5">
         <div className="flex-1 flex flex-col gap-5 min-w-0">
           <GlassCard>
             <BarChart data={categoryTotals} />
@@ -99,7 +103,7 @@ export default function DashboardPage() {
           </GlassCard>
         </div>
 
-        <div className="flex flex-col gap-5" style={{ width: "280px" }}>
+        <div className="flex flex-col gap-5 w-full md:w-[280px] md:flex-shrink-0">
           <GlassCard className="p-5">
             <HealthScore financials={financials} />
           </GlassCard>

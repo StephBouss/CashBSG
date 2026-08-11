@@ -66,7 +66,7 @@ export function TrackerForm({ categories, onCreated, limitReached, limit }: Trac
 
       {limitReached && (
         <p className="text-xs mb-4" style={{ color: "#EF4444" }}>
-          Vous avez atteint la limite de {limit} entrées du Tracker pour votre formule.{" "}
+          Vous avez atteint la limite de {limit} entrées du Tracker ce mois-ci pour votre formule.{" "}
           <Link to="/app/mise-a-niveau" className="underline font-medium">
             Passez à un plan supérieur
           </Link>
