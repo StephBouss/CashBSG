@@ -54,7 +54,7 @@ export function AIAdvisorChat() {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
+      <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
         <div className="flex items-center gap-3">
           <div
             className="w-12 h-12 rounded-full flex items-center justify-center text-xl"
@@ -74,7 +74,7 @@ export function AIAdvisorChat() {
       </div>
 
       {/* Chat messages */}
-      <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
         {messages.length === 0 && (
           <p className="text-sm text-muted-foreground text-center mt-8">
             Posez une question sur vos finances pour commencer la conversation.
@@ -82,7 +82,9 @@ export function AIAdvisorChat() {
         )}
         {messages.map((msg) => (
           <div key={msg.id} className="flex" style={{ justifyContent: msg.role === "user" ? "flex-end" : "flex-start" }}>
-            <div style={{ maxWidth: "65%" }}>
+            {/* 90% sur mobile (les réponses longues n'ont pas la place de respirer
+             * sur un écran étroit à 65%), resserré progressivement sur grand écran. */}
+            <div className="max-w-[90%] sm:max-w-[75%] lg:max-w-[65%]">
               <div
                 className="px-4 py-3 rounded-lg"
                 style={{
@@ -117,7 +119,7 @@ export function AIAdvisorChat() {
       </div>
 
       {/* Input area */}
-      <div className="px-6 py-4 border-t" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
+      <div className="px-4 sm:px-6 py-4 border-t" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
         {error && <p className="text-xs text-danger mb-2">{error}</p>}
         {quotaReached && (
           <p className="text-xs mb-2" style={{ color: "#EF4444" }}>

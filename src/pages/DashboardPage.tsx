@@ -78,11 +78,14 @@ export default function DashboardPage() {
       {/* KPI Cards */}
       <SummaryCards financials={financials} previousFinancials={previousFinancials} devise={devise} />
 
-      {/* Charts row */}
-      <div className="flex flex-col md:flex-row gap-5 mt-6">
+      {/* Charts row — bascule à lg: (pas md:) : un écran ~768px de large reste
+       * un téléphone en mode "site bureau" bien plus souvent qu'une vraie
+       * tablette, ce qui produisait des colonnes trop étroites côte à côte
+       * sur mobile (audit mobile). */}
+      <div className="flex flex-col lg:flex-row gap-5 mt-6">
         <GlassCard className="flex-1">
-          <div className="flex flex-col md:flex-row gap-8">
-            <div className="w-full md:w-[260px] md:flex-shrink-0">
+          <div className="flex flex-col lg:flex-row gap-8">
+            <div className="w-full lg:w-[260px] lg:flex-shrink-0">
               <PieChart data={categoryTotals} total={totalDepenses} devise={devise} />
             </div>
             <div className="flex-1 min-w-0">
@@ -93,7 +96,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Bottom row */}
-      <div className="flex flex-col md:flex-row gap-5 mt-5">
+      <div className="flex flex-col lg:flex-row gap-5 mt-5">
         <div className="flex-1 flex flex-col gap-5 min-w-0">
           <GlassCard>
             <BarChart data={categoryTotals} />
@@ -103,7 +106,7 @@ export default function DashboardPage() {
           </GlassCard>
         </div>
 
-        <div className="flex flex-col gap-5 w-full md:w-[280px] md:flex-shrink-0">
+        <div className="flex flex-col gap-5 w-full lg:w-[280px] lg:flex-shrink-0">
           <GlassCard className="p-5">
             <HealthScore financials={financials} />
           </GlassCard>

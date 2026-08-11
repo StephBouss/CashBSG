@@ -64,11 +64,11 @@ export function SummaryCards({ financials, previousFinancials, devise = "FCFA" }
   ];
 
   return (
-    <div className="flex gap-4 flex-wrap">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
       {cards.map((card) => (
         <div
           key={card.label}
-          className="flex-1 p-5 rounded-lg relative overflow-hidden"
+          className="p-5 rounded-lg relative overflow-hidden"
           style={{
             background: card.featured
               ? "linear-gradient(135deg, rgba(16,185,129,0.18) 0%, rgba(59,130,246,0.14) 100%)"
@@ -79,7 +79,6 @@ export function SummaryCards({ financials, previousFinancials, devise = "FCFA" }
             boxShadow: card.featured
               ? "0 0 32px rgba(16,185,129,0.12), 0 8px 32px rgba(120,120,180,0.10)"
               : "0 8px 32px rgba(120,120,180,0.09)",
-            minWidth: card.featured ? "220px" : "160px",
             backdropFilter: "blur(32px)",
             WebkitBackdropFilter: "blur(32px)",
           }}

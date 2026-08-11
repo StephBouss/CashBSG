@@ -37,7 +37,7 @@ export function Header({ onOpenMenu }: HeaderProps) {
 
   return (
     <div
-      className="flex items-center justify-between gap-3 px-4 md:px-8 py-4"
+      className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 md:px-8 py-4"
       style={{
         background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.55)",
         backdropFilter: "blur(32px)",
