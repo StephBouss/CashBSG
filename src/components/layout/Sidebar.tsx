@@ -2,7 +2,6 @@ import { NavLink } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { useProfile } from "@/hooks/useProfile";
 import { useAuth } from "@/hooks/useAuth";
-import { canAccessGoals } from "@/lib/plan";
 import { useOnboardingStatus } from "@/hooks/useOnboardingStatus";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 import logoIcon from "@/assets/logo-icon.svg";
@@ -172,7 +171,7 @@ export function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarProps) {
   const displayName = profile?.nom || user?.email || "";
   const initial = displayName.charAt(0).toUpperCase();
   const isAdmin = profile?.isAdmin ?? false;
-  const showProBadgeOn = profile && !canAccessGoals(profile.plan) ? ["/app/objectifs"] : [];
+  const showProBadgeOn: string[] = [];
   const lockedOn = !onboarding.loading && !onboarding.isComplete ? ["/app/conseiller-ia"] : [];
   useEscapeKey(() => onCloseMobile?.());
 
