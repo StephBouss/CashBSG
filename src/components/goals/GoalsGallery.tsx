@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { deleteGoal, useUnreconciledOpeningBalances } from "@/hooks/useGoals";
 import { goalProgressPct, isGoalAchieved } from "@/lib/goalsProgress";
@@ -7,6 +8,8 @@ import type { Goal } from "@/types/budget";
 
 interface GoalsGalleryProps {
   goals: Goal[];
+  limit: number | null;
+  limitReached: boolean;
   onChanged: () => void;
   onAddClick: () => void;
   onEditClick: (goal: Goal) => void;
@@ -25,7 +28,7 @@ function daysLeft(dateCible: string | null): number | null {
   return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
 }
 
-export function GoalsGallery({ goals, onChanged, onAddClick, onEditClick }: GoalsGalleryProps) {
+export function GoalsGallery({ goals, limit, limitReached, onChanged, onAddClick, onEditClick }: GoalsGalleryProps) {
   const totalTarget = goals.reduce((s, g) => s + g.montantCible, 0);
   const totalSaved = goals.reduce((s, g) => s + g.montantEpargne, 0);
   const avgCompletion = goals.length
@@ -39,10 +42,11 @@ export function GoalsGallery({ goals, onChanged, onAddClick, onEditClick }: Goal
 
   return (
     <div>
-      <div className="flex items-center justify-end mb-6 px-2">
+      <div className="flex items-center justify-end mb-2 px-2">
         <button
           onClick={onAddClick}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white"
+          disabled={limitReached}
+          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white disabled:opacity-50"
           style={{
             background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)",
             boxShadow: "0 4px 16px rgba(16,185,129,0.25)",
@@ -52,6 +56,16 @@ export function GoalsGallery({ goals, onChanged, onAddClick, onEditClick }: Goal
           Nouvel objectif
         </button>
       </div>
+
+      {limitReached && (
+        <p className="text-xs mb-4 px-2 text-right" style={{ color: "#EF4444" }}>
+          Vous avez atteint la limite de {limit} objectif{limit && limit > 1 ? "s" : ""} pour votre formule.{" "}
+          <Link to="/app/mise-a-niveau" className="underline font-medium">
+            Passez à un plan supérieur
+          </Link>
+          .
+        </p>
+      )}
 
       {goals.length === 0 ? (
         <p className="text-sm text-muted-foreground px-2">Aucun objectif pour l'instant. Créez-en un pour commencer à épargner.</p>
