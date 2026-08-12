@@ -10,7 +10,7 @@
 -- exécutable des limites (IC-010).
 --
 -- Rollback :
---   drop trigger if exists goals_enforce_limit on public.goals;
+--   drop trigger if exists trg_enforce_goals_limit on public.goals;
 --   drop function if exists public.enforce_goals_limit();
 --   alter table public.plan_catalog drop column goals_limit;
 
@@ -45,7 +45,7 @@ begin
 end;
 $$;
 
-drop trigger if exists goals_enforce_limit on public.goals;
-create trigger goals_enforce_limit
+drop trigger if exists trg_enforce_goals_limit on public.goals;
+create trigger trg_enforce_goals_limit
   before insert on public.goals
   for each row execute function public.enforce_goals_limit();
