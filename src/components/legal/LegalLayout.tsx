@@ -47,9 +47,9 @@ export function LegalLayout({ title, updatedAt, children }: LegalLayoutProps) {
   );
 }
 
-export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
+export function LegalSection({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section>
+    <section id={id} className="scroll-mt-24">
       <h2 className="text-base font-headings font-semibold text-foreground mb-2">{title}</h2>
       <div className="flex flex-col gap-2">{children}</div>
     </section>

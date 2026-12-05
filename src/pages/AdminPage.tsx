@@ -6,6 +6,8 @@ import { AdminDetailModal } from "@/components/admin/AdminDetailModal";
 import { AdminAccountsDetail, type AccountsDetailMode } from "@/components/admin/AdminAccountsDetail";
 import { AdminGoalsDetail } from "@/components/admin/AdminGoalsDetail";
 import { AdminUpgradeRequests } from "@/components/admin/AdminUpgradeRequests";
+import { GrantFreeMonthButton } from "@/components/admin/GrantFreeMonthButton";
+import { AdminAiCosts } from "@/components/admin/AdminAiCosts";
 import { PLAN_LABELS } from "@/lib/plan";
 
 type ActiveModal = AccountsDetailMode | "objectifs" | null;
@@ -247,6 +249,9 @@ export default function AdminPage() {
                           <dd className="text-sm text-foreground whitespace-nowrap">{formatDate(u.createdAt)}</dd>
                         </div>
                       </dl>
+                      <div className="mt-3">
+                        <GrantFreeMonthButton userId={u.id} label={u.nom || u.email || "ce compte"} />
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -264,7 +269,8 @@ export default function AdminPage() {
                       <th scope="col" className="px-3 py-3 text-right">Dépenses</th>
                       <th scope="col" className="px-3 py-3 text-right">Msg. IA</th>
                       <th scope="col" className="px-3 py-3 text-right">Objectifs</th>
-                      <th scope="col" className="px-6 py-3 text-left">Inscription</th>
+                      <th scope="col" className="px-3 py-3 text-left">Inscription</th>
+                      <th scope="col" className="px-6 py-3 text-right">Geste</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -276,7 +282,10 @@ export default function AdminPage() {
                         <td className="px-3 py-3 text-right font-semibold whitespace-nowrap" style={{ color: "#EF4444" }}>{formatMontant(u.depensesMois, u.devise)}</td>
                         <td className="px-3 py-3 text-right text-muted-foreground">{u.messagesIaMois}</td>
                         <td className="px-3 py-3 text-right text-muted-foreground">{u.objectifs}</td>
-                        <td className="px-6 py-3 text-xs text-muted-foreground whitespace-nowrap">{formatDate(u.createdAt)}</td>
+                        <td className="px-3 py-3 text-xs text-muted-foreground whitespace-nowrap">{formatDate(u.createdAt)}</td>
+                        <td className="px-6 py-3 text-right align-top">
+                          <GrantFreeMonthButton userId={u.id} label={u.nom || u.email || "ce compte"} />
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -284,6 +293,12 @@ export default function AdminPage() {
               </>
             )}
           </GlassCard>
+
+          {data.aiCosts && (
+            <GlassCard id="cout-ia" className="mb-5">
+              <AdminAiCosts costs={data.aiCosts} />
+            </GlassCard>
+          )}
 
           {/* Bottom row */}
           <div id="statistiques" className="grid grid-cols-1 lg:grid-cols-4 gap-5">

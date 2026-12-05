@@ -51,6 +51,26 @@ export interface AdminUpgradeRequestRow {
   createdAt: string;
 }
 
+/** Coût IA du mois (journal ai_usage), calculé par admin-dashboard. */
+export interface AdminAiCosts {
+  totalCostUsd: number;
+  calls: number;
+  questions: number;
+  reviews: number;
+  users: number;
+  avgCostPerUserUsd: number;
+  byPlan: { plan: string; users: number; calls: number; costUsd: number; avgCostPerUserUsd: number }[];
+  topConsumers: {
+    userId: string;
+    nom: string | null;
+    email: string | null;
+    plan: string;
+    calls: number;
+    tokens: number;
+    costUsd: number;
+  }[];
+}
+
 export interface AdminDashboardData {
   kpis: {
     totalComptes: number;
@@ -69,6 +89,8 @@ export interface AdminDashboardData {
   planBreakdown: { plan: AdminPlan; count: number }[];
   goalsDetail: AdminGoalRow[];
   upgradeRequests?: AdminUpgradeRequestRow[];
+  /** Absent tant que la nouvelle version d'admin-dashboard n'est pas déployée. */
+  aiCosts?: AdminAiCosts;
 }
 
 export function useAdminDashboard() {
@@ -116,6 +138,35 @@ export function useRejectUpgrade() {
   return useMutation({
     mutationFn: async (requestId: string) => {
       const { error } = await supabase.rpc("admin_reject_upgrade", { p_request_id: requestId });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-dashboard", user?.id] }),
+  });
+}
+
+/**
+ * Mois offert manuel (garantie ou geste commercial), crédité au prochain
+ * renouvellement. Le contrôle administrateur est refait par
+ * admin_grant_free_month() côté base.
+ */
+export function useGrantFreeMonth() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      userId,
+      source,
+      reason,
+    }: {
+      userId: string;
+      source: "admin" | "guarantee";
+      reason: string;
+    }) => {
+      const { error } = await supabase.rpc("admin_grant_free_month", {
+        p_user_id: userId,
+        p_reason: reason,
+        p_source: source,
+      });
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-dashboard", user?.id] }),

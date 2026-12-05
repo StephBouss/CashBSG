@@ -440,6 +440,147 @@ describe("P0.7 — quota IA non contournable", () => {
   });
 });
 
+describe("Grille v2 Phase 2 — journal ai_usage infalsifiable", () => {
+  const anon = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const reserveForA = () => admin.rpc("reserve_ai_usage", { p_user_id: idA, p_kind: "question" });
+
+  it("un client anonyme ne peut ni lire ni écrire dans ai_usage", async () => {
+    const { data } = await anon.from("ai_usage").select("id");
+    expect(data ?? []).toHaveLength(0);
+    const { error } = await anon.from("ai_usage").insert({ user_id: idA, kind: "question" });
+    expect(error).toBeTruthy();
+    expect((error as { code?: string } | null)?.code).not.toBe("PGRST205");
+  });
+
+  it("A ne peut pas insérer de ligne ai_usage, même pour lui-même", async () => {
+    const { error } = await clientA.from("ai_usage").insert({ user_id: idA, kind: "question", status: "completed" });
+    expect(error).toBeTruthy();
+    expect((error as { code?: string } | null)?.code).not.toBe("PGRST205");
+  });
+
+  it("A ne peut appeler ni reserve, ni complete, ni release (service_role uniquement)", async () => {
+    const r1 = await clientA.rpc("reserve_ai_usage", { p_user_id: idA, p_kind: "monthly_review" });
+    const r2 = await clientA.rpc("complete_ai_usage", {
+      p_usage_id: 1,
+      p_model: "x",
+      p_prompt_tokens: 0,
+      p_completion_tokens: 0,
+      p_cached_tokens: 0,
+      p_cost_usd: 0,
+    });
+    const r3 = await clientA.rpc("release_ai_usage", { p_usage_id: 1 });
+    for (const r of [r1, r2, r3]) {
+      expect(r.error).toBeTruthy();
+      expect((r.error as { code?: string } | null)?.code).not.toBe("PGRST202");
+    }
+  });
+
+  it("chaque appel crée exactement une ligne avec tokens et coût ; A la lit mais ne peut ni la modifier ni la supprimer", async () => {
+    const { data: res, error } = await reserveForA();
+    expect(error).toBeNull();
+    const usageId = (res as { usage_id: number }[])[0].usage_id;
+    const { error: completeError } = await admin.rpc("complete_ai_usage", {
+      p_usage_id: usageId,
+      p_model: "deepseek-test",
+      p_prompt_tokens: 1200,
+      p_completion_tokens: 300,
+      p_cached_tokens: 1000,
+      p_cost_usd: 0.000182,
+    });
+    expect(completeError).toBeNull();
+
+    const { data: rows } = await clientA.from("ai_usage").select("*").eq("id", usageId);
+    expect(rows).toHaveLength(1);
+    expect(rows![0]).toMatchObject({ status: "completed", prompt_tokens: 1200, completion_tokens: 300, cached_tokens: 1000 });
+    expect(Number(rows![0].cost_usd)).toBeCloseTo(0.000182, 6);
+
+    await clientA.from("ai_usage").update({ cost_usd: 0 }).eq("id", usageId);
+    await clientA.from("ai_usage").delete().eq("id", usageId);
+    const { data: still } = await admin.from("ai_usage").select("cost_usd").eq("id", usageId).single();
+    expect(Number(still?.cost_usd)).toBeCloseTo(0.000182, 6);
+  });
+
+  it("une ligne terminée est immuable, même pour le service_role (trigger append-only)", async () => {
+    const { data: row } = await admin
+      .from("ai_usage")
+      .select("id")
+      .eq("user_id", idA)
+      .eq("status", "completed")
+      .limit(1)
+      .single();
+    const { error: updError } = await admin.from("ai_usage").update({ cost_usd: 0 }).eq("id", row!.id);
+    expect(updError).toBeTruthy();
+    const { error: delError } = await admin.from("ai_usage").delete().eq("id", row!.id);
+    expect(delError).toBeTruthy();
+  });
+
+  it("B ne voit pas les lignes ai_usage de A", async () => {
+    const { data } = await clientB.from("ai_usage").select("id").eq("user_id", idA);
+    expect(data ?? []).toHaveLength(0);
+  });
+
+  it("la 6e question d'un compte Free est refusée, et supprimer les messages ne rend aucun quota", async () => {
+    // A (Free) a déjà 1 question ce mois-ci (test précédent) : on va jusqu'à 5.
+    for (let i = 0; i < 4; i++) {
+      const { data, error } = await reserveForA();
+      expect(error).toBeNull();
+      expect((data as { allowed: boolean }[])[0].allowed).toBe(true);
+    }
+    const { data: sixth } = await reserveForA();
+    expect((sixth as { allowed: boolean; reason: string }[])[0]).toMatchObject({ allowed: false });
+    expect(["day", "month"]).toContain((sixth as { reason: string }[])[0].reason);
+
+    // Même une purge complète des messages (impossible côté client) ne libère rien.
+    await admin.from("ai_messages").delete().eq("user_id", idA);
+    const { data: afterPurge } = await reserveForA();
+    expect((afterPurge as { allowed: boolean }[])[0].allowed).toBe(false);
+
+    const { data: status } = await clientA.rpc("ai_usage_status");
+    expect((status as { month_used: number; day_limit: number }[])[0]).toMatchObject({ month_used: 5, day_limit: 5 });
+  });
+
+  it("le bilan mensuel reste possible quota épuisé (hors quota de questions)", async () => {
+    const { data, error } = await admin.rpc("reserve_ai_usage", { p_user_id: idA, p_kind: "monthly_review" });
+    expect(error).toBeNull();
+    const row = (data as { allowed: boolean; usage_id: number }[])[0];
+    expect(row.allowed).toBe(true);
+    const { error: relError } = await admin.rpc("release_ai_usage", { p_usage_id: row.usage_id });
+    expect(relError).toBeNull();
+  });
+
+  it("la suppression d'un compte emporte ses lignes ai_usage (le journal ne bloque pas l'effacement)", async () => {
+    const { data: created, error } = await admin.auth.admin.createUser({
+      email: `test-security-c-${stamp}@iwaducash-test.invalid`,
+      password: `TestSecurity!C${stamp}`,
+      email_confirm: true,
+    });
+    if (error || !created.user) throw new Error(`Création userC: ${error?.message}`);
+    const idC = created.user.id;
+    const { data: res } = await admin.rpc("reserve_ai_usage", { p_user_id: idC, p_kind: "question" });
+    await admin.rpc("complete_ai_usage", {
+      p_usage_id: (res as { usage_id: number }[])[0].usage_id,
+      p_model: "deepseek-test",
+      p_prompt_tokens: 10,
+      p_completion_tokens: 10,
+      p_cached_tokens: 0,
+      p_cost_usd: 0.00001,
+    });
+
+    const { error: delError } = await admin.auth.admin.deleteUser(idC);
+    expect(delError).toBeNull();
+    const { data: left } = await admin.from("ai_usage").select("id").eq("user_id", idC);
+    expect(left ?? []).toHaveLength(0);
+  });
+
+  it("A ne peut pas écrire son propre bilan mensuel", async () => {
+    const { error } = await clientA
+      .from("ai_monthly_reviews")
+      .insert({ user_id: idA, period_start: "2026-01-01", status: "ready", content: "faux" });
+    expect(error).toBeTruthy();
+    expect((error as { code?: string } | null)?.code).not.toBe("PGRST205");
+  });
+});
+
 describe("IC-006 — plafond de longueur sur ai_messages", () => {
   it("un message 'user' de plus de 4000 caractères est refusé en base", async () => {
     const { error } = await admin
@@ -971,5 +1112,139 @@ describe("Grille v2 — catalogue, historique, export, Duo", () => {
       .insert({ user_id: idB, current_plan: "free", requested_plan: "pro", billing_period: "yearly" });
     expect(pro.error).toBeNull();
     await admin.from("upgrade_requests").delete().eq("user_id", idB);
+  });
+});
+
+describe("Grille v2 Phase 4 — parrainage, mois offerts, défi 7 jours", () => {
+  // Comptes jetables propres à ce bloc : P (parrain), F (filleul), M (admin de test).
+  const mk = (k: string) => ({
+    email: `test-security-${k}-${stamp}@iwaducash-test.invalid`,
+    password: `TestSecurity!${k.toUpperCase()}${stamp}`,
+  });
+  const users = { p: mk("p4p"), f: mk("p4f"), m: mk("p4m") };
+  const ids: Record<"p" | "f" | "m", string> = { p: "", f: "", m: "" };
+  const clients = {} as Record<"p" | "f" | "m", SupabaseClient>;
+  const anon = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  let code = "";
+
+  beforeAll(async () => {
+    for (const k of ["p", "f", "m"] as const) {
+      const { data, error } = await admin.auth.admin.createUser({ ...users[k], email_confirm: true });
+      if (error || !data.user) throw new Error(`Création ${k}: ${error?.message}`);
+      ids[k] = data.user.id;
+      clients[k] = createClient(url, anonKey);
+      const { error: e } = await clients[k].auth.signInWithPassword(users[k]);
+      if (e) throw new Error(`Connexion ${k}: ${e.message}`);
+    }
+    // Compte administrateur de test (mot de passe aléatoire, supprimé en fin de bloc).
+    await admin.from("profiles").update({ is_admin: true }).eq("id", ids.m);
+  }, 60_000);
+
+  afterAll(async () => {
+    for (const k of ["p", "f", "m"] as const) {
+      try {
+        if (ids[k]) await admin.auth.admin.deleteUser(ids[k]);
+      } catch {
+        // best-effort
+      }
+    }
+  }, 30_000);
+
+  it("aucune table de croissance n'est inscriptible par un utilisateur", async () => {
+    const attempts = [
+      clients.p.from("referral_codes").insert({ user_id: ids.p, code: "ABCDEFGH" }),
+      clients.p.from("referrals").insert({ referrer_id: ids.p, referred_id: ids.f }),
+      clients.p.from("free_month_credits").insert({ user_id: ids.p, source: "admin" }),
+      clients.p.from("spending_challenges").insert({ user_id: ids.p, start_date: "2026-01-01" }),
+    ];
+    for (const { error } of await Promise.all(attempts)) {
+      expect(error).toBeTruthy();
+      expect((error as { code?: string } | null)?.code).not.toBe("PGRST205");
+    }
+  });
+
+  it("le code est stable et le parrainage respecte ses règles", async () => {
+    const first = await clients.p.rpc("get_my_referral_code");
+    expect(first.error).toBeNull();
+    code = first.data as string;
+    expect(code).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
+    expect((await clients.p.rpc("get_my_referral_code")).data).toBe(code);
+
+    expect((await anon.rpc("claim_referral", { p_code: code })).error).toBeTruthy();
+    expect((await clients.p.rpc("claim_referral", { p_code: code })).data).toBe("self");
+    expect((await clients.f.rpc("claim_referral", { p_code: "ZZZZZZZZ" })).data).toBe("invalid_code");
+    expect((await clients.f.rpc("claim_referral", { p_code: code.toLowerCase() })).data).toBe("ok");
+    expect((await clients.f.rpc("claim_referral", { p_code: code })).data).toBe("already_referred");
+
+    // Le parrain voit la ligne ; le filleul et un tiers non.
+    expect((await clients.p.from("referrals").select("id")).data).toHaveLength(1);
+    expect((await clients.f.from("referrals").select("id")).data ?? []).toHaveLength(0);
+    expect((await clientA.from("referrals").select("id")).data ?? []).toHaveLength(0);
+  });
+
+  it("seul un admin peut offrir un mois", async () => {
+    const { error } = await clients.p.rpc("admin_grant_free_month", { p_user_id: ids.p, p_reason: "x", p_source: "admin" });
+    expect(error).toBeTruthy();
+    const { data } = await admin.from("free_month_credits").select("id").eq("user_id", ids.p);
+    expect(data ?? []).toHaveLength(0);
+  });
+
+  it("conversion du filleul → 1 mois au parrain, appliqué à son renouvellement, une seule fois", async () => {
+    const { data: reqF } = await admin
+      .from("upgrade_requests")
+      .insert({ user_id: ids.f, current_plan: "free", requested_plan: "essentiel" })
+      .select("id")
+      .single();
+    expect((await clients.m.rpc("admin_activate_upgrade", { p_request_id: reqF!.id, p_months: 1 })).error).toBeNull();
+
+    const { data: ref } = await admin.from("referrals").select("status").eq("referred_id", ids.f).single();
+    expect(ref?.status).toBe("converted");
+    const credits = await clients.p.from("free_month_credits").select("source, applied_at");
+    expect(credits.data).toEqual([{ source: "referral", applied_at: null }]);
+
+    // Garantie offerte par l'admin : deux mois en attente au total.
+    expect(
+      (await clients.m.rpc("admin_grant_free_month", { p_user_id: ids.p, p_reason: "test", p_source: "guarantee" })).error
+    ).toBeNull();
+    const overview = await clients.p.rpc("my_growth_overview");
+    expect((overview.data as { pending_free_months: number }[])[0].pending_free_months).toBe(2);
+
+    const { data: reqP } = await admin
+      .from("upgrade_requests")
+      .insert({ user_id: ids.p, current_plan: "free", requested_plan: "essentiel" })
+      .select("id")
+      .single();
+    const { data: expires, error } = await clients.m.rpc("admin_activate_upgrade", { p_request_id: reqP!.id, p_months: 1 });
+    expect(error).toBeNull();
+    const months = (new Date(expires as string).getTime() - Date.now()) / (30.4 * 24 * 3600 * 1000);
+    expect(months).toBeGreaterThan(2.8);
+    expect(months).toBeLessThan(3.2);
+
+    const { data: after } = await admin.from("referrals").select("status").eq("referred_id", ids.f).single();
+    expect(after?.status).toBe("rewarded");
+    const { data: pending } = await admin.from("free_month_credits").select("id").eq("user_id", ids.p).is("applied_at", null);
+    expect(pending ?? []).toHaveLength(0);
+
+    // Un second paiement du filleul ne crédite plus rien.
+    const { data: reqF2 } = await admin
+      .from("upgrade_requests")
+      .insert({ user_id: ids.f, current_plan: "essentiel", requested_plan: "essentiel" })
+      .select("id")
+      .single();
+    await clients.m.rpc("admin_activate_upgrade", { p_request_id: reqF2!.id, p_months: 1 });
+    const { data: all } = await admin.from("free_month_credits").select("id").eq("user_id", ids.p);
+    expect(all ?? []).toHaveLength(2);
+  });
+
+  it("défi 7 jours : démarrage idempotent, rappels réservés au service", async () => {
+    const s1 = await clients.f.rpc("start_spending_challenge");
+    const s2 = await clients.f.rpc("start_spending_challenge");
+    expect(s1.error).toBeNull();
+    expect(s2.data).toBe(s1.data);
+    expect((await clients.f.from("spending_challenges").select("status")).data).toEqual([{ status: "active" }]);
+    expect((await clients.p.from("spending_challenges").select("user_id")).data ?? []).toHaveLength(0);
+    expect((await clients.f.rpc("generate_challenge_reminders")).error).toBeTruthy();
+    const { data: notes } = await clients.f.from("notifications").select("type").eq("type", "challenge_reminder");
+    expect(notes).toHaveLength(1);
   });
 });

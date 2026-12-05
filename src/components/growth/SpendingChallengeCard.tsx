@@ -1,0 +1,210 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { GlassCard } from "@/components/ui/GlassCard";
+import { Icon } from "@/components/ui/Icon";
+import { useOnboardingStatus } from "@/hooks/useOnboardingStatus";
+// Même calcul que l'Edge Function (jour 1 = lancement, heure de Libreville).
+import { challengeDay } from "../../../supabase/functions/_shared/aiCost.ts";
+import {
+  useChallengeReview,
+  useSpendingChallenge,
+  useStartSpendingChallenge,
+} from "@/hooks/useGrowth";
+
+const DISMISS_KEY = "iwadu_challenge_dismissed";
+
+function readDismissed(): string | null {
+  try {
+    return window.localStorage.getItem(DISMISS_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function dismiss(value: string) {
+  try {
+    window.localStorage.setItem(DISMISS_KEY, value);
+  } catch {
+    // ignoré
+  }
+}
+
+const primaryButton = {
+  background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))",
+};
+
+/**
+ * Défi « 7 jours : où part mon argent ? » : proposé une fois l'onboarding
+ * terminé, suivi jour par jour, puis bilan Iwadu au jour 7 (hors quota).
+ */
+export function SpendingChallengeCard() {
+  const onboarding = useOnboardingStatus();
+  const { data: challenge, isLoading } = useSpendingChallenge();
+  const start = useStartSpendingChallenge();
+  const [dismissed, setDismissed] = useState(readDismissed);
+
+  const day = challenge ? challengeDay(challenge.startDate, new Date()) : 0;
+  const reviewDue = !!challenge && (day >= 7 || challenge.status === "completed");
+  const review = useChallengeReview(reviewDue && dismissed !== `review-${challenge?.startDate}`);
+
+  if (onboarding.loading || !onboarding.isComplete || isLoading) return null;
+
+  // 1) Invitation
+  if (!challenge) {
+    if (dismissed === "invite") return null;
+    return (
+      <GlassCard className="p-4 sm:p-5 mb-5">
+        <div className="flex items-start gap-3">
+          <div
+            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full"
+            style={{ background: "rgba(16,185,129,0.12)" }}
+          >
+            <Icon i="target" size={18} style={{ color: "var(--color-primary)" }} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-foreground">Défi 7 jours : où part mon argent ?</p>
+            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+              Pendant 7 jours, notez chaque dépense dans le tracker, même les petites. Un rappel vous attend chaque
+              soir dans vos notifications. Le 7e jour, Iwadu vous révèle vos principaux postes de dépenses, offert.
+            </p>
+            {start.isError && (
+              <p className="text-xs text-danger mt-2">{(start.error as Error).message}</p>
+            )}
+            <div className="flex flex-wrap items-center gap-2 mt-3">
+              <button
+                type="button"
+                onClick={() => start.mutate()}
+                disabled={start.isPending}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white disabled:opacity-60"
+                style={primaryButton}
+              >
+                <Icon i="rocket" size={14} className="text-white" />
+                {start.isPending ? "Lancement…" : "Relever le défi"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  dismiss("invite");
+                  setDismissed("invite");
+                }}
+                className="px-3 py-2 rounded-lg text-xs font-medium text-muted-foreground"
+              >
+                Plus tard
+              </button>
+            </div>
+          </div>
+        </div>
+      </GlassCard>
+    );
+  }
+
+  // 2) Défi en cours (jours 1 à 6)
+  if (!reviewDue) {
+    const current = Math.max(1, Math.min(day, 7));
+    return (
+      <GlassCard className="p-4 sm:p-5 mb-5">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-foreground">Défi 7 jours — jour {current}/7</p>
+          <Link
+            to="/app/tracker"
+            className="inline-flex flex-shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-white"
+            style={primaryButton}
+          >
+            <Icon i="plus" size={14} className="text-white" />
+            Noter une dépense
+          </Link>
+        </div>
+        <div className="mt-3 flex gap-1" aria-hidden="true">
+          {Array.from({ length: 7 }, (_, i) => (
+            <span
+              key={i}
+              className="h-1.5 flex-1 rounded-full"
+              style={{ background: i < current ? "var(--color-primary)" : "rgba(16,185,129,0.15)" }}
+            />
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground mt-2">
+          Encore {7 - current} jour{7 - current > 1 ? "s" : ""} avant votre bilan « Où part mon argent ? ».
+        </p>
+      </GlassCard>
+    );
+  }
+
+  // 3) Bilan du jour 7
+  if (dismissed === `review-${challenge.startDate}`) return null;
+  const data = review.data;
+  if (data?.status === "none" || data?.status === "not_ready") return null;
+
+  return (
+    <GlassCard className="p-4 sm:p-5 mb-5">
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-2 min-w-0">
+          <Icon i="sparkles" size={16} style={{ color: "var(--color-primary)" }} />
+          <span className="text-sm font-semibold text-foreground truncate">Défi 7 jours : votre bilan</span>
+        </span>
+        {(data?.status === "ready" || data?.status === "empty") && (
+          <button
+            type="button"
+            aria-label="Masquer le bilan du défi"
+            onClick={() => {
+              dismiss(`review-${challenge.startDate}`);
+              setDismissed(`review-${challenge.startDate}`);
+            }}
+            className="p-1 rounded text-muted-foreground"
+          >
+            <Icon i="x" size={16} />
+          </button>
+        )}
+      </div>
+      <div className="mt-3">
+        {(review.isLoading || data?.status === "pending") && (
+          <p className="text-sm text-muted-foreground">Iwadu analyse vos 7 jours de dépenses…</p>
+        )}
+        {review.isError && (
+          <p className="text-sm text-danger">
+            {(review.error as Error).message}{" "}
+            <button type="button" onClick={() => review.refetch()} className="underline font-medium">
+              Réessayer
+            </button>
+          </p>
+        )}
+        {data?.status === "empty" && (
+          <p className="text-sm text-muted-foreground">
+            Aucune dépense n&apos;a été notée dans le tracker pendant le défi.{" "}
+            <Link to="/app/tracker" className="underline font-medium text-foreground">
+              Ajoutez-en
+            </Link>{" "}
+            pour obtenir votre bilan.
+          </p>
+        )}
+        {data?.status === "ready" && data.content && (
+          <>
+            <p className="text-sm leading-relaxed text-foreground" style={{ whiteSpace: "pre-wrap" }}>
+              {data.content}
+            </p>
+            <p className="text-xs text-muted-foreground mt-3">Offert : ce bilan ne compte pas dans vos questions.</p>
+            {data.upgradeUrl ? (
+              <Link
+                to={data.upgradeUrl}
+                className="inline-flex items-center gap-1.5 mt-3 px-4 py-2 rounded-lg text-xs font-semibold text-white"
+                style={primaryButton}
+              >
+                <Icon i="target" size={14} className="text-white" />
+                Découvrir la formule Essentiel
+              </Link>
+            ) : (
+              <Link
+                to="/app/objectifs"
+                className="inline-flex items-center gap-1.5 mt-3 px-4 py-2 rounded-lg text-xs font-semibold text-white"
+                style={primaryButton}
+              >
+                <Icon i="target" size={14} className="text-white" />
+                Fixer un objectif
+              </Link>
+            )}
+          </>
+        )}
+      </div>
+    </GlassCard>
+  );
+}

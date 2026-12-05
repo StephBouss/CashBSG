@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useProfile } from "@/hooks/useProfile";
 import {
   useCreateUpgradeRequest,
@@ -187,6 +188,40 @@ export default function UpgradePage() {
           })}
         </div>
       )}
+
+      <div className="grid gap-4 mt-6 lg:grid-cols-2">
+        <GlassCard className="p-5 flex items-start gap-3">
+          <Icon i="shield" size={20} style={{ color: "#19AE94", flexShrink: 0, marginTop: "2px" }} />
+          <div>
+            <p className="text-sm font-semibold text-foreground">Garantie Iwadu Cash</p>
+            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+              Si, après 30 jours d&apos;utilisation du tracker, vous n&apos;avez pas repéré au moins 10 000 FCFA de
+              dépenses évitables, votre mois suivant est offert. Il suffit de nous écrire ; le mois est ajouté à votre
+              prochain renouvellement (pas de remboursement en argent).{" "}
+              <Link to="/cgu#garantie" className="underline">
+                Conditions
+              </Link>
+            </p>
+          </div>
+        </GlassCard>
+        <GlassCard className="p-5 flex items-start gap-3">
+          <Icon i="gift" size={20} style={{ color: "#19AE94", flexShrink: 0, marginTop: "2px" }} />
+          <div>
+            <p className="text-sm font-semibold text-foreground">Parrainez, gagnez des mois</p>
+            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+              Chaque personne inscrite avec votre lien qui passe à une formule payante vous rapporte un mois offert.
+              Votre lien se trouve dans{" "}
+              <Link to="/app/parametres" className="underline">
+                Paramètres
+              </Link>
+              .{" "}
+              <Link to="/cgu#parrainage" className="underline">
+                Règles
+              </Link>
+            </p>
+          </div>
+        </GlassCard>
+      </div>
 
       <p className="text-xs text-muted-foreground mt-6">
         Le paiement en ligne n&apos;est pas encore disponible : après votre demande, notre équipe vous contacte pour

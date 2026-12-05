@@ -4,11 +4,14 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
+import { useClaimPendingReferral } from "@/hooks/useGrowth";
 
 export function AppLayout() {
   const { user, loading } = useAuth();
   const { data: profile, isLoading: profileLoading } = useProfile();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  // Lien de parrainage mémorisé à l'inscription : transmis une fois connecté.
+  useClaimPendingReferral();
 
   if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
