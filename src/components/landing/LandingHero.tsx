@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/landing/Reveal";
+import { GlassBackdrop } from "@/components/ui/GlassBackdrop";
 import dashboardPreview from "@/assets/screenshots/dashboard-preview.jpg";
 
 const trustItems = [
@@ -16,6 +17,7 @@ export function LandingHero() {
       className="relative overflow-hidden"
       style={{ background: "linear-gradient(145deg, #EEF0F5 0%, #E8EBF2 40%, #EBF0EC 100%)" }}
     >
+      <GlassBackdrop />
       <div
         className="absolute pointer-events-none animate-blob"
         style={{ top: "-100px", left: "60px", width: "520px", height: "520px", borderRadius: "50%", background: "radial-gradient(circle, rgba(16,185,129,0.14) 0%, transparent 70%)", zIndex: 0 }}
