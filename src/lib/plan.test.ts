@@ -1,19 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAccessGoals, canAccessFullHistory, effectivePlan, PLAN_LABELS, PLAN_ORDER } from "@/lib/plan";
-
-// P1.2 — ce test contredisait l'implémentation réelle (canAccessGoals
-// renvoie toujours true, cf. le commentaire dans plan.ts : gating désactivé
-// "à la demande"). Règle produit la plus récente = le code, pas l'audit
-// daté : le test est aligné dessus. DÉCISION PRODUIT REQUISE : si le gating
-// doit être réactivé (return plan !== "free"), remettre `false` ici et
-// ajuster à nouveau les mentions marketing/CGU qui n'en parlent plus.
-describe("canAccessGoals", () => {
-  it("allows every plan while the gate is disabled by product request", () => {
-    for (const plan of PLAN_ORDER) {
-      expect(canAccessGoals(plan)).toBe(true);
-    }
-  });
-});
+import { canAccessFullHistory, effectivePlan, PLAN_LABELS, PLAN_ORDER } from "@/lib/plan";
 
 describe("canAccessFullHistory", () => {
   it("denies the free plan", () => {

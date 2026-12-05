@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useGoals } from "@/hooks/useGoals";
 import { useProfile } from "@/hooks/useProfile";
+import { usePlanCatalog } from "@/hooks/usePlanCatalog";
+import { effectivePlan } from "@/lib/plan";
 import { GoalsGallery } from "@/components/goals/GoalsGallery";
 import { NewGoalModal } from "@/components/goals/NewGoalModal";
-import { UpsellCard } from "@/components/plan/UpsellCard";
-import { canAccessGoals } from "@/lib/plan";
 import type { Goal } from "@/types/budget";
 
 export default function GoalsPage() {
@@ -12,6 +12,12 @@ export default function GoalsPage() {
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const { data: goals = [], refetch } = useGoals();
   const { data: profile } = useProfile();
+  const { data: catalog } = usePlanCatalog();
+
+  const plan = profile ? effectivePlan(profile.plan, profile.planExpiresAt) : "free";
+  const entry = catalog?.find((c) => c.plan === plan);
+  const limit = entry?.goalsLimit ?? null;
+  const limitReached = limit !== null && goals.length >= limit;
 
   const closeModal = () => {
     setModalOpen(false);
@@ -25,23 +31,16 @@ export default function GoalsPage() {
         <p className="text-sm text-muted-foreground mt-0.5">Suivi de votre épargne</p>
       </div>
 
-      {profile && !canAccessGoals(profile.plan) ? (
-        <UpsellCard
-          title="Les objectifs financiers sont réservés aux offres payantes"
-          description="Passez à Iwadu Essentiel ou Iwadu Pro pour définir des objectifs illimités (voyage, fonds d'urgence, projet…) et suivre votre progression étape par étape."
-        />
-      ) : (
-        <>
-          <GoalsGallery
-            goals={goals}
-            onChanged={() => refetch()}
-            onAddClick={() => setModalOpen(true)}
-            onEditClick={(goal) => setEditingGoal(goal)}
-          />
-          {(modalOpen || editingGoal) && (
-            <NewGoalModal goal={editingGoal ?? undefined} onClose={closeModal} onCreated={() => refetch()} />
-          )}
-        </>
+      <GoalsGallery
+        goals={goals}
+        limit={limit}
+        limitReached={limitReached}
+        onChanged={() => refetch()}
+        onAddClick={() => setModalOpen(true)}
+        onEditClick={(goal) => setEditingGoal(goal)}
+      />
+      {(modalOpen || editingGoal) && (
+        <NewGoalModal goal={editingGoal ?? undefined} onClose={closeModal} onCreated={() => refetch()} />
       )}
     </div>
   );

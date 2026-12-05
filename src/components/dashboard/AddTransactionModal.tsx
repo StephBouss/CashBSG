@@ -222,8 +222,9 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
                     className="flex-1 bg-transparent outline-none text-foreground"
                   >
                     <option value="">Une seule fois</option>
-                    <option value="mensuel">Mensuel</option>
+                    <option value="quotidien">Quotidien</option>
                     <option value="hebdomadaire">Hebdomadaire</option>
+                    <option value="mensuel">Mensuel</option>
                     <option value="annuel">Annuel</option>
                   </select>
                 </div>

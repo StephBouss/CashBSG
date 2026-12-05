@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
@@ -39,6 +39,17 @@ export interface AdminGoalRow {
   atteint: boolean;
 }
 
+export interface AdminUpgradeRequestRow {
+  id: string;
+  userId: string;
+  userNom: string | null;
+  userEmail: string | null;
+  currentPlan: AdminPlan;
+  requestedPlan: AdminPlan;
+  planExpiresAt: string | null;
+  createdAt: string;
+}
+
 export interface AdminDashboardData {
   kpis: {
     totalComptes: number;
@@ -56,6 +67,7 @@ export interface AdminDashboardData {
   deviseBreakdown: { devise: string; count: number }[];
   planBreakdown: { plan: AdminPlan; count: number }[];
   goalsDetail: AdminGoalRow[];
+  upgradeRequests?: AdminUpgradeRequestRow[];
 }
 
 export function useAdminDashboard() {
@@ -76,5 +88,35 @@ export function useAdminDashboard() {
       if (!data) throw new Error("Réponse vide du tableau de bord administrateur.");
       return data;
     },
+  });
+}
+
+/**
+ * Activation manuelle d'une formule après encaissement hors application
+ * (Mobile Money). Le contrôle « est administrateur » est refait côté base
+ * par admin_activate_upgrade() : ce hook n'est qu'un raccourci d'UI.
+ */
+export function useActivateUpgrade() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ requestId, months }: { requestId: string; months: number }): Promise<string> => {
+      const { data, error } = await supabase.rpc("admin_activate_upgrade", { p_request_id: requestId, p_months: months });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-dashboard", user?.id] }),
+  });
+}
+
+export function useRejectUpgrade() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (requestId: string) => {
+      const { error } = await supabase.rpc("admin_reject_upgrade", { p_request_id: requestId });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-dashboard", user?.id] }),
   });
 }

@@ -1,4 +1,4 @@
-// Edge Function : Conseiller IA Budget+
+// Edge Function : Conseiller IA Iwadu Cash
 // Reçoit un message utilisateur, construit un contexte financier réel depuis
 // Supabase, appelle l'API DeepSeek, persiste les deux messages, renvoie la réponse.
 
@@ -7,6 +7,13 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const DEEPSEEK_API_KEY = Deno.env.get("DEEPSEEK_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+// Audit 2026-12-05 — le modèle est un secret (supabase secrets set
+// DEEPSEEK_MODEL=...) pour suivre les retraits de modèles DeepSeek sans
+// modifier le code.
+const DEEPSEEK_MODEL = Deno.env.get("DEEPSEEK_MODEL") ?? "deepseek-v4-flash";
+const AI_UNAVAILABLE_MESSAGE =
+  "Le conseiller IA est momentanément indisponible. Votre question n'a pas été décomptée, réessayez dans quelques instants.";
 
 // CORS restreint : ALLOWED_ORIGINS (secret, liste séparée par des virgules,
 // ex: "https://iwaducash.com,https://www.iwaducash.com") détermine les
@@ -74,13 +81,15 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  // Renseigné dès qu'une unité de quota est consommée : en cas d'échec
+  // ensuite, le catch la rend (refund_ai_quota, service_role uniquement).
+  let quotaConsumedFor: string | null = null;
+
   try {
     if (!DEEPSEEK_API_KEY) {
+      console.error("ai-advisor: DEEPSEEK_API_KEY absente (supabase secrets set DEEPSEEK_API_KEY=...)");
       return new Response(
-        JSON.stringify({
-          error:
-            "DEEPSEEK_API_KEY n'est pas configurée. Exécutez : supabase secrets set DEEPSEEK_API_KEY=sk-...",
-        }),
+        JSON.stringify({ error: AI_UNAVAILABLE_MESSAGE }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -176,6 +185,7 @@ Deno.serve(async (req) => {
         { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+    quotaConsumedFor = user.id;
 
     const [{ data: incomes }, { data: expenses }, { data: categories }, { data: goals }, { data: history }, { data: summaryRows }] =
       await Promise.all([
@@ -275,7 +285,7 @@ Deno.serve(async (req) => {
         authorization: `Bearer ${DEEPSEEK_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "deepseek-v4-flash",
+        model: DEEPSEEK_MODEL,
         max_tokens: 1024,
         messages: [
           {
@@ -317,7 +327,17 @@ ${contextSummary}
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    return new Response(JSON.stringify({ error: (err as Error).message }), {
+    // L'erreur technique (corps de réponse DeepSeek, etc.) va dans les logs,
+    // jamais à l'utilisateur.
+    console.error("ai-advisor:", err);
+    if (quotaConsumedFor && SUPABASE_SERVICE_ROLE_KEY) {
+      const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+      const { error: refundError } = await admin.rpc("refund_ai_quota", { p_user_id: quotaConsumedFor });
+      if (refundError) console.error("ai-advisor: remboursement du quota impossible", refundError);
+    }
+    return new Response(JSON.stringify({ error: AI_UNAVAILABLE_MESSAGE }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

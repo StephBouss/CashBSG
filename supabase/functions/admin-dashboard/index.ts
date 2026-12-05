@@ -113,9 +113,17 @@ Deno.serve(async (req) => {
     const start = startOfMonthISO(now);
     const end = endOfMonthISO(now);
 
-    const [{ data: profiles }, { data: incomes }, { data: expenses }, { data: aiMessages }, { data: goals }, { data: aiTokens }] =
+    const [
+      { data: profiles },
+      { data: incomes },
+      { data: expenses },
+      { data: aiMessages },
+      { data: goals },
+      { data: aiTokens },
+      { data: pendingRequests },
+    ] =
       await Promise.all([
-        admin.from("profiles").select("id, nom, devise, pays, plan, is_admin"),
+        admin.from("profiles").select("id, nom, devise, pays, plan, plan_expires_at, is_admin"),
         admin.from("incomes").select("user_id, montant").is("deleted_at", null).gte("date", start).lte("date", end),
         admin
           .from("expenses")
@@ -129,6 +137,11 @@ Deno.serve(async (req) => {
           .select("id, user_id, label, icone, montant_cible, montant_epargne, date_cible")
           .is("deleted_at", null),
         admin.from("ai_messages").select("user_id, tokens_used").eq("role", "assistant"),
+        admin
+          .from("upgrade_requests")
+          .select("id, user_id, current_plan, requested_plan, created_at")
+          .eq("status", "en_attente")
+          .order("created_at", { ascending: true }),
       ]);
 
     const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
@@ -208,6 +221,21 @@ Deno.serve(async (req) => {
       };
     });
 
+    const upgradeRequests = (pendingRequests ?? []).map((r) => {
+      const owner = usersById.get(r.user_id);
+      const profile = profileById.get(r.user_id);
+      return {
+        id: r.id,
+        userId: r.user_id,
+        userNom: owner?.nom ?? null,
+        userEmail: owner?.email ?? null,
+        currentPlan: r.current_plan,
+        requestedPlan: r.requested_plan,
+        planExpiresAt: profile?.plan_expires_at ?? null,
+        createdAt: r.created_at,
+      };
+    });
+
     const totalRevenusMois = Array.from(revenusByUser.values()).reduce((s, v) => s + v, 0);
     const totalDepensesMois = Array.from(depensesByUser.values()).reduce((s, v) => s + v, 0);
     const totalMessagesIaMois = (aiMessages ?? []).length;
@@ -244,6 +272,7 @@ Deno.serve(async (req) => {
       deviseBreakdown: Array.from(deviseCounts.entries()).map(([devise, count]) => ({ devise, count })),
       planBreakdown: Array.from(planCounts.entries()).map(([plan, count]) => ({ plan, count })),
       goalsDetail,
+      upgradeRequests,
     };
 
     return new Response(JSON.stringify(payload), {

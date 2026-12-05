@@ -32,14 +32,12 @@ let clientA: SupabaseClient;
 let clientB: SupabaseClient;
 let idA: string;
 let idB: string;
-let categoryAId: string;
 let savingsAccountAId: string;
 
 const ISOLATION_TABLES = [
   "profiles",
   "incomes",
   "expenses",
-  "expense_tracker",
   "goals",
   "savings_accounts",
   "savings_movements",
@@ -95,7 +93,7 @@ beforeAll(async () => {
   // test d'isolation générique ci-dessous.
   fixtureIds.profiles = idA;
 
-  categoryAId = await insertAsA("categories", { user_id: idA, nom: "Test sécurité", type: "depense" });
+  await insertAsA("categories", { user_id: idA, nom: "Test sécurité", type: "depense" });
   await insertAsA("incomes", { user_id: idA, nom: "Revenu test", montant: 100000, date: new Date().toISOString().slice(0, 10) });
   await insertAsA("expenses", {
     user_id: idA,
@@ -116,7 +114,6 @@ beforeAll(async () => {
     date_paiement: fourMonthsAgo.toISOString().slice(0, 10),
   });
 
-  await insertAsA("expense_tracker", { user_id: idA, nom: "Tracker test", category_id: categoryAId, montant: 1200 });
   await insertAsA("goals", { user_id: idA, label: "Objectif test", montant_cible: 500000 });
 
   savingsAccountAId = await insertAsA("savings_accounts", { user_id: idA, type: "epargne", nom: "Épargne test" });
@@ -198,6 +195,69 @@ describe("C1.1 — A ne peut pas s'auto-promouvoir via profiles", () => {
 
     const { data: profile } = await admin.from("profiles").select("nom").eq("id", idA).single();
     expect(profile?.nom).toBe("Test A");
+  });
+
+  // Audit 2026-12-05 — DELETE puis INSERT contournait le trigger BEFORE UPDATE.
+  it("B ne peut pas supprimer son propre profil", async () => {
+    await clientB.from("profiles").delete().eq("id", idB);
+    const { data: profile } = await admin.from("profiles").select("id").eq("id", idB).maybeSingle();
+    expect(profile?.id).toBe(idB);
+  });
+
+  it("un INSERT de profil avec is_admin/plan forcés est refusé et ne promeut personne", async () => {
+    const future = new Date();
+    future.setFullYear(future.getFullYear() + 70);
+
+    const { error } = await clientB
+      .from("profiles")
+      .insert({ id: idB, is_admin: true, plan: "pro", plan_expires_at: future.toISOString() });
+    expect(error).not.toBeNull();
+
+    const { data: profile } = await admin.from("profiles").select("is_admin, plan, plan_expires_at").eq("id", idB).single();
+    expect(profile?.is_admin).toBe(false);
+    expect(profile?.plan).toBe("free");
+    expect(profile?.plan_expires_at).toBeNull();
+  });
+});
+
+describe("Audit 2026-12-05 — plafond Tracker non contournable", () => {
+  it("un created_at antidaté fourni par le client est remplacé par l'heure serveur", async () => {
+    const { data, error } = await clientA
+      .from("expenses")
+      .insert({
+        user_id: idA,
+        nom: "Tracker antidaté",
+        montant: 100,
+        date_echeance: new Date().toISOString().slice(0, 10),
+        statut: "a_venir",
+        source: "tracker",
+        created_at: "2020-01-01T00:00:00Z",
+      })
+      .select("id, created_at")
+      .single();
+    expect(error).toBeNull();
+    expect(new Date(data!.created_at).getFullYear()).toBe(new Date().getFullYear());
+  });
+
+  it("le client ne peut pas changer la source ni le created_at d'une dépense existante", async () => {
+    const { data: row } = await clientA
+      .from("expenses")
+      .insert({
+        user_id: idA,
+        nom: "Facture à requalifier",
+        montant: 100,
+        date_echeance: new Date().toISOString().slice(0, 10),
+        statut: "a_venir",
+        source: "facture",
+      })
+      .select("id, created_at")
+      .single();
+
+    await clientA.from("expenses").update({ source: "tracker", created_at: "2020-01-01T00:00:00Z" }).eq("id", row!.id);
+
+    const { data: after } = await admin.from("expenses").select("source, created_at").eq("id", row!.id).single();
+    expect(after?.source).toBe("facture");
+    expect(after?.created_at).toBe(row!.created_at);
   });
 });
 
@@ -669,6 +729,7 @@ describe("IC-010 — plan_catalog est la seule source de vérité exécutable de
       expect(rank(curr.tracker_limit)).toBeGreaterThanOrEqual(rank(prev.tracker_limit));
       expect(rank(curr.savings_epargne_limit)).toBeGreaterThanOrEqual(rank(prev.savings_epargne_limit));
       expect(rank(curr.savings_investissement_limit)).toBeGreaterThanOrEqual(rank(prev.savings_investissement_limit));
+      expect(rank(curr.goals_limit)).toBeGreaterThanOrEqual(rank(prev.goals_limit));
     }
   });
 
@@ -803,5 +864,27 @@ describe("P2.3 — une offre non commercialisable ne peut pas être demandée vi
       .from("upgrade_requests")
       .insert({ user_id: idB, current_plan: "free", requested_plan: "essentiel" });
     expect(error).toBeNull();
+  });
+});
+
+describe("Audit 2026-12-05 — activation admin et export", () => {
+  it("un compte non-admin ne peut ni activer ni refuser une demande de formule", async () => {
+    const requestId = fixtureIds.upgrade_requests!;
+    const { error: activateError } = await clientB.rpc("admin_activate_upgrade", { p_request_id: requestId, p_months: 12 });
+    expect(activateError).not.toBeNull();
+    const { error: rejectError } = await clientB.rpc("admin_reject_upgrade", { p_request_id: requestId });
+    expect(rejectError).not.toBeNull();
+
+    const { data: req } = await admin.from("upgrade_requests").select("status").eq("id", requestId).single();
+    expect(req?.status).toBe("en_attente");
+  });
+
+  it("export_my_data() ne renvoie que les données de l'appelant", async () => {
+    const { data, error } = await clientB.rpc("export_my_data");
+    expect(error).toBeNull();
+    const payload = data as { account: { id: string }; incomes: unknown[]; expenses: unknown[] };
+    expect(payload.account.id).toBe(idB);
+    expect(payload.incomes).toHaveLength(0);
+    expect(payload.expenses).toHaveLength(0);
   });
 });
