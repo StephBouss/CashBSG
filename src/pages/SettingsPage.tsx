@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile, updateProfileName, updateProfileWhatsapp, useUpdateProfilePreferences } from "@/hooks/useProfile";
 import { useTheme, THEMES } from "@/hooks/useTheme";
 import { deleteAccount } from "@/hooks/useDeleteAccount";
+import { exportMyData } from "@/lib/dataExport";
 import { LANGUAGES, COUNTRIES, CURRENCIES } from "@/lib/preferences";
 import type { CountryOption, CurrencyOption, LanguageOption } from "@/lib/preferences";
 
@@ -246,6 +247,20 @@ export default function SettingsPage() {
   const updatePreferences = useUpdateProfilePreferences();
   const navigate = useNavigate();
 
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const handleExport = async () => {
+    setExporting(true);
+    setExportError(null);
+    try {
+      await exportMyData();
+    } catch {
+      setExportError("L'export a échoué. Réessayez dans quelques instants.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState(profile?.nom ?? "");
   const [savingName, setSavingName] = useState(false);
@@ -477,6 +492,16 @@ export default function SettingsPage() {
             onClick={() => window.location.assign("mailto:stephboussougou@gmail.com")}
           />
           <SettingsRow icon="info" label="À propos" desc="Iwadu Cash — version bêta" />
+        </SettingsSection>
+
+        {/* Mes données */}
+        <SettingsSection title="Mes données">
+          <SettingsRow
+            icon="download"
+            label={exporting ? "Export en cours…" : "Exporter mes données"}
+            desc={exportError ?? "Toutes vos données (JSON) et vos transactions (CSV, compatible Excel)"}
+            onClick={exporting ? undefined : handleExport}
+          />
         </SettingsSection>
 
         {/* Zone dangereuse */}

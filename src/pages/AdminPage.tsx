@@ -5,6 +5,7 @@ import { useAdminDashboard } from "@/hooks/useAdminDashboard";
 import { AdminDetailModal } from "@/components/admin/AdminDetailModal";
 import { AdminAccountsDetail, type AccountsDetailMode } from "@/components/admin/AdminAccountsDetail";
 import { AdminGoalsDetail } from "@/components/admin/AdminGoalsDetail";
+import { AdminUpgradeRequests } from "@/components/admin/AdminUpgradeRequests";
 import { PLAN_LABELS } from "@/lib/plan";
 
 type ActiveModal = AccountsDetailMode | "objectifs" | null;
@@ -169,6 +170,19 @@ export default function AdminPage() {
               <AdminGoalsDetail goals={data.goalsDetail ?? []} />
             </AdminDetailModal>
           )}
+
+          {/* Demandes de formule à traiter */}
+          <GlassCard className="overflow-hidden mb-5">
+            <div className="px-6 py-4 border-b" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
+              <p className="text-sm font-semibold text-foreground">
+                Demandes de formule en attente ({data.upgradeRequests?.length ?? 0})
+              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Activez une formule seulement après avoir reçu le paiement (Mobile Money).
+              </p>
+            </div>
+            <AdminUpgradeRequests requests={data.upgradeRequests ?? []} />
+          </GlassCard>
 
           {/* Users table */}
           <GlassCard className="overflow-hidden mb-5">

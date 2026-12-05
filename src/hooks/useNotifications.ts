@@ -1,8 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
-import { useProfile } from "@/hooks/useProfile";
 import { LIVE_QUERY_OPTIONS } from "@/lib/queryConfig";
 
 export interface AppNotification {
@@ -14,23 +13,10 @@ export interface AppNotification {
   createdAt: string;
 }
 
-const EXPIRY_MILESTONES = [15, 10, 5, 0] as const;
-const dateFormatter = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
-
-function daysUntil(dateISO: string): number {
-  const now = new Date();
-  const target = new Date(dateISO);
-  const startOfToday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  const startOfTarget = Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), target.getUTCDate());
-  return Math.round((startOfTarget - startOfToday) / (24 * 60 * 60 * 1000));
-}
-
 export function useNotifications() {
   const { user } = useAuth();
-  const { data: profile } = useProfile();
   const queryClient = useQueryClient();
   const queryKey = ["notifications", user?.id];
-  const generatedFor = useRef<string | null>(null);
 
   const query = useQuery({
     queryKey,
@@ -56,41 +42,9 @@ export function useNotifications() {
     },
   });
 
-  // Rappels d'échéance d'abonnement (15/10/5/0 jours avant expiration). Il
-  // n'y a pas de tâche planifiée côté serveur : c'est la connexion de
-  // l'utilisateur qui déclenche la vérification, une fois par session. La
-  // clé de dédoublonnage (user_id, dedupe_key) empêche tout doublon même si
-  // la vérification est relancée plusieurs fois.
-  useEffect(() => {
-    if (!user || !profile) return;
-    if (profile.plan === "free" || !profile.planExpiresAt) return;
-    if (generatedFor.current === profile.planExpiresAt) return;
-    generatedFor.current = profile.planExpiresAt;
-
-    const expiresAt = profile.planExpiresAt;
-    const remaining = daysUntil(expiresAt);
-    const dueMilestones = EXPIRY_MILESTONES.filter((m) => remaining <= m);
-    if (dueMilestones.length === 0) return;
-
-    const formattedDate = dateFormatter.format(new Date(expiresAt));
-    const rows = dueMilestones.map((milestone) => ({
-      user_id: user.id,
-      type: "plan_expiry",
-      title: milestone === 0 ? "Votre abonnement expire aujourd'hui" : `Votre abonnement expire dans ${milestone} jours`,
-      message:
-        milestone === 0
-          ? "Renouvelez votre offre dès maintenant pour continuer à en profiter sans interruption."
-          : `Pensez à renouveler votre offre avant le ${formattedDate}.`,
-      dedupe_key: `plan_expiry_${expiresAt}_${milestone}`,
-    }));
-
-    supabase
-      .from("notifications")
-      .upsert(rows, { onConflict: "user_id,dedupe_key", ignoreDuplicates: true })
-      .then(({ error }) => {
-        if (!error) queryClient.invalidateQueries({ queryKey: ["notifications", user.id] });
-      });
-  }, [user, profile, queryClient]);
+  // Les rappels d'échéance d'abonnement (15/10/5/0 jours) sont générés côté
+  // serveur par la tâche planifiée generate_plan_expiry_reminders()
+  // (migration 20261205102000) : l'abonné est prévenu même sans se connecter.
 
   useEffect(() => {
     if (!user) return;
