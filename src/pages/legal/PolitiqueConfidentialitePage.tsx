@@ -1,80 +1,158 @@
 import { LegalLayout, LegalSection } from "@/components/legal/LegalLayout";
+import { APDPVP, LEGAL_ENTITY, LEGAL_UPDATED_AT } from "@/lib/legal";
 
 export default function PolitiqueConfidentialitePage() {
+  const e = LEGAL_ENTITY;
   return (
-    <LegalLayout title="Politique de confidentialité" updatedAt="6 août 2026">
-      <LegalSection title="1. Données collectées">
-        <p>Iwadu Cash collecte les données suivantes :</p>
+    <LegalLayout title="Politique de confidentialité" updatedAt={LEGAL_UPDATED_AT}>
+      <LegalSection title="1. Responsable du traitement et cadre légal">
+        <p>
+          Le responsable du traitement des données personnelles collectées par Iwadu Cash est{" "}
+          <strong>{e.name}</strong>
+          {e.address ? `, ${e.address}` : `, ${e.country}`}. Contact : {e.contactEmail}.
+        </p>
+        <p>
+          Ces traitements sont soumis à la loi gabonaise n°001/2011 du 25 septembre 2011 relative à la protection
+          des données à caractère personnel, modifiée par la loi n°025/2023 du 12 juillet 2023, sous le contrôle de
+          l&apos;{APDPVP.name}.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="2. Données collectées">
         <ul className="list-disc list-inside flex flex-col gap-1">
-          <li>Données de compte : email, nom (le cas échéant fourni via Google), préférences (langue, devise, pays, thème).</li>
-          <li>Données financières saisies volontairement : revenus, dépenses, catégories, objectifs, comptes d&apos;épargne/investissement.</li>
-          <li>Historique des échanges avec l&apos;assistant IA.</li>
-          <li>Données techniques minimales en cas d&apos;erreur applicative (message d&apos;erreur, page concernée), utilisées uniquement à des fins de diagnostic.</li>
+          <li>
+            Données de compte : adresse email, mot de passe (stocké uniquement sous forme chiffrée), nom (saisi ou
+            transmis par Google en cas de connexion avec Google), numéro WhatsApp si vous le renseignez,
+            préférences (langue, devise, pays, fuseau horaire, thème).
+          </li>
+          <li>
+            Données financières que vous saisissez : revenus, dépenses, catégories, objectifs, comptes
+            d&apos;épargne et d&apos;investissement, et leurs mouvements.
+          </li>
+          <li>Abonnement : formule, date d&apos;expiration, demandes de changement de formule.</li>
+          <li>Historique de vos échanges avec l&apos;assistant IA et nombre de questions posées chaque mois.</li>
+          <li>Notifications générées par l&apos;application (rappels de factures, échéances).</li>
+          <li>
+            Rapports d&apos;erreur techniques (message d&apos;erreur, page concernée, navigateur), utilisés
+            uniquement pour corriger les anomalies.
+          </li>
+          <li>
+            Données techniques de connexion (adresse IP, journaux) traitées par nos hébergeurs pour assurer la
+            sécurité et le fonctionnement du service.
+          </li>
+        </ul>
+        <p>
+          Iwadu Cash ne vous demande ni pièce d&apos;identité, ni coordonnées bancaires, ni données sensibles au
+          sens de la loi.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="3. Finalités et base légale">
+        <p>
+          Ces données servent uniquement à fournir le service que vous avez demandé en créant votre compte (calculs
+          de budget, rapports, rappels, assistant IA, gestion de votre formule), à en assurer la sécurité et à en
+          corriger les anomalies. Elles ne sont ni vendues, ni louées, ni utilisées à des fins publicitaires ou de
+          profilage commercial.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="4. Destinataires et sous-traitants">
+        <p>
+          Seuls {e.name} et, pour les besoins de l&apos;administration du service, les administrateurs habilités
+          d&apos;Iwadu Cash ont accès à vos données. Les prestataires techniques suivants les traitent pour notre
+          compte :
+        </p>
+        <ul className="list-disc list-inside flex flex-col gap-1">
+          <li>
+            <strong>Supabase Inc.</strong> : base de données, authentification et fonctions serveur, hébergées sur
+            Amazon Web Services en Irlande (Union européenne).
+          </li>
+          <li>
+            <strong>Vercel Inc.</strong> (États-Unis) : hébergement du site et de l&apos;application web.
+          </li>
+          <li>
+            <strong>Google LLC</strong> (États-Unis) : uniquement si vous choisissez « Continuer avec Google »,
+            pour vous authentifier.
+          </li>
+          <li>
+            <strong>DeepSeek</strong> (République populaire de Chine) : uniquement lorsque vous posez une question
+            à l&apos;assistant IA. Lui sont transmis : votre question, les 10 derniers messages de la conversation
+            et un résumé chiffré de votre mois (totaux par catégorie et par statut, objectifs d&apos;épargne). Ni
+            votre nom, ni votre email, ni votre identifiant, ni le libellé de vos transactions ne lui sont
+            transmis.
+          </li>
         </ul>
       </LegalSection>
 
-      <LegalSection title="2. Finalité du traitement">
+      <LegalSection title="5. Transferts hors du Gabon">
         <p>
-          Ces données sont utilisées exclusivement pour fournir le service (calculs de budget, rapports, assistant
-          IA, tableau de bord) et améliorer sa fiabilité. Elles ne sont ni vendues, ni louées, ni utilisées à des
-          fins publicitaires.
+          L&apos;utilisation de ces prestataires implique un transfert de données vers l&apos;Union européenne, les
+          États-Unis et, pour l&apos;assistant IA, la Chine. Conformément à l&apos;article 171 de la loi
+          n°001/2011 modifiée, ces transferts sont soumis à l&apos;autorisation de l&apos;APDPVP, auprès de
+          laquelle {e.name} accomplit les formalités requises. L&apos;assistant IA est facultatif : si vous ne
+          l&apos;utilisez pas, aucune donnée n&apos;est envoyée à DeepSeek.
         </p>
       </LegalSection>
 
-      <LegalSection title="3. Assistant IA et sous-traitants">
+      <LegalSection title="6. Sécurité">
         <p>
-          Lorsque l&apos;utilisateur sollicite l&apos;assistant IA (« Iwadu »), un résumé de sa situation financière
-          (revenus et dépenses agrégés par catégorie et par statut, objectifs d&apos;épargne, message saisi et les 10
-          derniers échanges de la conversation en cours) est transmis à l&apos;API de DeepSeek, le prestataire
-          d&apos;intelligence artificielle utilisé par Iwadu Cash, aux seules fins de générer une réponse. Aucune
-          donnée d&apos;identification directe (nom, email, identifiant de compte) ni aucun libellé brut de
-          transaction n&apos;est transmis à ce prestataire.
-        </p>
-        <p>
-          L&apos;hébergement des données et l&apos;exécution des fonctions serveur sont assurés par Supabase Inc.
-          (infrastructure Amazon Web Services).
+          Les échanges sont chiffrés (HTTPS). L&apos;accès aux données exige une authentification, et des règles
+          de sécurité appliquées directement par la base de données (Row Level Security) limitent chaque
+          utilisateur à ses propres données. Aucune mesure n&apos;offrant une sécurité absolue, {e.name} vous
+          informera dans les meilleurs délais en cas de violation de données susceptible de vous affecter.
         </p>
       </LegalSection>
 
-      <LegalSection title="4. Sécurité">
+      <LegalSection title="7. Durées de conservation">
+        <ul className="list-disc list-inside flex flex-col gap-1">
+          <li>Données de compte, financières et historique IA : tant que votre compte existe.</li>
+          <li>Rapports d&apos;erreur techniques : 30 jours, puis suppression automatique.</li>
+          <li>
+            À la suppression de votre compte : effacement définitif de votre compte et de toutes les données
+            associées. Seule une trace minimale de la suppression (date, identifiant technique) est conservée pour
+            preuve.
+          </li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection title="8. Vos droits">
         <p>
-          L&apos;accès aux données est protégé par authentification et par des règles de sécurité au niveau de la
-          base de données (Row Level Security) garantissant que chaque utilisateur ne peut consulter, modifier ou
-          supprimer que ses propres données. Les échanges avec l&apos;application sont chiffrés (HTTPS).
+          Vous disposez d&apos;un droit d&apos;information, d&apos;accès, de rectification, d&apos;effacement et
+          d&apos;opposition au traitement de vos données, ainsi que du droit de récupérer vos données.
+        </p>
+        <ul className="list-disc list-inside flex flex-col gap-1">
+          <li>Rectification : directement depuis la page « Paramètres ».</li>
+          <li>Effacement : suppression définitive du compte depuis « Paramètres », rubrique « Zone dangereuse ».</li>
+          <li>
+            Accès et portabilité : bouton « Exporter mes données » dans « Paramètres » (toutes vos données au
+            format JSON et vos transactions au format CSV).
+          </li>
+          <li>
+            Opposition ou toute autre demande : en écrivant à {e.contactEmail}. Une réponse vous est apportée dans
+            un délai d&apos;un mois.
+          </li>
+        </ul>
+        <p>
+          Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir l&apos;APDPVP :{" "}
+          <a href={APDPVP.website} target="_blank" rel="noreferrer" className="underline">
+            {APDPVP.website.replace("https://", "")}
+          </a>
+          , {APDPVP.email}, {APDPVP.postal}.
         </p>
       </LegalSection>
 
-      <LegalSection title="5. Conservation des données">
+      <LegalSection title="9. Cookies et stockage local">
         <p>
-          Les données sont conservées tant que le compte est actif. En cas de suppression du compte, les données
-          associées sont supprimées, sous réserve des durées de conservation imposées par la loi applicable.
+          Iwadu Cash utilise uniquement le stockage local du navigateur strictement nécessaire au fonctionnement
+          du service (maintien de votre session, préférences d&apos;affichage). Aucun cookie publicitaire ni outil
+          de mesure d&apos;audience tiers n&apos;est utilisé.
         </p>
       </LegalSection>
 
-      <LegalSection title="6. Droits de l'utilisateur">
+      <LegalSection title="10. Modifications">
         <p>
-          Conformément à la réglementation applicable en matière de protection des données personnelles,
-          l&apos;utilisateur dispose d&apos;un droit d&apos;accès, de rectification, de suppression et de
-          portabilité de ses données. Le droit de rectification (modifier ses informations) et le droit de
-          suppression (supprimer définitivement son compte) peuvent être exercés directement depuis la page «
-          Paramètres » de l&apos;application. L&apos;export/la portabilité des données n&apos;est pas encore
-          disponible en libre-service dans l&apos;application : pour l&apos;exercer, ou pour toute autre demande,
-          écrire à stephboussougou@gmail.com.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="7. Cookies">
-        <p>
-          Iwadu Cash utilise uniquement des cookies/stockage local strictement nécessaires au fonctionnement du
-          service (maintien de la session de connexion, préférences d&apos;affichage). Aucun cookie publicitaire ou
-          de traçage tiers n&apos;est utilisé.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="8. Contact">
-        <p>
-          Pour toute question relative à cette politique de confidentialité ou pour exercer vos droits :
-          stephboussougou@gmail.com.
+          Cette politique peut évoluer. En cas de modification importante, vous en serez informé dans
+          l&apos;application. La date de dernière mise à jour figure en haut de cette page.
         </p>
       </LegalSection>
     </LegalLayout>

@@ -1,13 +1,15 @@
 import { LegalLayout, LegalSection } from "@/components/legal/LegalLayout";
+import { LEGAL_ENTITY, LEGAL_UPDATED_AT } from "@/lib/legal";
 
 export default function CGUPage() {
   return (
-    <LegalLayout title="Conditions générales d'utilisation" updatedAt="6 août 2026">
+    <LegalLayout title="Conditions générales d'utilisation" updatedAt={LEGAL_UPDATED_AT}>
       <LegalSection title="1. Objet">
         <p>
           Les présentes conditions générales d&apos;utilisation (CGU) régissent l&apos;accès et l&apos;utilisation de
           l&apos;application Iwadu Cash, un service de gestion de budget personnel (suivi des revenus, dépenses,
-          épargne, investissements, objectifs financiers et assistant IA).
+          épargne, investissements, objectifs financiers et assistant IA), édité par {LEGAL_ENTITY.name} (voir
+          les mentions légales). La création d&apos;un compte vaut acceptation des présentes CGU.
         </p>
       </LegalSection>
 
@@ -60,7 +62,7 @@ export default function CGUPage() {
         <p>
           L&apos;utilisateur peut cesser d&apos;utiliser le service et supprimer définitivement son compte et ses
           données à tout moment, directement depuis la page « Paramètres » de l&apos;application (rubrique « Zone
-          dangereuse »). Pour toute question relative à la résiliation : stephboussougou@gmail.com.
+          dangereuse »). Pour toute question relative à la résiliation : {LEGAL_ENTITY.contactEmail}.
         </p>
       </LegalSection>
 
@@ -69,6 +71,15 @@ export default function CGUPage() {
           Les présentes CGU peuvent être modifiées à tout moment. Les utilisateurs seront informés de toute
           modification substantielle. La poursuite de l&apos;utilisation du service vaut acceptation des CGU
           modifiées.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="9. Droit applicable et juridiction compétente">
+        <p>
+          Les présentes CGU sont régies par le droit gabonais. En cas de différend, les parties recherchent
+          d&apos;abord une solution amiable en écrivant à {LEGAL_ENTITY.contactEmail}. À défaut d&apos;accord dans
+          un délai de trente jours, le litige est porté devant les juridictions compétentes de Libreville
+          (Gabon), sous réserve des règles impératives protégeant le consommateur.
         </p>
       </LegalSection>
     </LegalLayout>
