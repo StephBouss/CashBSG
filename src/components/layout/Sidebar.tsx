@@ -22,14 +22,13 @@ const navItems = [
 interface SidebarContentProps {
   displayName: string;
   initial: string;
-  isAdmin: boolean;
   showProBadgeOn: string[];
   lockedOn: string[];
   plan: Plan | undefined;
   onNavigate?: () => void;
 }
 
-function SidebarContent({ displayName, initial, isAdmin, showProBadgeOn, lockedOn, plan, onNavigate }: SidebarContentProps) {
+function SidebarContent({ displayName, initial, showProBadgeOn, lockedOn, plan, onNavigate }: SidebarContentProps) {
   return (
     <>
       {/* Logo */}
@@ -94,30 +93,6 @@ function SidebarContent({ displayName, initial, isAdmin, showProBadgeOn, lockedO
             </NavLink>
           );
         })}
-
-        {isAdmin && (
-          <>
-            <div className="mx-3 mb-2 mt-1" style={{ height: "1px", background: "rgba(0,0,0,0.08)" }} />
-            <NavLink
-              to="/app/admin"
-              onClick={onNavigate}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium"
-              style={({ isActive }) =>
-                isActive
-                  ? {
-                      background: "linear-gradient(135deg, #7C3AED, #4F46E5)",
-                      boxShadow: "0 4px 16px rgba(124,58,237,0.3)",
-                      border: "1px solid rgba(124,58,237,0.4)",
-                      color: "white",
-                    }
-                  : { border: "1px solid transparent", color: "#7C3AED", opacity: 0.85 }
-              }
-            >
-              <Icon i="shield" size={17} />
-              <span>Administration</span>
-            </NavLink>
-          </>
-        )}
       </nav>
 
       {plan && plan !== "pro" && (
@@ -170,7 +145,6 @@ export function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarProps) {
 
   const displayName = profile?.nom || user?.email || "";
   const initial = displayName.charAt(0).toUpperCase();
-  const isAdmin = profile?.isAdmin ?? false;
   const showProBadgeOn: string[] = [];
   const lockedOn = !onboarding.loading && !onboarding.isComplete ? ["/app/conseiller-ia"] : [];
   useEscapeKey(() => onCloseMobile?.());
@@ -189,7 +163,7 @@ export function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarProps) {
           borderRight: "1px solid rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.72)",
         }}
       >
-        <SidebarContent displayName={displayName} initial={initial} isAdmin={isAdmin} showProBadgeOn={showProBadgeOn} lockedOn={lockedOn} plan={profile?.plan} />
+        <SidebarContent displayName={displayName} initial={initial} showProBadgeOn={showProBadgeOn} lockedOn={lockedOn} plan={profile?.plan} />
       </aside>
 
       {/* Mobile drawer */}
@@ -216,7 +190,7 @@ export function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarProps) {
             >
               <Icon i="x" size={16} />
             </button>
-            <SidebarContent displayName={displayName} initial={initial} isAdmin={isAdmin} showProBadgeOn={showProBadgeOn} lockedOn={lockedOn} plan={profile?.plan} onNavigate={onCloseMobile} />
+            <SidebarContent displayName={displayName} initial={initial} showProBadgeOn={showProBadgeOn} lockedOn={lockedOn} plan={profile?.plan} onNavigate={onCloseMobile} />
           </aside>
         </div>
       )}
