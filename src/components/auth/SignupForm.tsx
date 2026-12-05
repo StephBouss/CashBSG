@@ -13,7 +13,7 @@ import logoFull from "@/assets/logo-full.svg";
 const signupSchema = z
   .object({
     email: z.string().email("Email invalide"),
-    password: z.string().min(6, "6 caractères minimum"),
+    password: z.string().min(8, "8 caractères minimum"),
     confirmPassword: z.string().min(1, "Veuillez confirmer le mot de passe"),
   })
   .refine((data) => data.password === data.confirmPassword, {

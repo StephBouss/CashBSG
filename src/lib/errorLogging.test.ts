@@ -1,4 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// errorLogging importe le client Supabase, qui exige VITE_SUPABASE_URL /
+// VITE_SUPABASE_ANON_KEY au chargement : absentes en CI. cleanErrorUrl est
+// une fonction pure, le client n'est jamais utilisé ici.
+vi.mock("@/lib/supabase", () => ({ supabase: {} }));
+
 import { cleanErrorUrl } from "@/lib/errorLogging";
 
 describe("cleanErrorUrl (P1.4)", () => {
