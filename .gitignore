@@ -11,3 +11,6 @@ backups/
 /playwright-report/
 /test-results/
 /blob-report/
+
+# Captures et journaux Playwright MCP
+.playwright-mcp/

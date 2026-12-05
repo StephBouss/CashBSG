@@ -16,8 +16,21 @@ const adminItems = [
   { id: "statistiques", label: "Statistiques", icon: "bar-chart-2" },
 ];
 
+/** Hauteur de l'en-tête collant, pour que la section ne passe pas dessous. */
+const HEADER_OFFSET = 96;
+
+/**
+ * window.scrollTo plutôt que scrollIntoView : <main> (overflow-x-hidden) est
+ * aussi un conteneur de défilement vertical, et Chromium bloque alors le
+ * scrollIntoView « smooth ». Lancé après la fermeture du tiroir mobile.
+ */
 function scrollToSection(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  window.setTimeout(() => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }, 50);
 }
 
 function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -42,8 +55,8 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             key={item.id}
             type="button"
             onClick={() => {
-              scrollToSection(item.id);
               onNavigate?.();
+              scrollToSection(item.id);
             }}
             className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-left text-foreground opacity-70 hover:opacity-100"
             style={{ border: "1px solid transparent" }}

@@ -102,7 +102,7 @@ export default function AdminPage() {
       {data && (
         <>
           {/* KPIs */}
-          <div id="vue-ensemble" className="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4 mb-6 scroll-mt-28">
+          <div id="vue-ensemble" className="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4 mb-6">
             {[
               { icon: "users", label: "Comptes totaux", value: `${data.kpis.totalComptes}`, color: "var(--color-secondary)", modal: "comptes" as const },
               { icon: "trending-up", label: "Revenus agrégés (mois)", value: formatMontant(data.kpis.totalRevenusMois), color: "var(--color-primary)", modal: "revenus" as const },
@@ -199,7 +199,7 @@ export default function AdminPage() {
           )}
 
           {/* Demandes de formule à traiter */}
-          <GlassCard id="demandes" className="overflow-hidden mb-5 scroll-mt-28">
+          <GlassCard id="demandes" className="overflow-hidden mb-5">
             <div className="px-6 py-4 border-b" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
               <p className="text-sm font-semibold text-foreground">
                 Demandes de formule en attente ({data.upgradeRequests?.length ?? 0})
@@ -212,7 +212,7 @@ export default function AdminPage() {
           </GlassCard>
 
           {/* Users table */}
-          <GlassCard id="comptes" className="overflow-hidden mb-5 scroll-mt-28">
+          <GlassCard id="comptes" className="overflow-hidden mb-5">
             <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
               <div>
                 <p className="text-sm font-semibold text-foreground">Tous les comptes</p>
@@ -286,7 +286,7 @@ export default function AdminPage() {
           </GlassCard>
 
           {/* Bottom row */}
-          <div id="statistiques" className="grid grid-cols-1 lg:grid-cols-4 gap-5 scroll-mt-28">
+          <div id="statistiques" className="grid grid-cols-1 lg:grid-cols-4 gap-5">
             <GlassCard className="p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Icon i="globe" size={16} style={{ color: "var(--color-secondary)" }} />
