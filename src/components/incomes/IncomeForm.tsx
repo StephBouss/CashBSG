@@ -1,8 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
+import { createIncome } from "@/hooks/useIncomes";
 import type { Category } from "@/types/budget";
 
 const incomeSchema = z.object({
@@ -10,6 +10,7 @@ const incomeSchema = z.object({
   montant: z.coerce.number().positive("Le montant doit être positif"),
   categoryId: z.string().optional(),
   date: z.string().min(1, "La date est requise"),
+  frequence: z.string().optional(),
 });
 
 type IncomeFormValues = z.infer<typeof incomeSchema>;
@@ -30,14 +31,13 @@ export function IncomeForm({ categories, onCreated }: IncomeFormProps) {
 
   const onSubmit = async (values: IncomeFormValues) => {
     if (!user) return;
-    const { error } = await supabase.from("incomes").insert({
-      user_id: user.id,
+    await createIncome(user.id, {
       nom: values.nom,
       montant: values.montant,
-      category_id: values.categoryId || null,
+      categoryId: values.categoryId,
       date: values.date,
+      frequence: values.frequence,
     });
-    if (error) throw error;
     reset();
     onCreated();
   };
@@ -71,6 +71,16 @@ export function IncomeForm({ categories, onCreated }: IncomeFormProps) {
         type="date"
         className="rounded-2xl border border-black/10 bg-white/70 px-4 py-2 text-foreground"
       />
+      <select
+        {...register("frequence")}
+        className="rounded-2xl border border-black/10 bg-white/70 px-4 py-2 text-foreground"
+      >
+        <option value="">Une seule fois</option>
+        <option value="quotidien">Quotidien</option>
+        <option value="hebdomadaire">Hebdomadaire</option>
+        <option value="mensuel">Mensuel</option>
+        <option value="annuel">Annuel</option>
+      </select>
       <button
         type="submit"
         disabled={isSubmitting}
