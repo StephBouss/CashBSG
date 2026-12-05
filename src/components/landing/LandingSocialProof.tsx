@@ -329,11 +329,14 @@ export function LandingSocialProof() {
             Questions fréquentes
           </h2>
         </Reveal>
-        <div className="max-w-3xl mx-auto flex flex-col gap-4 relative z-10">
+        {/* Mobile : 1 colonne ; ordinateur : 2 colonnes. Réponses repliées par
+            défaut, « + » pour ouvrir, « − » pour fermer. items-start évite
+            qu'une question ouverte étire sa voisine de ligne. */}
+        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 items-start gap-4 relative z-10">
           {faqs.map((f, i) => (
             <Reveal key={f.q} delay={i * 60}>
-              <div
-                className="p-6 rounded-2xl transition-all duration-300 hover:-translate-y-0.5"
+              <details
+                className="group rounded-2xl transition-all duration-300 hover:-translate-y-0.5"
                 style={{
                   background: "rgba(255,255,255,0.6)",
                   backdropFilter: "blur(32px)",
@@ -341,11 +344,21 @@ export function LandingSocialProof() {
                   boxShadow: "0 4px 16px rgba(120,120,180,0.07)",
                 }}
               >
-                <p className="text-sm font-semibold text-foreground mb-2">
-                  <span style={{ color: "#10B981" }}>Q. </span>{f.q}
-                </p>
-                <p className="text-sm text-foreground" style={{ opacity: 0.6 }}>{f.a}</p>
-              </div>
+                <summary className="flex items-center justify-between gap-4 p-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                  <span className="text-sm font-semibold text-foreground">
+                    <span style={{ color: "#10B981" }}>Q. </span>{f.q}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-lg font-semibold leading-none"
+                    style={{ background: "rgba(16,185,129,0.12)", color: "#10B981" }}
+                  >
+                    <span className="group-open:hidden">+</span>
+                    <span className="hidden group-open:inline">−</span>
+                  </span>
+                </summary>
+                <p className="px-6 pb-6 -mt-2 text-sm text-foreground" style={{ opacity: 0.6 }}>{f.a}</p>
+              </details>
             </Reveal>
           ))}
         </div>
