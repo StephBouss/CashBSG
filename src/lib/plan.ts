@@ -148,7 +148,7 @@ export function planFeatureList(entry: PlanCatalogEntry): string[] {
     entry.savingsEpargneLimit === null && entry.savingsInvestissementLimit === null
       ? "Comptes épargne & investissement illimités"
       : `${limitLabel(entry.savingsEpargneLimit, "compte épargne", "comptes épargne")} · ${limitLabel(entry.savingsInvestissementLimit, "compte investissement", "comptes investissement")}`,
-    `Conseiller IA « Iwadu » : ${entry.aiQuota} questions/mois${entry.householdEnabled ? " chacun" : ""} + bilan mensuel`
+    `Conseiller IA « Iwadu » : ${entry.aiQuota} questions/mois${entry.householdEnabled ? " chacun" : ""}`
   );
   if (entry.exportEnabled) features.push("Export CSV / Excel de vos transactions");
   return features;

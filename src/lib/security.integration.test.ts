@@ -720,7 +720,8 @@ describe("IC-010 — plan_catalog est la seule source de vérité exécutable de
       .eq("commercialisable", true)
       .order("sort_order");
     expect(error).toBeNull();
-    expect(catalog?.map((c) => c.plan)).toEqual(["free", "essentiel", "pro", "duo"]);
+    // Duo reste hors vente jusqu'à la Phase 3 (espace foyer).
+    expect(catalog?.map((c) => c.plan)).toEqual(["free", "essentiel", "pro"]);
 
     const rank = (limit: number | null) => (limit === null ? Infinity : limit);
 
@@ -959,12 +960,16 @@ describe("Grille v2 — catalogue, historique, export, Duo", () => {
     expect(data?.founder_price_locked).toBe(false);
   });
 
-  it("Duo est demandable avec une période annuelle", async () => {
+  it("une demande annuelle est acceptée, Duo est refusé tant qu'il est hors vente", async () => {
     await admin.from("upgrade_requests").delete().eq("user_id", idB);
-    const { error } = await clientB
+    const duo = await clientB
       .from("upgrade_requests")
       .insert({ user_id: idB, current_plan: "free", requested_plan: "duo", billing_period: "yearly" });
-    expect(error).toBeNull();
+    expect(duo.error).toBeTruthy();
+    const pro = await clientB
+      .from("upgrade_requests")
+      .insert({ user_id: idB, current_plan: "free", requested_plan: "pro", billing_period: "yearly" });
+    expect(pro.error).toBeNull();
     await admin.from("upgrade_requests").delete().eq("user_id", idB);
   });
 });

@@ -2,8 +2,10 @@
 --
 -- - Prix : Essentiel 2 500 / Pro 5 000 / Duo 7 500 FCFA par mois (annuel = 10 mois).
 -- - Business retiré de la vente (commercialisable = false), ligne conservée.
--- - Nouveau plan `duo` (le foyer partagé arrive en Phase 3 ; household_enabled
---   n'est qu'un drapeau de catalogue ici).
+-- - Nouveau plan `duo`, créé HORS VENTE (commercialisable = false) : l'espace
+--   foyer arrive en Phase 3, on ne vend pas un partenaire qu'on ne peut pas
+--   encore inviter. Mise en vente à la fin de la Phase 3 :
+--     update public.plan_catalog set commercialisable = true where plan = 'duo';
 -- - Tracker illimité pour tous (tracker_limit = NULL).
 -- - Historique en jours glissants par plan (history_days) au lieu d'une
 --   fenêtre unique « Free vs payant » : Free 30 j, Essentiel 365 j, Pro/Duo complet.
@@ -84,7 +86,7 @@ values
   ('free',      0, 'Gratuit',   'Gratuit',         0,    0,     5,   5, null, 1,    1,    1,    30,   false, 'summary',  false, 1, true),
   ('essentiel', 1, 'Essentiel', '2 500 FCFA/mois', 2500, 25000, 50,  20, null, 3,    1,    5,    365,  false, 'monthly',  false, 1, true),
   ('pro',       2, 'Pro',       '5 000 FCFA/mois', 5000, 50000, 200, 20, null, null, null, null, null, true,  'advanced', false, 1, true),
-  ('duo',       3, 'Duo',       '7 500 FCFA/mois', 7500, 75000, 200, 20, null, null, null, null, null, true,  'advanced', true,  2, true)
+  ('duo',       3, 'Duo',       '7 500 FCFA/mois', 7500, 75000, 200, 20, null, null, null, null, null, true,  'advanced', true,  2, false)
 on conflict (plan) do update set
   sort_order = excluded.sort_order,
   label = excluded.label,
