@@ -1,8 +1,8 @@
 import { lazy, Suspense } from "react";
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import App from "@/App";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { AdminRoute } from "@/components/layout/AdminRoute";
+import { AdminLayout } from "@/components/layout/AdminLayout";
 
 const LandingPage = lazy(() => import("@/pages/LandingPage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
@@ -66,8 +66,14 @@ export const router = createBrowserRouter([
           { path: "conseiller-ia", element: <LazyPage><AiAdvisorPage /></LazyPage> },
           { path: "mise-a-niveau", element: <LazyPage><UpgradePage /></LazyPage> },
           { path: "parametres", element: <LazyPage><SettingsPage /></LazyPage> },
-          { path: "admin", element: <AdminRoute><LazyPage><AdminPage /></LazyPage></AdminRoute> },
+          // Ancienne adresse de l'espace admin, conservée pour les favoris.
+          { path: "admin", element: <Navigate to="/admin" replace /> },
         ],
+      },
+      {
+        path: "admin",
+        element: <AdminLayout />,
+        children: [{ index: true, element: <LazyPage><AdminPage /></LazyPage> }],
       },
     ],
   },
