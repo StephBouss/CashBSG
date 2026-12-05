@@ -15,9 +15,18 @@ export interface PlanCatalogEntry {
   savingsEpargneLimit: number | null;
   savingsInvestissementLimit: number | null;
   goalsLimit: number | null;
-  historyWindowMonths: number | null;
+  /** Jours d'historique visibles ligne à ligne ; null = complet. */
+  historyDays: number | null;
+  aiDailyLimit: number | null;
+  /** Export CSV des transactions (l'export JSON complet reste ouvert à tous). */
+  exportEnabled: boolean;
+  reportsLevel: ReportsLevel;
+  householdEnabled: boolean;
+  accountsIncluded: number;
   commercialisable: boolean;
 }
+
+export type ReportsLevel = "summary" | "monthly" | "advanced";
 
 interface PlanCatalogRow {
   plan: Plan;
@@ -31,7 +40,12 @@ interface PlanCatalogRow {
   savings_epargne_limit: number | null;
   savings_investissement_limit: number | null;
   goals_limit: number | null;
-  history_window_months: number | null;
+  history_days: number | null;
+  ai_daily_limit: number | null;
+  export_enabled: boolean;
+  reports_level: ReportsLevel;
+  household_enabled: boolean;
+  accounts_included: number;
   commercialisable: boolean;
 }
 
@@ -39,7 +53,8 @@ interface PlanCatalogRow {
  * IC-010 — catalogue serveur des plans
  * (supabase/migrations/20260806120000_plan_catalog.sql,
  * 20260807130000_plan_catalog_single_source.sql,
- * 20260811100000_goals_limit.sql) : seule source de vérité
+ * 20260811100000_goals_limit.sql,
+ * 20261206090000_pricing_v2_duo.sql) : seule source de vérité
  * exécutable des prix/quotas/limites. `src/lib/plan.ts` ne conserve plus
  * que des types et helpers purs (aucune table de valeurs dupliquée) — tout
  * affichage de prix/quota consomme ce hook directement.
@@ -64,9 +79,19 @@ export function usePlanCatalog() {
         savingsEpargneLimit: row.savings_epargne_limit,
         savingsInvestissementLimit: row.savings_investissement_limit,
         goalsLimit: row.goals_limit,
-        historyWindowMonths: row.history_window_months,
+        historyDays: row.history_days,
+        aiDailyLimit: row.ai_daily_limit,
+        exportEnabled: row.export_enabled,
+        reportsLevel: row.reports_level,
+        householdEnabled: row.household_enabled,
+        accountsIncluded: row.accounts_included,
         commercialisable: row.commercialisable,
       }));
     },
   });
+}
+
+/** Entrée du catalogue pour un plan donné (undefined tant que le catalogue charge). */
+export function findPlanEntry(catalog: PlanCatalogEntry[] | undefined, plan: Plan): PlanCatalogEntry | undefined {
+  return catalog?.find((c) => c.plan === plan);
 }

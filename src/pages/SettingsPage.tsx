@@ -6,7 +6,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile, updateProfileName, updateProfileWhatsapp, useUpdateProfilePreferences } from "@/hooks/useProfile";
 import { useTheme, THEMES } from "@/hooks/useTheme";
 import { deleteAccount } from "@/hooks/useDeleteAccount";
-import { exportMyData } from "@/lib/dataExport";
+import { exportMyDataJson, exportMyTransactionsCsv } from "@/lib/dataExport";
+import { findPlanEntry, usePlanCatalog } from "@/hooks/usePlanCatalog";
+import { canExport, effectivePlan } from "@/lib/plan";
 import { LANGUAGES, COUNTRIES, CURRENCIES } from "@/lib/preferences";
 import type { CountryOption, CurrencyOption, LanguageOption } from "@/lib/preferences";
 
@@ -247,17 +249,19 @@ export default function SettingsPage() {
   const updatePreferences = useUpdateProfilePreferences();
   const navigate = useNavigate();
 
-  const [exporting, setExporting] = useState(false);
+  const { data: catalog } = usePlanCatalog();
+  const csvAllowed = canExport(findPlanEntry(catalog, profile ? effectivePlan(profile.plan, profile.planExpiresAt) : "free"));
+  const [exporting, setExporting] = useState<"json" | "csv" | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
-  const handleExport = async () => {
-    setExporting(true);
+  const handleExport = async (kind: "json" | "csv") => {
+    setExporting(kind);
     setExportError(null);
     try {
-      await exportMyData();
+      await (kind === "json" ? exportMyDataJson() : exportMyTransactionsCsv());
     } catch {
       setExportError("L'export a échoué. Réessayez dans quelques instants.");
     } finally {
-      setExporting(false);
+      setExporting(null);
     }
   };
 
@@ -498,10 +502,26 @@ export default function SettingsPage() {
         <SettingsSection title="Mes données">
           <SettingsRow
             icon="download"
-            label={exporting ? "Export en cours…" : "Exporter mes données"}
-            desc={exportError ?? "Toutes vos données (JSON) et vos transactions (CSV, compatible Excel)"}
-            onClick={exporting ? undefined : handleExport}
+            label={exporting === "json" ? "Export en cours…" : "Télécharger toutes mes données"}
+            desc={exportError ?? "Fichier JSON complet, inclus dans toutes les formules"}
+            onClick={exporting ? undefined : () => handleExport("json")}
           />
+          {csvAllowed ? (
+            <SettingsRow
+              icon="download"
+              label={exporting === "csv" ? "Export en cours…" : "Exporter mes transactions (CSV)"}
+              desc="Revenus et dépenses, compatible Excel"
+              onClick={exporting ? undefined : () => handleExport("csv")}
+            />
+          ) : (
+            <SettingsRow
+              icon="lock"
+              label="Exporter mes transactions (CSV)"
+              desc="Inclus dans les formules Pro et Duo"
+              badge="Pro"
+              onClick={() => navigate("/app/mise-a-niveau")}
+            />
+          )}
         </SettingsSection>
 
         {/* Zone dangereuse */}

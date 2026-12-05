@@ -42,7 +42,7 @@ export interface TrackedExpense {
   createdAt: string;
 }
 
-export type Plan = "free" | "essentiel" | "pro" | "business";
+export type Plan = "free" | "essentiel" | "pro" | "duo" | "business";
 
 export interface Profile {
   id: string;
@@ -54,6 +54,8 @@ export interface Profile {
   isAdmin: boolean;
   plan: Plan;
   planExpiresAt: string | null;
+  /** Tarif fondateur bloqué à vie (posé à l'activation, non modifiable par le client). */
+  founderPriceLocked: boolean;
   whatsapp: string | null;
 }
 

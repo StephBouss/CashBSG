@@ -23,11 +23,27 @@ export default function CGUPage() {
 
       <LegalSection title="3. Offres et tarifs">
         <p>
-          Iwadu Cash propose une offre gratuite (Iwadu Free) et des offres payantes (Iwadu Essentiel, Iwadu Pro,
-          Iwadu Business) donnant accès à des fonctionnalités additionnelles (historique complet des rapports,
-          quota mensuel plus élevé pour l&apos;assistant IA, plafonds de saisie plus généreux). Le détail des offres
-          et de leurs tarifs est disponible dans l&apos;application, page « Mettre à niveau votre offre ». Les
-          modalités de paiement seront précisées lors de la mise en place de la facturation.
+          Iwadu Cash propose une offre gratuite (Gratuit) et trois offres payantes : Essentiel, Pro et Duo. Duo
+          donne accès à deux comptes (le titulaire, qui paie l&apos;abonnement, et son partenaire) ; chacun conserve
+          ses données personnelles privées. Les prix, limites et fonctionnalités de chaque offre figurent sur la page
+          « Mettre à niveau votre offre » et font foi au moment de la souscription.
+        </p>
+        <p>
+          Les offres payantes sont souscrites pour un mois ou pour un an. Le paiement annuel correspond à dix mois
+          facturés pour douze mois d&apos;accès. Tant que le paiement en ligne n&apos;est pas disponible, la
+          souscription se fait sur demande dans l&apos;application, puis par règlement Mobile Money ; l&apos;offre est
+          activée à réception du paiement, pour la durée payée.
+        </p>
+        <p>
+          <strong>Tarif fondateur.</strong> Lorsque l&apos;offre est ouverte, les premiers abonnés payants, dans la
+          limite du nombre de places annoncé, conservent le prix de leur offre tant que leur abonnement est renouvelé
+          sans interruption.
+        </p>
+        <p>
+          À l&apos;expiration d&apos;une offre payante non renouvelée, le compte repasse automatiquement sur
+          l&apos;offre gratuite. Aucune donnée n&apos;est supprimée : les données au-delà de la période
+          d&apos;historique de l&apos;offre gratuite sont masquées, et redeviennent visibles en cas de nouvel
+          abonnement. L&apos;export complet de vos données reste possible dans toutes les offres.
         </p>
       </LegalSection>
 

@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
         admin.from("ai_messages").select("user_id, tokens_used").eq("role", "assistant"),
         admin
           .from("upgrade_requests")
-          .select("id, user_id, current_plan, requested_plan, created_at")
+          .select("id, user_id, current_plan, requested_plan, billing_period, created_at")
           .eq("status", "en_attente")
           .order("created_at", { ascending: true }),
       ]);
@@ -231,6 +231,7 @@ Deno.serve(async (req) => {
         userEmail: owner?.email ?? null,
         currentPlan: r.current_plan,
         requestedPlan: r.requested_plan,
+        billingPeriod: r.billing_period ?? "monthly",
         planExpiresAt: profile?.plan_expires_at ?? null,
         createdAt: r.created_at,
       };

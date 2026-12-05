@@ -32,10 +32,11 @@ export function CountryTag({ pays }: { pays: string | null }) {
 }
 
 const PLAN_META: Record<AdminPlan, { label: string; color: string }> = {
-  free: { label: "Iwadu Free", color: "#64748B" },
-  essentiel: { label: "Iwadu Essentiel", color: "var(--color-secondary)" },
-  pro: { label: "Iwadu Pro", color: "#7C3AED" },
-  business: { label: "Iwadu Business", color: "#D97706" },
+  free: { label: "Gratuit", color: "#64748B" },
+  essentiel: { label: "Essentiel", color: "var(--color-secondary)" },
+  pro: { label: "Pro", color: "#0F5F51" },
+  duo: { label: "Duo", color: "#19AE94" },
+  business: { label: "Business (ancien)", color: "#D97706" },
 };
 
 export function PlanBadge({ plan }: { plan: AdminPlan }) {

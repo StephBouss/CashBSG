@@ -15,7 +15,7 @@ function waitingDays(createdAt: string): number {
 function RequestRow({ request }: { request: AdminUpgradeRequestRow }) {
   const activate = useActivateUpgrade();
   const reject = useRejectUpgrade();
-  const [months, setMonths] = useState(1);
+  const [months, setMonths] = useState(request.billingPeriod === "yearly" ? 12 : 1);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const busy = activate.isPending || reject.isPending;
   const days = waitingDays(request.createdAt);
@@ -49,6 +49,8 @@ function RequestRow({ request }: { request: AdminUpgradeRequestRow }) {
         )}
         <p className="text-sm text-muted-foreground mt-1">
           {PLAN_LABELS[request.currentPlan]} → <strong className="text-foreground">{PLAN_LABELS[request.requestedPlan]}</strong>
+          {" · "}
+          {request.billingPeriod === "yearly" ? "annuel" : "mensuel"}
           {" · "}demandé le {formatDate(request.createdAt)}
           {days > 0 && (
             <span style={{ color: days > 3 ? "var(--color-danger)" : undefined }}> ({days} j d&apos;attente)</span>

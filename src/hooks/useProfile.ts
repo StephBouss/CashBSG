@@ -27,7 +27,7 @@ export function useProfile() {
     queryFn: async (): Promise<Profile> => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, nom, devise, langue, theme, pays, is_admin, plan, plan_expires_at, whatsapp")
+        .select("id, nom, devise, langue, theme, pays, is_admin, plan, plan_expires_at, founder_price_locked, whatsapp")
         .eq("id", user!.id)
         .single();
 
@@ -43,6 +43,7 @@ export function useProfile() {
         isAdmin: data.is_admin,
         plan: data.plan,
         planExpiresAt: data.plan_expires_at,
+        founderPriceLocked: data.founder_price_locked ?? false,
         whatsapp: data.whatsapp,
       };
     },
