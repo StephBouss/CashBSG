@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/landing/Reveal";
 import logoIcon from "@/assets/logo-icon.svg";
+import { usePlanCatalog, type PlanCatalogEntry } from "@/hooks/usePlanCatalog";
+import { PLAN_LABELS, PLAN_ORDER, planFeatureList } from "@/lib/plan";
+import type { Plan as PlanKey } from "@/types/budget";
 
 const forWho = [
   { icon: "briefcase", label: "Salariés" },
@@ -19,107 +22,49 @@ const faqs = [
   { q: "Puis-je gérer plusieurs comptes ?", a: "Oui, Iwadu Cash supporte plusieurs comptes d'épargne et d'investissement — le nombre exact dépend de votre formule (limité en Free, illimité à partir de Pro)." },
   { q: "Mes données sont-elles sécurisées ?", a: "Vos données sont hébergées de façon sécurisée via Supabase et ne sont jamais revendues." },
   { q: "Existe-t-il une application mobile ?", a: "Iwadu Cash est disponible en version Web, accessible depuis n'importe quel navigateur mobile." },
-  { q: "Puis-je exporter mes rapports ?", a: "L'export PDF et Excel de vos rapports est prévu dans une prochaine mise à jour." },
+  { q: "Puis-je exporter mes données ?", a: "Oui. Toutes les formules permettent de télécharger l'ensemble de vos données (fichier JSON). L'export de vos transactions au format CSV, compatible Excel, est inclus dans Pro et Duo." },
+  { q: "Comment fonctionne l'offre Duo ?", a: "Duo réunit deux comptes Pro pour un couple : chacun garde ses données personnelles privées, et vous partagez un espace commun pour les dépenses et les objectifs du foyer." },
 ];
 
-interface PricingItem {
-  label: string;
-  valeur: number;
-}
+// Grille tarifaire lue dans le catalogue serveur (plan_catalog via
+// usePlanCatalog, accessible sans connexion) : mêmes prix et mêmes
+// fonctionnalités que la page Mise à niveau, aucune valeur en dur ici.
+const LANDING_SUBTITLES: Partial<Record<PlanKey, string>> = {
+  free: "Pour découvrir Iwadu Cash",
+  essentiel: "Pour reprendre le contrôle de son budget",
+  pro: "Tout Iwadu Cash, pour une personne",
+  duo: "Le budget à deux, chacun ses données",
+};
 
-// IC-015 — Free et Essentiel ont déjà un accès réel (quota réduit) au
-// conseiller IA (voir plan_catalog.ai_quota) : ce n'est donc pas un
-// avantage exclusif à Pro/Business, seul le volume de questions augmente.
-const iaBasiqueItem: PricingItem = { label: "Assistant IA « Iwadu » (quota mensuel réduit)", valeur: 10000 };
-const iaItem: PricingItem = { label: "Assistant IA « Iwadu » — quota mensuel élevé", valeur: 25000 };
-
-const essentielItems: PricingItem[] = [
-  { label: "Gestion illimitée des revenus", valeur: 50000 },
-  { label: "Gestion des dépenses & échéances", valeur: 35000 },
-  { label: "Épargne & investissement personnels", valeur: 40000 },
-  { label: "Objectifs financiers illimités", valeur: 35000 },
-  { label: "Rapports & statistiques détaillés", valeur: 25000 },
-  { label: "Historique complet & synchronisation cloud", valeur: 25000 },
-  { label: "Sauvegarde sécurisée des données", valeur: 15000 },
-  iaBasiqueItem,
-];
-
-const gratuitLabels = new Set([
-  "Gestion illimitée des revenus",
-  "Gestion des dépenses & échéances",
-  "Épargne & investissement personnels",
-  "Rapports & statistiques détaillés",
-  "Sauvegarde sécurisée des données",
-]);
-const gratuitItems: PricingItem[] = [...essentielItems.filter((item) => gratuitLabels.has(item.label)), iaBasiqueItem];
-
-/** Pro/Business : même socle qu'Essentiel, mais avec un quota IA plus élevé
- * (pas un accès qui n'existerait qu'à partir de là). */
-function withElevatedIa(items: PricingItem[]): PricingItem[] {
-  return items.map((item) => (item === iaBasiqueItem ? iaItem : item));
-}
-
-const businessItems: PricingItem[] = [
-  { label: "Accompagnement prioritaire", valeur: 20000 },
-  { label: "Accès anticipé aux nouvelles fonctionnalités", valeur: 10000 },
-];
-
-const priceFormatter = new Intl.NumberFormat("fr-FR");
-
-function totalValeur(items: PricingItem[]) {
-  return items.reduce((sum, item) => sum + item.valeur, 0);
-}
-
-interface Plan {
-  key: string;
+interface LandingPlan {
+  key: PlanKey;
   title: string;
   subtitle: string;
-  items: PricingItem[];
+  items: string[];
   prixAppel: number;
-  /** Prix "avant réduction" affiché barré — uniquement sur l'offre populaire. */
-  prixBarre?: number;
   featured: boolean;
   free: boolean;
 }
 
-const plans: Plan[] = [
-  {
-    key: "gratuit",
-    title: "Iwadu Free",
-    subtitle: "Pour découvrir Iwadu Cash",
-    items: gratuitItems,
-    prixAppel: 0,
-    featured: false,
-    free: true,
-  },
-  {
-    key: "essentiel",
-    title: "Iwadu Essentiel",
-    subtitle: "Tout ce qu'il faut pour démarrer",
-    items: essentielItems,
-    prixAppel: 5000,
-    featured: false,
-    free: false,
-  },
-  {
-    key: "complet",
-    title: "Iwadu Pro",
-    subtitle: "Tout l'essentiel, avec un quota IA élargi",
-    items: withElevatedIa(essentielItems),
-    prixAppel: 9000,
-    featured: true,
-    free: false,
-  },
-  {
-    key: "business",
-    title: "Iwadu Business",
-    subtitle: "Pour aller plus loin, en priorité",
-    items: [...withElevatedIa(essentielItems), ...businessItems],
-    prixAppel: 25000,
-    featured: false,
-    free: false,
-  },
-];
+function buildLandingPlans(catalog: PlanCatalogEntry[] | undefined): LandingPlan[] {
+  return PLAN_ORDER.flatMap((key) => {
+    const entry = catalog?.find((c) => c.plan === key);
+    if (!entry || !entry.commercialisable) return [];
+    return [
+      {
+        key,
+        title: PLAN_LABELS[key],
+        subtitle: LANDING_SUBTITLES[key] ?? "",
+        items: planFeatureList(entry),
+        prixAppel: entry.priceMonthlyXaf,
+        featured: key === "pro",
+        free: entry.priceMonthlyXaf === 0,
+      },
+    ];
+  });
+}
+
+const priceFormatter = new Intl.NumberFormat("fr-FR");
 
 function GlassSection({
   children,
@@ -144,6 +89,8 @@ function GlassSection({
 }
 
 export function LandingSocialProof() {
+  const { data: catalog } = usePlanCatalog();
+  const plans = buildLandingPlans(catalog);
   return (
     <>
       {/* Comparison */}
@@ -201,22 +148,17 @@ export function LandingSocialProof() {
               Tarifs
             </div>
             <h2 className="font-headings font-semibold mb-3" style={{ fontSize: "36px", color: "#FFFFFF" }}>
-              La valeur de votre abonnement
+              Choisissez votre formule
             </h2>
             <p className="text-sm max-w-lg mx-auto" style={{ color: "rgba(255,255,255,0.6)" }}>
-              Chaque fonctionnalité a une valeur. Additionnées, elles valent bien plus que ce que vous
-              payez réellement. Choisissez la formule qui vous ressemble.
+              Le tracker est illimité dans toutes les formules. Commencez gratuitement, passez à la
+              formule supérieure quand vous en avez besoin. Paiement annuel : 2 mois offerts.
             </p>
           </div>
         </Reveal>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto relative z-10 items-start">
           {plans.map((plan, planIndex) => {
-            const valeurTotale = totalValeur(plan.items);
-            const reduction = plan.prixBarre
-              ? Math.round((1 - plan.prixAppel / plan.prixBarre) * 100)
-              : null;
-
             return (
               <Reveal key={plan.key} delay={planIndex * 140}>
                 <div
@@ -239,7 +181,7 @@ export function LandingSocialProof() {
                       className="absolute top-0 right-0 px-4 py-1.5 rounded-bl-2xl text-xs font-semibold text-white"
                       style={{ background: "linear-gradient(135deg, #F59E0B, #D97706)" }}
                     >
-                      👑 Le plus populaire
+                      Recommandé
                     </div>
                   )}
 
@@ -265,57 +207,23 @@ export function LandingSocialProof() {
                   <div className="px-8 py-8 flex-1 flex flex-col">
                     <div className="flex flex-col gap-3">
                       {plan.items.map((item) => (
-                        <div key={item.label} className="flex items-start justify-between gap-3">
-                          <div className="flex items-start gap-2">
-                            <Icon
-                              i="check-circle"
-                              size={14}
-                              style={{ color: plan.featured ? "#34D399" : "#10B981", flexShrink: 0, marginTop: "2px" }}
-                            />
-                            <p
-                              className="text-sm"
-                              style={{ color: plan.featured ? "rgba(255,255,255,0.85)" : "var(--color-ink)", opacity: plan.featured ? 1 : 0.8 }}
-                            >
-                              {item.label}
-                            </p>
-                          </div>
-                          {!plan.free && (
-                            <p
-                              className="text-xs font-medium flex-shrink-0 whitespace-nowrap"
-                              style={{ color: plan.featured ? "rgba(255,255,255,0.45)" : undefined }}
-                            >
-                              <span className={plan.featured ? "" : "text-muted-foreground"}>
-                                {priceFormatter.format(item.valeur)}
-                              </span>
-                            </p>
-                          )}
+                        <div key={item} className="flex items-start gap-2">
+                          <Icon
+                            i="check-circle"
+                            size={14}
+                            style={{ color: plan.featured ? "#34D399" : "#19AE94", flexShrink: 0, marginTop: "2px" }}
+                          />
+                          <p
+                            className="text-sm"
+                            style={{ color: plan.featured ? "rgba(255,255,255,0.85)" : "var(--color-ink)", opacity: plan.featured ? 1 : 0.8 }}
+                          >
+                            {item}
+                          </p>
                         </div>
                       ))}
                     </div>
 
                     <div className="mt-auto">
-                      {!plan.free && (
-                        <div
-                          className="py-3 px-4 rounded-lg mt-6 mb-6"
-                          style={{
-                            background: plan.featured ? "rgba(52,211,153,0.12)" : "rgba(16,185,129,0.08)",
-                            border: plan.featured ? "1px solid rgba(52,211,153,0.25)" : "1px solid rgba(16,185,129,0.15)",
-                          }}
-                        >
-                          <div className="flex items-center justify-between">
-                            <p
-                              className="text-sm font-semibold"
-                              style={{ color: plan.featured ? "white" : "var(--color-ink)" }}
-                            >
-                              Valeur totale
-                            </p>
-                            <p className="text-base font-semibold line-through" style={{ color: plan.featured ? "#34D399" : "#10B981" }}>
-                              {priceFormatter.format(valeurTotale)} FCFA
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
                       <div className="text-center mb-6 mt-6">
                         {plan.free ? (
                           <p className="font-headings font-semibold" style={{ fontSize: "44px", lineHeight: 1 }}>
@@ -323,28 +231,14 @@ export function LandingSocialProof() {
                           </p>
                         ) : (
                           <>
-                            {reduction !== null && plan.prixBarre ? (
-                              <div className="flex items-center justify-center gap-2 mb-1">
-                                <span className="text-sm line-through" style={{ color: "rgba(255,255,255,0.45)" }}>
-                                  {priceFormatter.format(plan.prixBarre)} FCFA
-                                </span>
-                                <span
-                                  className="text-xs font-semibold px-2 py-0.5 rounded-full text-white"
-                                  style={{ background: "linear-gradient(135deg, #F59E0B, #D97706)" }}
-                                >
-                                  -{reduction}%
-                                </span>
-                              </div>
-                            ) : (
-                              <p
-                                className="text-sm font-medium mb-1"
-                                style={{ color: plan.featured ? "rgba(255,255,255,0.6)" : undefined }}
-                              >
-                                <span className={plan.featured ? "" : "text-muted-foreground"}>
-                                  Aujourd&apos;hui, à partir de
-                                </span>
-                              </p>
-                            )}
+                            <p
+                              className="text-sm font-medium mb-1"
+                              style={{ color: plan.featured ? "rgba(255,255,255,0.6)" : undefined }}
+                            >
+                              <span className={plan.featured ? "" : "text-muted-foreground"}>
+                                {plan.key === "duo" ? "Pour 2 comptes" : "Pour 1 compte"}
+                              </span>
+                            </p>
                             <p
                               className="font-headings font-semibold"
                               style={{ fontSize: "38px", lineHeight: 1, color: plan.featured ? "white" : "var(--color-ink)" }}

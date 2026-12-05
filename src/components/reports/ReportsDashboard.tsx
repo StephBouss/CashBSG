@@ -6,21 +6,25 @@ import { useGoals } from "@/hooks/useGoals";
 import { useProfile } from "@/hooks/useProfile";
 import { Icon } from "@/components/ui/Icon";
 import { formatMontant } from "@/lib/formatters";
-import { canAccessFullHistory } from "@/lib/plan";
+import { effectivePlan, reportPeriodsFor } from "@/lib/plan";
+import { findPlanEntry, usePlanCatalog } from "@/hooks/usePlanCatalog";
 
-const PERIODS = [
-  { key: "mois", label: "Mois", months: 1, locked: false },
-  { key: "trimestre", label: "Trimestre", months: 3, locked: true },
-  { key: "annee", label: "Année", months: 12, locked: true },
-] as const;
+// Toutes les périodes existantes ; celles hors du niveau de rapports du plan
+// (plan_catalog.reports_level) sont affichées verrouillées.
+const ALL_PERIODS = reportPeriodsFor("advanced");
+const REQUIRED_PLAN: Record<string, string> = { trimestre: "Essentiel", annee: "Essentiel", "deux-ans": "Pro" };
 
 export function ReportsDashboard() {
   const { data: profile } = useProfile();
   const devise = profile?.devise ?? "FCFA";
-  const hasFullHistory = profile ? canAccessFullHistory(profile.plan) : true;
-  const [period, setPeriod] = useState<(typeof PERIODS)[number]["key"]>("trimestre");
-  const effectivePeriod = !hasFullHistory ? "mois" : period;
-  const months = PERIODS.find((p) => p.key === effectivePeriod)!.months;
+  const { data: catalog } = usePlanCatalog();
+  const plan = profile ? effectivePlan(profile.plan, profile.planExpiresAt) : "free";
+  const reportsLevel = findPlanEntry(catalog, plan)?.reportsLevel ?? "summary";
+  const allowedKeys = new Set(reportPeriodsFor(reportsLevel).map((p) => p.key));
+  const [period, setPeriod] = useState<string>("trimestre");
+  const effectivePeriod = allowedKeys.has(period) ? period : "mois";
+  const months = ALL_PERIODS.find((p) => p.key === effectivePeriod)!.months;
+  const hasLockedPeriods = allowedKeys.size < ALL_PERIODS.length;
 
   const { data: trend = [] } = useMonthlyTrend(months);
   const { totals: categoryTotals } = useCategoryTotalsRange(months);
@@ -69,14 +73,14 @@ export function ReportsDashboard() {
       {/* Period selector */}
       <div className="flex items-center justify-end mb-6 px-2">
         <div className="flex gap-2 flex-wrap justify-end">
-          {PERIODS.map((p) => {
-            const isLocked = p.locked && !hasFullHistory;
+          {ALL_PERIODS.map((p) => {
+            const isLocked = !allowedKeys.has(p.key);
             return (
               <button
                 key={p.key}
                 onClick={() => !isLocked && setPeriod(p.key)}
                 disabled={isLocked}
-                title={isLocked ? "Historique complet réservé aux offres payantes (Essentiel, Pro, Business)" : undefined}
+                title={isLocked ? `Disponible à partir de la formule ${REQUIRED_PLAN[p.key]}` : undefined}
                 className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium disabled:cursor-not-allowed"
                 style={
                   effectivePeriod === p.key
@@ -97,13 +101,15 @@ export function ReportsDashboard() {
         </div>
       </div>
 
-      {!hasFullHistory && (
+      {hasLockedPeriods && (
         <div
           className="flex items-center gap-2 px-4 py-2.5 rounded-lg mb-6 text-xs"
           style={{ background: "rgba(124,58,237,0.08)", border: "1px solid rgba(124,58,237,0.18)", color: "#7C3AED" }}
         >
           <Icon i="lock" size={13} />
-          Vous consultez le mois en cours. L&apos;historique complet (trimestre, année) est réservé aux offres payantes (Iwadu Essentiel, Pro et Business).
+          {reportsLevel === "summary"
+            ? "Votre formule affiche le résumé du mois. Les rapports trimestriels et annuels sont inclus dans Essentiel, les rapports sur 2 ans dans Pro et Duo."
+            : "Les rapports sur 2 ans et l'historique complet sont inclus dans Pro et Duo."}
         </div>
       )}
 

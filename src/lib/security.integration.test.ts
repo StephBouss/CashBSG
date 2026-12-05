@@ -712,9 +712,16 @@ describe("IC-004 — les impayés anciens restent visibles via list_overdue_expe
 
 describe("IC-010 — plan_catalog est la seule source de vérité exécutable des quotas/limites", () => {
   it("les limites ne décroissent jamais quand sort_order augmente (aucun plan supérieur plus restrictif)", async () => {
-    const { data: catalog, error } = await admin.from("plan_catalog").select("*").order("sort_order");
+    // Grille v2 : seules les offres en vente sont ordonnées (Business, retiré de
+    // la vente, est conservé en base pour l'historique).
+    const { data: catalog, error } = await admin
+      .from("plan_catalog")
+      .select("*")
+      .eq("commercialisable", true)
+      .order("sort_order");
     expect(error).toBeNull();
-    expect(catalog?.length).toBe(4);
+    // Duo reste hors vente jusqu'à la Phase 3 (espace foyer).
+    expect(catalog?.map((c) => c.plan)).toEqual(["free", "essentiel", "pro"]);
 
     const rank = (limit: number | null) => (limit === null ? Infinity : limit);
 
@@ -736,7 +743,7 @@ describe("IC-010 — plan_catalog est la seule source de vérité exécutable de
   it("get_plan_catalog() est lisible par un utilisateur authentifié normal", async () => {
     const { data, error } = await clientA.rpc("get_plan_catalog");
     expect(error).toBeNull();
-    expect((data ?? []).length).toBe(4);
+    expect((data ?? []).length).toBe(5);
   });
 });
 
@@ -844,17 +851,16 @@ describe("P1.7 — vrais rappels de factures (échéance proche / dépassée)", 
 
 describe("P2.3 — une offre non commercialisable ne peut pas être demandée via l'API", () => {
   it("upgrade_requests refuse un requested_plan retiré de la vente (commercialisable = false)", async () => {
+    // Grille v2 : Business est retiré de la vente en base, on ne le
+    // remet JAMAIS en vente depuis un test (ce serait visible en production).
     await admin.from("upgrade_requests").delete().eq("user_id", idB);
-    await admin.from("plan_catalog").update({ commercialisable: false }).eq("plan", "business");
+    const { data: business } = await admin.from("plan_catalog").select("commercialisable").eq("plan", "business").single();
+    expect(business?.commercialisable).toBe(false);
 
-    try {
-      const { error } = await clientB
-        .from("upgrade_requests")
-        .insert({ user_id: idB, current_plan: "free", requested_plan: "business" });
-      expect(error).toBeTruthy();
-    } finally {
-      await admin.from("plan_catalog").update({ commercialisable: true }).eq("plan", "business");
-    }
+    const { error } = await clientB
+      .from("upgrade_requests")
+      .insert({ user_id: idB, current_plan: "free", requested_plan: "business" });
+    expect(error).toBeTruthy();
   });
 
   it("upgrade_requests accepte un requested_plan commercialisable", async () => {
@@ -886,5 +892,84 @@ describe("Audit 2026-12-05 — activation admin et export", () => {
     expect(payload.account.id).toBe(idB);
     expect(payload.incomes).toHaveLength(0);
     expect(payload.expenses).toHaveLength(0);
+  });
+});
+
+describe("Grille v2 — catalogue, historique, export, Duo", () => {
+  it("un compte Gratuit peut saisir plus de 50 dépenses dans le tracker", async () => {
+    await admin.from("profiles").update({ plan: "free", plan_expires_at: null }).eq("id", idB);
+    const today = new Date().toISOString().slice(0, 10);
+    const rows = Array.from({ length: 55 }, (_, i) => ({
+      user_id: idB,
+      nom: `Tracker v2 #${i}`,
+      montant: 100,
+      date_echeance: today,
+      statut: "a_venir",
+      source: "tracker",
+    }));
+    const { error } = await clientB.from("expenses").insert(rows);
+    expect(error).toBeNull();
+    await admin.from("expenses").delete().eq("user_id", idB).like("nom", "Tracker v2 #%");
+  });
+
+  it("Gratuit ne voit pas une dépense de 40 jours, qui réapparaît en Pro", async () => {
+    const d = new Date();
+    d.setDate(d.getDate() - 40);
+    const { data: old } = await admin
+      .from("expenses")
+      .insert({ user_id: idB, nom: "Dépense 40 jours", montant: 900, date_echeance: d.toISOString().slice(0, 10), statut: "paye", date_paiement: d.toISOString().slice(0, 10) })
+      .select("id")
+      .single();
+
+    try {
+      await admin.from("profiles").update({ plan: "free", plan_expires_at: null }).eq("id", idB);
+      const { data: asFree } = await clientB.from("expenses").select("id").eq("id", old!.id);
+      expect(asFree ?? []).toHaveLength(0);
+
+      const future = new Date(Date.now() + 30 * 86_400_000).toISOString();
+      await admin.from("profiles").update({ plan: "pro", plan_expires_at: future }).eq("id", idB);
+      const { data: asPro } = await clientB.from("expenses").select("id").eq("id", old!.id);
+      expect(asPro ?? []).toHaveLength(1);
+    } finally {
+      await admin.from("profiles").update({ plan: "free", plan_expires_at: null }).eq("id", idB);
+      await admin.from("expenses").delete().eq("id", old!.id);
+    }
+  });
+
+  it("la limite d'objectifs (1 en Gratuit) est appliquée par la base", async () => {
+    await admin.from("profiles").update({ plan: "free", plan_expires_at: null }).eq("id", idB);
+    await admin.from("goals").delete().eq("user_id", idB);
+    const first = await clientB.from("goals").insert({ user_id: idB, label: "Objectif v2 #1", montant_cible: 1000 });
+    expect(first.error).toBeNull();
+    const second = await clientB.from("goals").insert({ user_id: idB, label: "Objectif v2 #2", montant_cible: 1000 });
+    expect(second.error).toBeTruthy();
+    await admin.from("goals").delete().eq("user_id", idB);
+  });
+
+  it("l'export CSV est refusé en Gratuit, l'export JSON reste ouvert", async () => {
+    await admin.from("profiles").update({ plan: "free", plan_expires_at: null }).eq("id", idB);
+    const csv = await clientB.rpc("export_my_transactions");
+    expect(csv.error).toBeTruthy();
+    const json = await clientB.rpc("export_my_data");
+    expect(json.error).toBeNull();
+  });
+
+  it("un client ne peut pas se poser lui-même le tarif fondateur", async () => {
+    await clientB.from("profiles").update({ founder_price_locked: true }).eq("id", idB);
+    const { data } = await admin.from("profiles").select("founder_price_locked").eq("id", idB).single();
+    expect(data?.founder_price_locked).toBe(false);
+  });
+
+  it("une demande annuelle est acceptée, Duo est refusé tant qu'il est hors vente", async () => {
+    await admin.from("upgrade_requests").delete().eq("user_id", idB);
+    const duo = await clientB
+      .from("upgrade_requests")
+      .insert({ user_id: idB, current_plan: "free", requested_plan: "duo", billing_period: "yearly" });
+    expect(duo.error).toBeTruthy();
+    const pro = await clientB
+      .from("upgrade_requests")
+      .insert({ user_id: idB, current_plan: "free", requested_plan: "pro", billing_period: "yearly" });
+    expect(pro.error).toBeNull();
+    await admin.from("upgrade_requests").delete().eq("user_id", idB);
   });
 });

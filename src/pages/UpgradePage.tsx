@@ -1,36 +1,85 @@
+import { useState } from "react";
 import { useProfile } from "@/hooks/useProfile";
-import { useCreateUpgradeRequest, usePendingUpgradeRequest } from "@/hooks/useUpgradeRequest";
-import { usePlanCatalog } from "@/hooks/usePlanCatalog";
+import {
+  useCreateUpgradeRequest,
+  useFounderOffer,
+  usePendingUpgradeRequest,
+  type BillingPeriod,
+} from "@/hooks/useUpgradeRequest";
+import { findPlanEntry, usePlanCatalog } from "@/hooks/usePlanCatalog";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Icon } from "@/components/ui/Icon";
-import { PLAN_LABELS, PLAN_ORDER, planFeatureList, upgradeOptions } from "@/lib/plan";
+import { effectivePlan, formatFcfa, PLAN_LABELS, planFeatureList, UPGRADE_DISPLAY_ORDER, upgradeOptions } from "@/lib/plan";
+import type { Plan } from "@/types/budget";
+
+// Désactivable sans redéploiement côté base (app_settings.founder_pricing),
+// et masquable côté front par VITE_FOUNDER_PRICING=false.
+const FOUNDER_UI_ENABLED = import.meta.env.VITE_FOUNDER_PRICING !== "false";
 
 export default function UpgradePage() {
   const { data: profile } = useProfile();
   const { data: pendingRequest, isLoading: loadingPending } = usePendingUpgradeRequest();
   const { data: catalog, isLoading: loadingCatalog, isError: catalogError } = usePlanCatalog();
+  const { data: founderOffer } = useFounderOffer();
   const createRequest = useCreateUpgradeRequest();
+  const [period, setPeriod] = useState<BillingPeriod>("monthly");
 
   if (!profile) return null;
 
-  // P2.3 — une offre non commercialisable (ex. Business masqué tant que sa
-  // valeur n'est pas démontrée) reste dans le schéma/les données existantes,
-  // simplement absente des choix proposés ici. Rien à filtrer tant que le
-  // catalogue n'a pas encore chargé (évite un flash "aucune offre").
-  const commercialisablePlans = catalog ? new Set(catalog.filter((c) => c.commercialisable).map((c) => c.plan)) : null;
-  const options = upgradeOptions(profile.plan).filter((plan) => !commercialisablePlans || commercialisablePlans.has(plan));
-  const topPlan = commercialisablePlans
-    ? [...PLAN_ORDER].reverse().find((p) => commercialisablePlans.has(p)) ?? PLAN_ORDER[PLAN_ORDER.length - 1]
-    : PLAN_ORDER[PLAN_ORDER.length - 1];
+  const currentPlan = effectivePlan(profile.plan, profile.planExpiresAt);
+  const available = new Set(upgradeOptions(currentPlan));
+  // Une offre non commercialisable (Business) reste en base mais n'est jamais proposée.
+  const displayed = UPGRADE_DISPLAY_ORDER.filter((plan) => {
+    const entry = findPlanEntry(catalog, plan);
+    return entry?.commercialisable && (available.has(plan) || plan === currentPlan);
+  });
+
+  const proEntry = findPlanEntry(catalog, "pro");
+  const showFounder =
+    FOUNDER_UI_ENABLED && !!founderOffer?.enabled && founderOffer.remainingSlots > 0 && !profile.founderPriceLocked;
+
+  const request = (plan: Plan) =>
+    createRequest.mutate({ currentPlan: profile.plan, requestedPlan: plan, billingPeriod: period });
 
   return (
-    <div className="flex flex-col min-w-0 max-w-3xl">
-      <div className="mb-6">
-        <h1 className="text-2xl font-headings font-semibold text-foreground">Mettre à niveau votre offre</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          Vous êtes actuellement sur <strong>{PLAN_LABELS[profile.plan]}</strong>.
-        </p>
+    <div className="flex flex-col min-w-0 max-w-5xl">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-headings font-semibold text-foreground">Mettre à niveau votre offre</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Votre formule actuelle : <strong>{PLAN_LABELS[currentPlan]}</strong>.
+          </p>
+        </div>
+        <div
+          className="inline-flex rounded-full p-1 border"
+          role="group"
+          aria-label="Période de facturation"
+          style={{ borderColor: "rgba(0,0,0,0.12)", background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.7)" }}
+        >
+          {(["monthly", "yearly"] as const).map((p) => (
+            <button
+              key={p}
+              type="button"
+              aria-pressed={period === p}
+              onClick={() => setPeriod(p)}
+              className="min-h-[40px] px-4 rounded-full text-sm font-semibold transition-colors"
+              style={period === p ? { background: "#0F5F51", color: "#fff" } : { color: "var(--color-ink)" }}
+            >
+              {p === "monthly" ? "Mensuel" : "Annuel · 2 mois offerts"}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {showFounder && (
+        <GlassCard className="mb-6 flex items-center gap-3 p-4" style={{ borderColor: "rgba(25,174,148,0.45)" }}>
+          <Icon i="star" size={18} style={{ color: "#19AE94" }} />
+          <p className="text-sm text-foreground">
+            <strong>Tarif fondateur</strong> : les {founderOffer!.totalSlots} premiers abonnés gardent leur prix à vie.
+            Plus que <strong>{founderOffer!.remainingSlots}</strong> places.
+          </p>
+        </GlassCard>
+      )}
 
       {createRequest.isError && (
         <GlassCard className="mb-6 flex items-center gap-3 p-4" style={{ borderColor: "rgba(239,68,68,0.4)" }}>
@@ -44,11 +93,12 @@ export default function UpgradePage() {
       )}
 
       {pendingRequest && (
-        <GlassCard className="mb-6 flex items-center gap-3 p-4" style={{ borderColor: "rgba(16,185,129,0.4)" }}>
-          <Icon i="clock" size={18} style={{ color: "#10B981" }} />
+        <GlassCard className="mb-6 flex items-center gap-3 p-4" style={{ borderColor: "rgba(25,174,148,0.45)" }}>
+          <Icon i="clock" size={18} style={{ color: "#19AE94" }} />
           <p className="text-sm text-foreground">
-            Votre demande de passage à <strong>{PLAN_LABELS[pendingRequest.requested_plan]}</strong> a bien été
-            reçue et est en attente de traitement. Nous vous contacterons pour finaliser le paiement.
+            Votre demande de passage à <strong>{PLAN_LABELS[pendingRequest.requested_plan]}</strong> (
+            {pendingRequest.billing_period === "yearly" ? "annuel" : "mensuel"}) a bien été reçue. Nous vous
+            contactons pour finaliser le paiement.
           </p>
         </GlassCard>
       )}
@@ -56,53 +106,82 @@ export default function UpgradePage() {
       {catalogError ? (
         <GlassCard className="p-8 text-center">
           <Icon i="alert-triangle" size={28} style={{ color: "#EF4444" }} className="mx-auto mb-3" />
-          <p className="text-sm text-foreground">
-            Les offres ne sont pas disponibles pour le moment. Réessayez dans un instant.
-          </p>
+          <p className="text-sm text-foreground">Les offres ne sont pas disponibles pour le moment. Réessayez dans un instant.</p>
         </GlassCard>
       ) : loadingCatalog || !catalog ? (
-        <div className="grid gap-5" style={{ gridTemplateColumns: `repeat(${Math.max(options.length, 1)}, minmax(0, 1fr))` }}>
-          {options.map((plan) => (
-            <GlassCard key={plan} className="p-6 h-56 animate-pulse" />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <GlassCard key={i} className="p-6 h-72 animate-pulse" />
           ))}
         </div>
-      ) : options.length === 0 ? (
-        <GlassCard className="p-8 text-center">
-          <Icon i="check-circle" size={28} style={{ color: "#10B981" }} className="mx-auto mb-3" />
-          <p className="text-sm text-foreground">
-            Vous êtes déjà sur l'offre la plus complète actuellement proposée, {PLAN_LABELS[topPlan]}.
-          </p>
-        </GlassCard>
       ) : (
-        <div className="grid gap-5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-          {options.map((plan) => {
-            const entry = catalog.find((c) => c.plan === plan);
-            if (!entry) return null;
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {displayed.map((plan) => {
+            const entry = findPlanEntry(catalog, plan)!;
+            const isCurrent = plan === currentPlan;
+            const isFree = entry.priceMonthlyXaf === 0;
+            const featured = plan === "duo";
+            const price = period === "yearly" ? entry.priceAnnualXaf : entry.priceMonthlyXaf;
             return (
-              <GlassCard key={plan} className="p-6 flex flex-col">
-                <p className="font-headings font-semibold text-foreground" style={{ fontSize: "18px" }}>
-                  {PLAN_LABELS[plan]}
+              <GlassCard
+                key={plan}
+                className="p-6 flex flex-col"
+                style={featured ? { border: "2px solid #19AE94", boxShadow: "0 12px 32px rgba(15,95,81,0.18)" } : undefined}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-headings font-semibold text-foreground" style={{ fontSize: "18px" }}>
+                    {PLAN_LABELS[plan]}
+                  </p>
+                  {featured && (
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#19AE94", color: "#fff" }}>
+                      Pour 2
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-2 font-headings font-bold text-foreground" style={{ fontSize: "26px" }}>
+                  {isFree ? "Gratuit" : formatFcfa(price)}
+                  {!isFree && (
+                    <span className="text-sm font-normal text-muted-foreground"> /{period === "yearly" ? "an" : "mois"}</span>
+                  )}
                 </p>
-                <p className="text-sm mt-1" style={{ color: "#10B981" }}>
-                  {entry.priceDisplay}
-                </p>
+                {!isFree && period === "yearly" && (
+                  <p className="text-xs text-muted-foreground">soit {formatFcfa(Math.round(entry.priceAnnualXaf / 12))} par mois</p>
+                )}
+
+                {featured && proEntry && (
+                  <p className="text-xs mt-2 px-2 py-1.5 rounded-md" style={{ background: "rgba(25,174,148,0.12)", color: "var(--color-ink)" }}>
+                    2 comptes Pro = <span className="line-through">{formatFcfa(proEntry.priceMonthlyXaf * 2)}</span> →{" "}
+                    <strong>Duo : {formatFcfa(entry.priceMonthlyXaf)}</strong>
+                  </p>
+                )}
+
                 <ul className="flex flex-col gap-2 my-5 flex-1">
                   {planFeatureList(entry).map((perk) => (
                     <li key={perk} className="flex items-start gap-2 text-sm text-foreground">
-                      <Icon i="check" size={14} style={{ color: "#10B981", marginTop: "3px", flexShrink: 0 }} />
+                      <Icon i="check" size={14} style={{ color: "#19AE94", marginTop: "3px", flexShrink: 0 }} />
                       <span>{perk}</span>
                     </li>
                   ))}
                 </ul>
-                <button
-                  type="button"
-                  disabled={!!pendingRequest || loadingPending || createRequest.isPending}
-                  onClick={() => createRequest.mutate({ currentPlan: profile.plan, requestedPlan: plan })}
-                  className="w-full px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-transform duration-200 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
-                  style={{ background: "linear-gradient(135deg, #7C3AED, #4F46E5)", boxShadow: "0 8px 24px rgba(124,58,237,0.3)" }}
-                >
-                  Passer à {PLAN_LABELS[plan]}
-                </button>
+
+                {isCurrent ? (
+                  <p className="text-sm text-center font-medium text-muted-foreground py-2.5">Votre formule actuelle</p>
+                ) : isFree ? null : (
+                  <button
+                    type="button"
+                    disabled={!!pendingRequest || loadingPending || createRequest.isPending}
+                    onClick={() => request(plan)}
+                    className="w-full min-h-[44px] px-4 rounded-xl text-sm font-semibold transition-transform duration-200 hover:scale-[1.03] active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
+                    style={
+                      featured
+                        ? { background: "#0F5F51", color: "#fff" }
+                        : { background: "transparent", color: "#0F5F51", border: "1.5px solid #0F5F51" }
+                    }
+                  >
+                    Passer à {PLAN_LABELS[plan]}
+                  </button>
+                )}
               </GlassCard>
             );
           })}
@@ -110,8 +189,8 @@ export default function UpgradePage() {
       )}
 
       <p className="text-xs text-muted-foreground mt-6">
-        Le paiement en ligne automatisé n'est pas encore disponible : après votre demande, notre équipe vous
-        contacte pour organiser le règlement et activer votre nouvelle offre.
+        Le paiement en ligne n&apos;est pas encore disponible : après votre demande, notre équipe vous contacte pour
+        organiser le règlement (Mobile Money) et activer votre nouvelle offre.
       </p>
     </div>
   );

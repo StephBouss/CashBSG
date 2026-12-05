@@ -1,55 +1,160 @@
 import { describe, expect, it } from "vitest";
-import { canAccessFullHistory, effectivePlan, PLAN_LABELS, PLAN_ORDER } from "@/lib/plan";
+import type { PlanCatalogEntry } from "@/hooks/usePlanCatalog";
+import {
+  canExport,
+  canUseHousehold,
+  effectivePlan,
+  formatFcfa,
+  getPlanLimits,
+  historyDays,
+  PLAN_LABELS,
+  PLAN_ORDER,
+  planFeatureList,
+  reportPeriodsFor,
+  UPGRADE_DISPLAY_ORDER,
+  upgradeOptions,
+} from "@/lib/plan";
 
-describe("canAccessFullHistory", () => {
-  it("denies the free plan", () => {
-    expect(canAccessFullHistory("free")).toBe(false);
+function entry(overrides: Partial<PlanCatalogEntry>): PlanCatalogEntry {
+  return {
+    plan: "free",
+    sortOrder: 0,
+    label: "Gratuit",
+    priceDisplay: "Gratuit",
+    priceMonthlyXaf: 0,
+    priceAnnualXaf: 0,
+    aiQuota: 5,
+    aiDailyLimit: 5,
+    trackerLimit: null,
+    savingsEpargneLimit: 1,
+    savingsInvestissementLimit: 1,
+    goalsLimit: 1,
+    historyDays: 30,
+    exportEnabled: false,
+    reportsLevel: "summary",
+    householdEnabled: false,
+    accountsIncluded: 1,
+    commercialisable: true,
+    ...overrides,
+  };
+}
+
+const free = entry({});
+const essentiel = entry({
+  plan: "essentiel",
+  aiQuota: 50,
+  aiDailyLimit: 20,
+  savingsEpargneLimit: 3,
+  goalsLimit: 5,
+  historyDays: 365,
+  reportsLevel: "monthly",
+});
+const pro = entry({
+  plan: "pro",
+  aiQuota: 200,
+  aiDailyLimit: 20,
+  savingsEpargneLimit: null,
+  savingsInvestissementLimit: null,
+  goalsLimit: null,
+  historyDays: null,
+  exportEnabled: true,
+  reportsLevel: "advanced",
+});
+const duo = entry({ ...pro, plan: "duo", householdEnabled: true, accountsIncluded: 2 });
+
+describe("ordre et options des formules", () => {
+  it("Business n'est plus proposé à la vente", () => {
+    expect(PLAN_ORDER).not.toContain("business");
+    expect(UPGRADE_DISPLAY_ORDER).toEqual(["duo", "pro", "essentiel", "free"]);
   });
 
-  it("allows the essentiel and pro plans", () => {
-    expect(canAccessFullHistory("essentiel")).toBe(true);
-    expect(canAccessFullHistory("pro")).toBe(true);
+  it("upgradeOptions renvoie les formules supérieures en vente", () => {
+    expect(upgradeOptions("free")).toEqual(["essentiel", "pro", "duo"]);
+    expect(upgradeOptions("essentiel")).toEqual(["pro", "duo"]);
+    expect(upgradeOptions("pro")).toEqual(["duo"]);
+    expect(upgradeOptions("duo")).toEqual([]);
+  });
+
+  it("un ancien titulaire Business peut passer en Duo", () => {
+    expect(upgradeOptions("business")).toEqual(["duo"]);
+  });
+
+  it("chaque plan a un libellé", () => {
+    for (const plan of [...PLAN_ORDER, "business" as const]) {
+      expect(PLAN_LABELS[plan]).toBeTruthy();
+    }
   });
 });
 
-describe("PLAN_LABELS", () => {
-  it("has a human-readable label for every plan", () => {
-    expect(PLAN_LABELS.free).toBe("Iwadu Free");
-    expect(PLAN_LABELS.essentiel).toBe("Iwadu Essentiel");
-    expect(PLAN_LABELS.pro).toBe("Iwadu Pro");
+describe("helpers de limites (lus dans le catalogue)", () => {
+  it("getPlanLimits reflète le catalogue sans valeur en dur", () => {
+    expect(getPlanLimits(free)).toMatchObject({ aiQuota: 5, goals: 1, historyDays: 30, trackerLimit: null });
+    expect(getPlanLimits(duo)).toMatchObject({ householdEnabled: true, accountsIncluded: 2, goals: null });
+  });
+
+  it("export CSV : Pro et Duo seulement", () => {
+    expect(canExport(free)).toBe(false);
+    expect(canExport(essentiel)).toBe(false);
+    expect(canExport(pro)).toBe(true);
+    expect(canExport(duo)).toBe(true);
+    expect(canExport(undefined)).toBe(false);
+  });
+
+  it("historique : 30 j, 365 j, complet", () => {
+    expect(historyDays(free)).toBe(30);
+    expect(historyDays(essentiel)).toBe(365);
+    expect(historyDays(pro)).toBeNull();
+    expect(historyDays(undefined)).toBe(30);
+  });
+
+  it("espace foyer réservé à Duo", () => {
+    expect(canUseHousehold(pro)).toBe(false);
+    expect(canUseHousehold(duo)).toBe(true);
+  });
+
+  it("périodes de rapports selon le niveau", () => {
+    expect(reportPeriodsFor("summary").map((p) => p.key)).toEqual(["mois"]);
+    expect(reportPeriodsFor("monthly").map((p) => p.key)).toEqual(["mois", "trimestre", "annee"]);
+    expect(reportPeriodsFor("advanced").map((p) => p.key)).toEqual(["mois", "trimestre", "annee", "deux-ans"]);
+  });
+});
+
+describe("planFeatureList", () => {
+  it("le tracker est illimité pour tous", () => {
+    for (const e of [free, essentiel, pro, duo]) {
+      expect(planFeatureList(e)).toContain("Tracker de dépenses illimité");
+    }
+  });
+
+  it("accorde singulier et pluriel", () => {
+    expect(planFeatureList(free)).toContain("1 objectif d'épargne");
+    expect(planFeatureList(free)).toContain("1 compte épargne · 1 compte investissement");
+    expect(planFeatureList(essentiel)).toContain("5 objectifs d'épargne");
+  });
+
+  it("Duo mentionne les 2 comptes et l'export", () => {
+    const features = planFeatureList(duo);
+    expect(features[0]).toMatch(/^2 comptes/);
+    expect(features).toContain("Export CSV / Excel de vos transactions");
+  });
+});
+
+describe("formatFcfa", () => {
+  it("formate avec des espaces simples", () => {
+    expect(formatFcfa(7500)).toBe("7 500 FCFA");
+    expect(formatFcfa(75000)).toBe("75 000 FCFA");
   });
 });
 
 describe("effectivePlan", () => {
-  it("downgrades a paid plan without expiry date (P0.9 — NULL n'est plus un accès à vie)", () => {
+  it("un plan payant expiré ou sans date redevient free", () => {
     expect(effectivePlan("pro", null)).toBe("free");
+    expect(effectivePlan("duo", "2000-01-01T00:00:00Z")).toBe("free");
   });
 
-  it("keeps a paid plan that has not expired yet", () => {
+  it("un plan payant actif reste tel quel", () => {
     const future = new Date(Date.now() + 86_400_000).toISOString();
-    expect(effectivePlan("essentiel", future)).toBe("essentiel");
-  });
-
-  it("downgrades a paid plan whose expiry date is in the past", () => {
-    const past = new Date(Date.now() - 86_400_000).toISOString();
-    expect(effectivePlan("pro", past)).toBe("free");
-  });
-
-  it("leaves the free plan untouched regardless of expiry", () => {
+    expect(effectivePlan("duo", future)).toBe("duo");
     expect(effectivePlan("free", null)).toBe("free");
-  });
-});
-
-// IC-010 — AI_MESSAGE_QUOTA/TRACKER_ENTRY_LIMIT/SAVINGS_ACCOUNT_LIMIT ont été
-// retirés de plan.ts : plan_catalog (base) est désormais la seule source de
-// vérité exécutable, plus aucune table de valeurs dupliquée côté client à
-// tester ici. La matrice de monotonicité correspondante vit maintenant dans
-// security.integration.test.ts ("IC-010 — plan_catalog est la seule source
-// de vérité..."), directement contre les lignes réelles de plan_catalog.
-describe("Matrice d'entitlements par plan (monotone croissante)", () => {
-  it("canAccessFullHistory : seul le plan free est restreint", () => {
-    for (const plan of PLAN_ORDER) {
-      expect(canAccessFullHistory(plan)).toBe(plan !== "free");
-    }
   });
 });
