@@ -30,7 +30,11 @@ export default function PolitiqueConfidentialitePage() {
             d&apos;épargne et d&apos;investissement, et leurs mouvements.
           </li>
           <li>Abonnement : formule, date d&apos;expiration, demandes de changement de formule.</li>
-          <li>Historique de vos échanges avec l&apos;assistant IA et nombre de questions posées chaque mois.</li>
+          <li>
+            Historique de vos échanges avec l&apos;assistant IA, vos Bilans Iwadu mensuels, et un journal
+            d&apos;utilisation de l&apos;IA (date et type de chaque demande, volume de texte traité, coût) qui sert à
+            appliquer les limites de votre formule et à maîtriser nos coûts.
+          </li>
           <li>Notifications générées par l&apos;application (rappels de factures, échéances).</li>
           <li>
             Rapports d&apos;erreur techniques (message d&apos;erreur, page concernée, navigateur), utilisés
@@ -75,11 +79,12 @@ export default function PolitiqueConfidentialitePage() {
             pour vous authentifier.
           </li>
           <li>
-            <strong>DeepSeek</strong> (République populaire de Chine) : uniquement lorsque vous posez une question
-            à l&apos;assistant IA. Lui sont transmis : votre question, les 10 derniers messages de la conversation
-            et un résumé chiffré de votre mois (totaux par catégorie et par statut, objectifs d&apos;épargne). Ni
-            votre nom, ni votre email, ni votre identifiant, ni le libellé de vos transactions ne lui sont
-            transmis.
+            <strong>DeepSeek</strong> (République populaire de Chine) : uniquement lorsque vous utilisez
+            l&apos;assistant IA, c&apos;est-à-dire quand vous lui posez une question ou quand vous ouvrez la page
+            « Iwadu », qui prépare une fois par mois votre Bilan Iwadu du mois écoulé. Lui sont transmis : votre
+            question et les 10 derniers messages de la conversation (pour une question), et un résumé chiffré du
+            mois concerné (totaux, principaux postes de dépenses, objectifs d&apos;épargne). Ni votre nom, ni votre
+            email, ni votre identifiant, ni le libellé de vos transactions ne lui sont transmis.
           </li>
         </ul>
       </LegalSection>
@@ -89,8 +94,8 @@ export default function PolitiqueConfidentialitePage() {
           L&apos;utilisation de ces prestataires implique un transfert de données vers l&apos;Union européenne, les
           États-Unis et, pour l&apos;assistant IA, la Chine. Conformément à l&apos;article 171 de la loi
           n°001/2011 modifiée, ces transferts sont soumis à l&apos;autorisation de l&apos;APDPVP, auprès de
-          laquelle {e.name} accomplit les formalités requises. L&apos;assistant IA est facultatif : si vous ne
-          l&apos;utilisez pas, aucune donnée n&apos;est envoyée à DeepSeek.
+          laquelle {e.name} accomplit les formalités requises. L&apos;assistant IA est facultatif : si vous
+          n&apos;ouvrez pas la page « Iwadu », aucune donnée n&apos;est envoyée à DeepSeek.
         </p>
       </LegalSection>
 

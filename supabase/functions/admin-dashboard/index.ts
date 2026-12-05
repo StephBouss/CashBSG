@@ -5,6 +5,7 @@
 // du projet qui a une vue globale, et l'accès y est gardé côté serveur).
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { aggregateAiCosts, currentMonthStartTimestamp, type AiUsageRow } from "../_shared/aiCost.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -121,6 +122,7 @@ Deno.serve(async (req) => {
       { data: goals },
       { data: aiTokens },
       { data: pendingRequests },
+      { data: aiUsageRows, error: aiUsageError },
     ] =
       await Promise.all([
         admin.from("profiles").select("id, nom, devise, pays, plan, plan_expires_at, is_admin"),
@@ -142,7 +144,14 @@ Deno.serve(async (req) => {
           .select("id, user_id, current_plan, requested_plan, billing_period, created_at")
           .eq("status", "en_attente")
           .order("created_at", { ascending: true }),
+        // Grille v2 — coût IA du mois (heure de Libreville), depuis le journal ai_usage.
+        admin
+          .from("ai_usage")
+          .select("user_id, kind, prompt_tokens, completion_tokens, cost_usd")
+          .gte("created_at", currentMonthStartTimestamp(now))
+          .limit(100000),
       ]);
+    if (aiUsageError) throw aiUsageError;
 
     const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
 
@@ -256,6 +265,24 @@ Deno.serve(async (req) => {
       planCounts.set(plan, (planCounts.get(plan) ?? 0) + 1);
     }
 
+    // Formule effective (même règle que effective_plan()) : un plan payant
+    // expiré compte comme Free.
+    const effectivePlanOf = (userId: string) => {
+      const p = profileById.get(userId);
+      if (!p) return "free";
+      if (p.plan !== "free" && (!p.plan_expires_at || new Date(p.plan_expires_at) <= now)) return "free";
+      return p.plan ?? "free";
+    };
+    const aiCostStats = aggregateAiCosts((aiUsageRows ?? []) as AiUsageRow[], effectivePlanOf);
+    const aiCosts = {
+      ...aiCostStats,
+      topConsumers: aiCostStats.topConsumers.map((t) => ({
+        ...t,
+        nom: usersById.get(t.userId)?.nom ?? null,
+        email: usersById.get(t.userId)?.email ?? null,
+      })),
+    };
+
     const payload = {
       kpis: {
         totalComptes: authUsers.length,
@@ -274,6 +301,7 @@ Deno.serve(async (req) => {
       planBreakdown: Array.from(planCounts.entries()).map(([plan, count]) => ({ plan, count })),
       goalsDetail,
       upgradeRequests,
+      aiCosts,
     };
 
     return new Response(JSON.stringify(payload), {

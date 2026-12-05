@@ -440,6 +440,147 @@ describe("P0.7 — quota IA non contournable", () => {
   });
 });
 
+describe("Grille v2 Phase 2 — journal ai_usage infalsifiable", () => {
+  const anon = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const reserveForA = () => admin.rpc("reserve_ai_usage", { p_user_id: idA, p_kind: "question" });
+
+  it("un client anonyme ne peut ni lire ni écrire dans ai_usage", async () => {
+    const { data } = await anon.from("ai_usage").select("id");
+    expect(data ?? []).toHaveLength(0);
+    const { error } = await anon.from("ai_usage").insert({ user_id: idA, kind: "question" });
+    expect(error).toBeTruthy();
+    expect((error as { code?: string } | null)?.code).not.toBe("PGRST205");
+  });
+
+  it("A ne peut pas insérer de ligne ai_usage, même pour lui-même", async () => {
+    const { error } = await clientA.from("ai_usage").insert({ user_id: idA, kind: "question", status: "completed" });
+    expect(error).toBeTruthy();
+    expect((error as { code?: string } | null)?.code).not.toBe("PGRST205");
+  });
+
+  it("A ne peut appeler ni reserve, ni complete, ni release (service_role uniquement)", async () => {
+    const r1 = await clientA.rpc("reserve_ai_usage", { p_user_id: idA, p_kind: "monthly_review" });
+    const r2 = await clientA.rpc("complete_ai_usage", {
+      p_usage_id: 1,
+      p_model: "x",
+      p_prompt_tokens: 0,
+      p_completion_tokens: 0,
+      p_cached_tokens: 0,
+      p_cost_usd: 0,
+    });
+    const r3 = await clientA.rpc("release_ai_usage", { p_usage_id: 1 });
+    for (const r of [r1, r2, r3]) {
+      expect(r.error).toBeTruthy();
+      expect((r.error as { code?: string } | null)?.code).not.toBe("PGRST202");
+    }
+  });
+
+  it("chaque appel crée exactement une ligne avec tokens et coût ; A la lit mais ne peut ni la modifier ni la supprimer", async () => {
+    const { data: res, error } = await reserveForA();
+    expect(error).toBeNull();
+    const usageId = (res as { usage_id: number }[])[0].usage_id;
+    const { error: completeError } = await admin.rpc("complete_ai_usage", {
+      p_usage_id: usageId,
+      p_model: "deepseek-test",
+      p_prompt_tokens: 1200,
+      p_completion_tokens: 300,
+      p_cached_tokens: 1000,
+      p_cost_usd: 0.000182,
+    });
+    expect(completeError).toBeNull();
+
+    const { data: rows } = await clientA.from("ai_usage").select("*").eq("id", usageId);
+    expect(rows).toHaveLength(1);
+    expect(rows![0]).toMatchObject({ status: "completed", prompt_tokens: 1200, completion_tokens: 300, cached_tokens: 1000 });
+    expect(Number(rows![0].cost_usd)).toBeCloseTo(0.000182, 6);
+
+    await clientA.from("ai_usage").update({ cost_usd: 0 }).eq("id", usageId);
+    await clientA.from("ai_usage").delete().eq("id", usageId);
+    const { data: still } = await admin.from("ai_usage").select("cost_usd").eq("id", usageId).single();
+    expect(Number(still?.cost_usd)).toBeCloseTo(0.000182, 6);
+  });
+
+  it("une ligne terminée est immuable, même pour le service_role (trigger append-only)", async () => {
+    const { data: row } = await admin
+      .from("ai_usage")
+      .select("id")
+      .eq("user_id", idA)
+      .eq("status", "completed")
+      .limit(1)
+      .single();
+    const { error: updError } = await admin.from("ai_usage").update({ cost_usd: 0 }).eq("id", row!.id);
+    expect(updError).toBeTruthy();
+    const { error: delError } = await admin.from("ai_usage").delete().eq("id", row!.id);
+    expect(delError).toBeTruthy();
+  });
+
+  it("B ne voit pas les lignes ai_usage de A", async () => {
+    const { data } = await clientB.from("ai_usage").select("id").eq("user_id", idA);
+    expect(data ?? []).toHaveLength(0);
+  });
+
+  it("la 6e question d'un compte Free est refusée, et supprimer les messages ne rend aucun quota", async () => {
+    // A (Free) a déjà 1 question ce mois-ci (test précédent) : on va jusqu'à 5.
+    for (let i = 0; i < 4; i++) {
+      const { data, error } = await reserveForA();
+      expect(error).toBeNull();
+      expect((data as { allowed: boolean }[])[0].allowed).toBe(true);
+    }
+    const { data: sixth } = await reserveForA();
+    expect((sixth as { allowed: boolean; reason: string }[])[0]).toMatchObject({ allowed: false });
+    expect(["day", "month"]).toContain((sixth as { reason: string }[])[0].reason);
+
+    // Même une purge complète des messages (impossible côté client) ne libère rien.
+    await admin.from("ai_messages").delete().eq("user_id", idA);
+    const { data: afterPurge } = await reserveForA();
+    expect((afterPurge as { allowed: boolean }[])[0].allowed).toBe(false);
+
+    const { data: status } = await clientA.rpc("ai_usage_status");
+    expect((status as { month_used: number; day_limit: number }[])[0]).toMatchObject({ month_used: 5, day_limit: 5 });
+  });
+
+  it("le bilan mensuel reste possible quota épuisé (hors quota de questions)", async () => {
+    const { data, error } = await admin.rpc("reserve_ai_usage", { p_user_id: idA, p_kind: "monthly_review" });
+    expect(error).toBeNull();
+    const row = (data as { allowed: boolean; usage_id: number }[])[0];
+    expect(row.allowed).toBe(true);
+    const { error: relError } = await admin.rpc("release_ai_usage", { p_usage_id: row.usage_id });
+    expect(relError).toBeNull();
+  });
+
+  it("la suppression d'un compte emporte ses lignes ai_usage (le journal ne bloque pas l'effacement)", async () => {
+    const { data: created, error } = await admin.auth.admin.createUser({
+      email: `test-security-c-${stamp}@iwaducash-test.invalid`,
+      password: `TestSecurity!C${stamp}`,
+      email_confirm: true,
+    });
+    if (error || !created.user) throw new Error(`Création userC: ${error?.message}`);
+    const idC = created.user.id;
+    const { data: res } = await admin.rpc("reserve_ai_usage", { p_user_id: idC, p_kind: "question" });
+    await admin.rpc("complete_ai_usage", {
+      p_usage_id: (res as { usage_id: number }[])[0].usage_id,
+      p_model: "deepseek-test",
+      p_prompt_tokens: 10,
+      p_completion_tokens: 10,
+      p_cached_tokens: 0,
+      p_cost_usd: 0.00001,
+    });
+
+    const { error: delError } = await admin.auth.admin.deleteUser(idC);
+    expect(delError).toBeNull();
+    const { data: left } = await admin.from("ai_usage").select("id").eq("user_id", idC);
+    expect(left ?? []).toHaveLength(0);
+  });
+
+  it("A ne peut pas écrire son propre bilan mensuel", async () => {
+    const { error } = await clientA
+      .from("ai_monthly_reviews")
+      .insert({ user_id: idA, period_start: "2026-01-01", status: "ready", content: "faux" });
+    expect(error).toBeTruthy();
+    expect((error as { code?: string } | null)?.code).not.toBe("PGRST205");
+  });
+});
+
 describe("IC-006 — plafond de longueur sur ai_messages", () => {
   it("un message 'user' de plus de 4000 caractères est refusé en base", async () => {
     const { error } = await admin

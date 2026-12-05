@@ -1,13 +1,15 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { startOfMonth } from "date-fns";
 import { Icon } from "@/components/ui/Icon";
 import { useAiMessages, sendAdvisorMessage } from "@/hooks/useAiMessages";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
-import { usePlanCatalog } from "@/hooks/usePlanCatalog";
+import { useAiUsageStatus, quotaBlock } from "@/hooks/useAiUsage";
 import { effectivePlan } from "@/lib/plan";
+
+// Formules sans palier supérieur commercialisé : pas d'invitation à monter en gamme.
+const TOP_PLANS = new Set(["pro", "duo", "business"]);
 
 const timeFormatter = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
@@ -16,22 +18,30 @@ export function AIAdvisorChat() {
   const queryClient = useQueryClient();
   const { data: profile } = useProfile();
   const { data: messages = [] } = useAiMessages();
-  const { data: catalog } = usePlanCatalog();
+  const { data: usage } = useAiUsageStatus();
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // IC-010 — quota affiché côté front dérivé du catalogue serveur
-  // (plan_catalog), plus d'une table dupliquée dans src/lib/plan.ts ; la
-  // vraie limite reste imposée côté serveur (consume_ai_quota).
+  // Grille v2 — compteurs lus depuis le journal ai_usage (même source que
+  // la vérification serveur) : supprimer des messages ne rend aucun quota.
   const plan = profile ? effectivePlan(profile.plan, profile.planExpiresAt) : "free";
-  const quotaLimit = catalog?.find((c) => c.plan === plan)?.aiQuota ?? 0;
-  const usedThisMonth = useMemo(() => {
-    const monthStart = startOfMonth(new Date());
-    return messages.filter((m) => m.role === "user" && new Date(m.createdAt) >= monthStart).length;
-  }, [messages]);
-  const quotaRemaining = Math.max(0, quotaLimit - usedThisMonth);
-  const quotaReached = quotaRemaining <= 0;
+  const canUpgrade = !TOP_PLANS.has(plan);
+  const block = quotaBlock(usage);
+  const quotaReached = block !== null;
+  const monthRemaining = usage?.monthLimit != null ? Math.max(0, usage.monthLimit - usage.monthUsed) : null;
+  const dayRemaining = usage?.dayLimit != null ? Math.max(0, usage.dayLimit - usage.dayUsed) : null;
+  const plural = (n: number) => (n > 1 ? "s" : "");
+  const counterText = !usage
+    ? "Votre conseiller financier"
+    : block
+    ? block.reason === "day"
+      ? "Limite du jour atteinte"
+      : "Limite du mois atteinte"
+    : monthRemaining == null
+      ? "Questions illimitées"
+      : `${monthRemaining} question${plural(monthRemaining)} restante${plural(monthRemaining)} ce mois-ci` +
+        (dayRemaining != null && dayRemaining < monthRemaining ? ` · ${dayRemaining} aujourd'hui` : "");
 
   const onSend = async () => {
     const message = input.trim();
@@ -47,6 +57,7 @@ export function AIAdvisorChat() {
     } catch (err) {
       setError((err as Error).message);
     } finally {
+      queryClient.invalidateQueries({ queryKey: ["ai-usage-status", user?.id] });
       setSending(false);
     }
   };
@@ -65,9 +76,7 @@ export function AIAdvisorChat() {
           <div>
             <h2 className="text-sm font-semibold text-foreground">Iwadu</h2>
             <p className="text-xs text-muted-foreground mt-0.5">
-              {quotaReached
-                ? "Limite du mois atteinte"
-                : `${quotaRemaining} question${quotaRemaining > 1 ? "s" : ""} restante${quotaRemaining > 1 ? "s" : ""} ce mois-ci`}
+              {counterText}
             </p>
           </div>
         </div>
@@ -121,16 +130,17 @@ export function AIAdvisorChat() {
       {/* Input area */}
       <div className="px-4 sm:px-6 py-4 border-t" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
         {error && <p className="text-xs text-danger mb-2">{error}</p>}
-        {quotaReached && (
+        {block && (
           <p className="text-xs mb-2" style={{ color: "#EF4444" }}>
-            Vous avez atteint la limite de {quotaLimit} questions ce mois-ci.
-            {(plan === "free" || plan === "essentiel") && (
+            {block.reason === "day"
+              ? `Vous avez posé vos ${block.limit} questions du jour. Elles reviennent demain.`
+              : `Vous avez utilisé vos ${block.limit} questions de ce mois-ci. Votre quota se renouvelle le 1er du mois.`}
+            {canUpgrade && (
               <>
                 {" "}
-                <Link to="/mise-a-niveau" className="underline font-medium">
-                  Passez à un plan supérieur
+                <Link to="/app/mise-a-niveau" className="underline font-medium">
+                  Passer à une formule supérieure
                 </Link>
-                .
               </>
             )}
           </p>

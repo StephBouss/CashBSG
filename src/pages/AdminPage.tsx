@@ -6,6 +6,7 @@ import { AdminDetailModal } from "@/components/admin/AdminDetailModal";
 import { AdminAccountsDetail, type AccountsDetailMode } from "@/components/admin/AdminAccountsDetail";
 import { AdminGoalsDetail } from "@/components/admin/AdminGoalsDetail";
 import { AdminUpgradeRequests } from "@/components/admin/AdminUpgradeRequests";
+import { AdminAiCosts } from "@/components/admin/AdminAiCosts";
 import { PLAN_LABELS } from "@/lib/plan";
 
 type ActiveModal = AccountsDetailMode | "objectifs" | null;
@@ -284,6 +285,12 @@ export default function AdminPage() {
               </>
             )}
           </GlassCard>
+
+          {data.aiCosts && (
+            <GlassCard id="cout-ia" className="mb-5">
+              <AdminAiCosts costs={data.aiCosts} />
+            </GlassCard>
+          )}
 
           {/* Bottom row */}
           <div id="statistiques" className="grid grid-cols-1 lg:grid-cols-4 gap-5">

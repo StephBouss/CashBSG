@@ -51,6 +51,26 @@ export interface AdminUpgradeRequestRow {
   createdAt: string;
 }
 
+/** Coût IA du mois (journal ai_usage), calculé par admin-dashboard. */
+export interface AdminAiCosts {
+  totalCostUsd: number;
+  calls: number;
+  questions: number;
+  reviews: number;
+  users: number;
+  avgCostPerUserUsd: number;
+  byPlan: { plan: string; users: number; calls: number; costUsd: number; avgCostPerUserUsd: number }[];
+  topConsumers: {
+    userId: string;
+    nom: string | null;
+    email: string | null;
+    plan: string;
+    calls: number;
+    tokens: number;
+    costUsd: number;
+  }[];
+}
+
 export interface AdminDashboardData {
   kpis: {
     totalComptes: number;
@@ -69,6 +89,8 @@ export interface AdminDashboardData {
   planBreakdown: { plan: AdminPlan; count: number }[];
   goalsDetail: AdminGoalRow[];
   upgradeRequests?: AdminUpgradeRequestRow[];
+  /** Absent tant que la nouvelle version d'admin-dashboard n'est pas déployée. */
+  aiCosts?: AdminAiCosts;
 }
 
 export function useAdminDashboard() {
