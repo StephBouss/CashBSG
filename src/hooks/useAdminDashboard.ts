@@ -143,3 +143,32 @@ export function useRejectUpgrade() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-dashboard", user?.id] }),
   });
 }
+
+/**
+ * Mois offert manuel (garantie ou geste commercial), crédité au prochain
+ * renouvellement. Le contrôle administrateur est refait par
+ * admin_grant_free_month() côté base.
+ */
+export function useGrantFreeMonth() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      userId,
+      source,
+      reason,
+    }: {
+      userId: string;
+      source: "admin" | "guarantee";
+      reason: string;
+    }) => {
+      const { error } = await supabase.rpc("admin_grant_free_month", {
+        p_user_id: userId,
+        p_reason: reason,
+        p_source: source,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-dashboard", user?.id] }),
+  });
+}

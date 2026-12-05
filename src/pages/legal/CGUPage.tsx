@@ -47,7 +47,37 @@ export default function CGUPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="4. Assistant IA">
+      <LegalSection title="4. Parrainage" id="parrainage">
+        <p>
+          Chaque utilisateur dispose d&apos;un lien de parrainage personnel, disponible dans les Paramètres. Une
+          personne qui crée son compte avec ce lien devient son filleul, à condition que le compte ait été créé depuis
+          moins de 7 jours, qu&apos;il n&apos;ait jamais souscrit d&apos;offre payante et qu&apos;il n&apos;ait pas
+          déjà de parrain. On ne peut pas se parrainer soi-même ni parrainer son propre parrain.
+        </p>
+        <p>
+          Lorsque le filleul souscrit pour la première fois une offre payante et que son paiement est validé, le
+          parrain reçoit un mois offert. Ce mois s&apos;ajoute à la durée de son prochain renouvellement d&apos;une
+          offre payante ; il n&apos;est ni remboursable, ni convertible en argent, ni cessible. Un même filleul ne
+          donne droit qu&apos;à un seul mois offert. Iwadu Cash peut annuler un mois obtenu par fraude (comptes
+          fictifs, auto-parrainage déguisé).
+        </p>
+      </LegalSection>
+
+      <LegalSection title="5. Garantie Iwadu Cash" id="garantie">
+        <p>
+          Si, après 30 jours d&apos;utilisation du tracker de dépenses pendant une offre payante, vous n&apos;avez pas
+          repéré au moins 10 000 FCFA de dépenses évitables, votre mois suivant est offert. Pour en bénéficier,
+          contactez-nous depuis l&apos;adresse de votre compte en décrivant votre utilisation ; la demande est
+          examinée au vu des dépenses saisies sur la période.
+        </p>
+        <p>
+          La garantie prend la forme d&apos;un mois offert, ajouté à votre prochain renouvellement, selon le même
+          mécanisme que le parrainage. Elle ne donne lieu à aucun remboursement en argent et s&apos;applique une
+          fois par compte.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="6. Assistant IA">
         <p>
           L&apos;assistant IA d&apos;Iwadu Cash génère des recommandations à partir des données financières saisies
           par l&apos;utilisateur, transmises à un prestataire tiers d&apos;intelligence artificielle pour traitement.
@@ -56,7 +86,7 @@ export default function CGUPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="5. Utilisation raisonnable du service">
+      <LegalSection title="7. Utilisation raisonnable du service">
         <p>
           L&apos;utilisateur s&apos;engage à ne pas détourner le service de sa finalité, notamment à ne pas
           solliciter de manière excessive ou automatisée l&apos;assistant IA ou les autres fonctionnalités du
@@ -66,7 +96,7 @@ export default function CGUPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="6. Disponibilité du service">
+      <LegalSection title="8. Disponibilité du service">
         <p>
           Iwadu Cash met en œuvre les moyens raisonnables pour assurer la disponibilité et la sécurité du service,
           sans garantie d&apos;absence d&apos;interruption. Des opérations de maintenance peuvent temporairement
@@ -74,7 +104,7 @@ export default function CGUPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="7. Résiliation">
+      <LegalSection title="9. Résiliation">
         <p>
           L&apos;utilisateur peut cesser d&apos;utiliser le service et supprimer définitivement son compte et ses
           données à tout moment, directement depuis la page « Paramètres » de l&apos;application (rubrique « Zone
@@ -82,7 +112,7 @@ export default function CGUPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="8. Modification des CGU">
+      <LegalSection title="10. Modification des CGU">
         <p>
           Les présentes CGU peuvent être modifiées à tout moment. Les utilisateurs seront informés de toute
           modification substantielle. La poursuite de l&apos;utilisation du service vaut acceptation des CGU
@@ -90,7 +120,7 @@ export default function CGUPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="9. Droit applicable et juridiction compétente">
+      <LegalSection title="11. Droit applicable et juridiction compétente">
         <p>
           Les présentes CGU sont régies par le droit gabonais. En cas de différend, les parties recherchent
           d&apos;abord une solution amiable en écrivant à {LEGAL_ENTITY.contactEmail}. À défaut d&apos;accord dans

@@ -133,6 +133,53 @@ export function freePlanRecommendation(input: { hasGoals: boolean; hasData: bool
   };
 }
 
+/** Jour du défi 7 jours (1 = jour du lancement), en heure de Libreville. */
+export function challengeDay(startDate: string, now: Date): number {
+  const local = new Date(now.getTime() + LIBREVILLE_OFFSET_MS);
+  const today = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+  const [y, m, d] = startDate.split("-").map(Number);
+  return Math.floor((today - Date.UTC(y, m - 1, d)) / 86_400_000) + 1;
+}
+
+/** Les 7 jours couverts par le défi, bornes incluses. */
+export function challengeWindow(startDate: string): { start: string; end: string } {
+  const [y, m, d] = startDate.split("-").map(Number);
+  return { start: isoDate(y, m - 1, d), end: isoDate(y, m - 1, d + 6) };
+}
+
+export interface ChallengeNextStep {
+  text: string;
+  /** Formule proposée, ou null si l'étape suivante est gratuite. */
+  plan: "essentiel" | null;
+}
+
+/**
+ * Étape suivante proposée à la fin du défi, choisie de façon déterministe
+ * (pas par l'IA) : un objectif si l'utilisateur n'en a pas, la formule
+ * Essentiel s'il est en Free, sinon un budget sur le premier poste.
+ */
+export function challengeNextStep(input: { plan: string; hasGoals: boolean; topCategory: string | null }): ChallengeNextStep {
+  const poste = input.topCategory ? `« ${input.topCategory} »` : "votre premier poste";
+  if (input.plan === "free") {
+    return {
+      text: input.hasGoals
+        ? `Prochaine étape : fixez un plafond mensuel sur ${poste} et suivez-le mois après mois avec la formule Essentiel.`
+        : `Prochaine étape : transformez ce que vous économiserez sur ${poste} en objectif d'épargne, suivi chaque mois avec la formule Essentiel.`,
+      plan: "essentiel",
+    };
+  }
+  if (!input.hasGoals) {
+    return {
+      text: `Prochaine étape : créez un objectif d'épargne alimenté par ce que vous économiserez sur ${poste}.`,
+      plan: null,
+    };
+  }
+  return {
+    text: `Prochaine étape : continuez à noter vos dépenses et comparez ${poste} d'un mois sur l'autre dans vos rapports.`,
+    plan: null,
+  };
+}
+
 /** Début du mois en cours en heure de Libreville, au format ISO avec fuseau. */
 export function currentMonthStartTimestamp(now: Date): string {
   return `${currentMonthPeriod(now).start}T00:00:00+01:00`;

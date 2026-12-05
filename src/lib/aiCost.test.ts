@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_MAX_OUTPUT_TOKENS,
   aggregateAiCosts,
+  challengeDay,
+  challengeNextStep,
+  challengeWindow,
   currentMonthStartTimestamp,
   currentMonthPeriod,
   freePlanRecommendation,
@@ -131,5 +134,28 @@ describe("aggregateAiCosts", () => {
 
   it("le mois commence à minuit, heure de Libreville", () => {
     expect(currentMonthStartTimestamp(new Date("2026-11-30T23:30:00Z"))).toBe("2026-12-01T00:00:00+01:00");
+  });
+});
+
+describe("défi 7 jours", () => {
+  it("compte les jours en heure de Libreville", () => {
+    expect(challengeDay("2026-12-01", new Date("2026-12-01T10:00:00Z"))).toBe(1);
+    expect(challengeDay("2026-12-01", new Date("2026-12-07T10:00:00Z"))).toBe(7);
+    // 23 h 30 UTC le 6 = 0 h 30 le 7 à Libreville
+    expect(challengeDay("2026-12-01", new Date("2026-12-06T23:30:00Z"))).toBe(7);
+    expect(challengeDay("2026-12-01", new Date("2026-12-06T22:30:00Z"))).toBe(6);
+  });
+
+  it("couvre 7 jours, y compris à cheval sur deux mois", () => {
+    expect(challengeWindow("2026-12-28")).toEqual({ start: "2026-12-28", end: "2027-01-03" });
+  });
+
+  it("propose Essentiel en Free et une étape gratuite sinon", () => {
+    expect(challengeNextStep({ plan: "free", hasGoals: false, topCategory: "Transport" })).toMatchObject({
+      plan: "essentiel",
+    });
+    expect(challengeNextStep({ plan: "free", hasGoals: false, topCategory: "Transport" }).text).toContain("« Transport »");
+    expect(challengeNextStep({ plan: "pro", hasGoals: false, topCategory: null }).plan).toBeNull();
+    expect(challengeNextStep({ plan: "essentiel", hasGoals: true, topCategory: "Repas" }).plan).toBeNull();
   });
 });

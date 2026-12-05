@@ -4,6 +4,9 @@
 //   { message }                     → question au conseiller (quota du plan)
 //   { action: "monthly_review" }    → Bilan Iwadu du dernier mois complet
 //                                     (un par mois, tous plans, hors quota)
+//   { action: "challenge_review" }  → bilan du défi « 7 jours : où part mon
+//                                     argent ? » (dès le jour 7, une fois,
+//                                     hors quota)
 //
 // Grille v2 — Phase 2 : chaque appel au fournisseur passe par le journal
 // ai_usage (service_role). reserve_ai_usage() vérifie les plafonds mensuel et
@@ -13,6 +16,9 @@
 
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import {
+  challengeDay,
+  challengeNextStep,
+  challengeWindow,
   currentMonthPeriod,
   freePlanRecommendation,
   normalizeUsage,
@@ -82,7 +88,8 @@ Règles strictes :
 
 Deux types de demandes :
 1. Une question : réponds en moins de 200 mots sauf si l'utilisateur demande un détail.
-2. Un « Bilan Iwadu » d'un mois écoulé : en 150 à 220 mots, sans titre, (a) une phrase de synthèse, (b) les 3 principaux postes de dépenses avec leur montant et leur part, (c) un point positif, (d) deux actions concrètes pour le mois suivant.`;
+2. Un « Bilan Iwadu » d'un mois écoulé : en 150 à 220 mots, sans titre, (a) une phrase de synthèse, (b) les 3 principaux postes de dépenses avec leur montant et leur part, (c) un point positif, (d) deux actions concrètes pour le mois suivant.
+3. Le bilan du défi « 7 jours : où part mon argent ? » : en 120 à 180 mots, sans titre, (a) ce que révèlent ces 7 jours en une phrase, (b) les 3 principaux postes avec leur montant et leur part, (c) une estimation prudente de ce que l'utilisateur pourrait économiser par mois sur le premier poste, (d) une action concrète pour la semaine suivante. Ne propose aucune formule payante : l'étape suivante est ajoutée après ton texte.`;
 
 type Json = Record<string, unknown>;
 
@@ -225,6 +232,42 @@ async function reserve(admin: SupabaseClient, userId: string, kind: "question" |
   return row;
 }
 
+/**
+ * Verrou d'un bilan (mensuel ou défi) : crée la ligne « pending », ou reprend
+ * une préparation abandonnée depuis plus de STALE_REVIEW_MS. Retourne l'id de
+ * la ligne si l'appel courant doit générer le bilan, null si un autre appel
+ * s'en charge déjà.
+ */
+async function acquireReviewLock(
+  admin: SupabaseClient,
+  userId: string,
+  kind: "monthly" | "challenge",
+  periodStart: string,
+  existingId: number | null
+): Promise<number | null> {
+  if (existingId == null) {
+    const { data: created } = await admin
+      .from("ai_monthly_reviews")
+      .upsert(
+        { user_id: userId, kind, period_start: periodStart, status: "pending" },
+        { onConflict: "user_id,kind,period_start", ignoreDuplicates: true }
+      )
+      .select("id")
+      .maybeSingle();
+    return (created?.id as number | undefined) ?? null;
+  }
+  const staleBefore = new Date(Date.now() - STALE_REVIEW_MS).toISOString();
+  const { data: taken } = await admin
+    .from("ai_monthly_reviews")
+    .update({ updated_at: new Date().toISOString() })
+    .eq("id", existingId)
+    .eq("status", "pending")
+    .lt("updated_at", staleBefore)
+    .select("id")
+    .maybeSingle();
+  return (taken?.id as number | undefined) ?? null;
+}
+
 const monthLabel = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
 
 Deno.serve(async (req) => {
@@ -268,6 +311,9 @@ Deno.serve(async (req) => {
   const { data: profile } = await supabase.from("profiles").select("devise").eq("id", user.id).single();
   const devise = (profile?.devise as string | undefined) ?? "FCFA";
 
+  if (body.action === "challenge_review") {
+    return await handleChallengeReview({ supabase, admin, userId: user.id, devise, json });
+  }
   if (body.action === "monthly_review") {
     return await handleMonthlyReview({ supabase, admin, userId: user.id, devise, json });
   }
@@ -398,29 +444,7 @@ async function handleMonthlyReview({ supabase, admin, userId, devise, json }: Ha
   }
 
   // Prise du verrou : création de la ligne, ou reprise d'une préparation abandonnée.
-  let reviewId: number | null = null;
-  if (!existing) {
-    const { data: created } = await admin
-      .from("ai_monthly_reviews")
-      .upsert(
-        { user_id: userId, kind: "monthly", period_start: period.start, status: "pending" },
-        { onConflict: "user_id,kind,period_start", ignoreDuplicates: true }
-      )
-      .select("id")
-      .maybeSingle();
-    reviewId = (created?.id as number | undefined) ?? null;
-  } else {
-    const staleBefore = new Date(Date.now() - STALE_REVIEW_MS).toISOString();
-    const { data: taken } = await admin
-      .from("ai_monthly_reviews")
-      .update({ updated_at: new Date().toISOString() })
-      .eq("id", existing.id)
-      .eq("status", "pending")
-      .lt("updated_at", staleBefore)
-      .select("id")
-      .maybeSingle();
-    reviewId = (taken?.id as number | undefined) ?? null;
-  }
+  const reviewId = await acquireReviewLock(admin, userId, "monthly", period.start, existing?.id ?? null);
   if (reviewId == null) {
     // Un autre appel prépare déjà ce bilan.
     return json({ status: "pending", periodStart: period.start, periodLabel: label });
@@ -470,6 +494,134 @@ async function handleMonthlyReview({ supabase, admin, userId, devise, json }: Ha
     });
   } catch (err) {
     console.error("ai-advisor (bilan):", err);
+    await releaseUsage(admin, usageId);
+    await admin.from("ai_monthly_reviews").delete().eq("id", reviewId).eq("status", "pending");
+    return json({ error: REVIEW_UNAVAILABLE_MESSAGE }, 500);
+  }
+}
+
+/**
+ * Bilan du défi « 7 jours : où part mon argent ? ». Disponible dès le jour 7
+ * (heure de Libreville), généré une seule fois puis relu depuis
+ * ai_monthly_reviews (kind 'challenge', period_start = début du défi). Hors
+ * quota de questions : ai_usage kind 'monthly_review'. Seules les dépenses
+ * saisies dans le tracker pendant les 7 jours sont analysées, agrégées par
+ * catégorie (aucun libellé brut n'est envoyé).
+ */
+async function handleChallengeReview({ supabase, admin, userId, devise, json }: HandlerContext) {
+  const { data: challenge, error: challengeError } = await admin
+    .from("spending_challenges")
+    .select("start_date, status")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (challengeError) {
+    console.error("ai-advisor: lecture du défi", challengeError);
+    return json({ error: REVIEW_UNAVAILABLE_MESSAGE }, 500);
+  }
+  if (!challenge) return json({ status: "none" });
+
+  const startDate = challenge.start_date as string;
+  const day = challengeDay(startDate, new Date());
+  if (day < 7) return json({ status: "not_ready", startDate, day });
+
+  const { data: existing, error: readError } = await admin
+    .from("ai_monthly_reviews")
+    .select("id, status, content, updated_at")
+    .eq("user_id", userId)
+    .eq("kind", "challenge")
+    .eq("period_start", startDate)
+    .maybeSingle();
+  if (readError) {
+    console.error("ai-advisor: lecture du bilan du défi", readError);
+    return json({ error: REVIEW_UNAVAILABLE_MESSAGE }, 500);
+  }
+  if (existing?.status === "ready") {
+    return json({ status: "ready", startDate, day, content: existing.content });
+  }
+
+  const reviewId = await acquireReviewLock(admin, userId, "challenge", startDate, existing?.id ?? null);
+  if (reviewId == null) return json({ status: "pending", startDate, day });
+
+  let usageId: number | null = null;
+  try {
+    const window = challengeWindow(startDate);
+    const [{ data: rows, error: e1 }, { data: categories }, { data: goals }] = await Promise.all([
+      supabase
+        .from("expenses")
+        .select("category_id, montant, date_echeance")
+        .eq("source", "tracker")
+        .gte("date_echeance", window.start)
+        .lte("date_echeance", window.end),
+      supabase.from("categories").select("id, nom"),
+      supabase.from("goals").select("id").limit(1),
+    ]);
+    if (e1) throw e1;
+
+    const expenses = (rows ?? []) as { category_id: string | null; montant: number; date_echeance: string }[];
+    if (expenses.length === 0) {
+      // Rien de saisi : pas d'appel IA, la ligne est retirée pour qu'un bilan
+      // reste possible si l'utilisateur rattrape ses saisies.
+      await admin.from("ai_monthly_reviews").delete().eq("id", reviewId);
+      return json({ status: "empty", startDate, day });
+    }
+
+    const names = new Map((categories ?? []).map((c) => [c.id as string, c.nom as string]));
+    const byCategory = new Map<string, number>();
+    const days = new Set<string>();
+    let total = 0;
+    for (const e of expenses) {
+      const label = e.category_id ? names.get(e.category_id) ?? "Autre" : "Sans catégorie";
+      const amount = Number(e.montant);
+      byCategory.set(label, (byCategory.get(label) ?? 0) + amount);
+      days.add(e.date_echeance);
+      total += amount;
+    }
+    const top = [...byCategory.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const topText = top
+      .map(([label, amount]) => {
+        const part = total > 0 ? ` (${Math.round((amount / total) * 100)} %)` : "";
+        return `${label} : ${fmt.format(amount)} ${devise}${part}`;
+      })
+      .join(" ; ");
+    const context = `Défi 7 jours du ${window.start} au ${window.end} (devise : ${devise})
+- Dépenses notées : ${expenses.length}, sur ${days.size} jour(s) sur 7
+- Total dépensé : ${fmt.format(total)} ${devise}
+- Moyenne par jour noté : ${fmt.format(total / Math.max(days.size, 1))} ${devise}
+- Principaux postes : ${topText}`;
+
+    const reservation = await reserve(admin, userId, "monthly_review");
+    usageId = reservation.usage_id;
+
+    const { reply, usage } = await callDeepSeek([
+      { role: "system", content: SYSTEM_PROMPT },
+      { role: "system", content: `<donnees_utilisateur>\n${context}\n</donnees_utilisateur>` },
+      { role: "user", content: "Rédige le bilan de mon défi 7 jours : où part mon argent ?" },
+    ]);
+    await completeUsage(admin, usageId!, usage);
+    usageId = null;
+
+    const next = challengeNextStep({
+      plan: reservation.plan,
+      hasGoals: (goals ?? []).length > 0,
+      topCategory: top[0]?.[0] ?? null,
+    });
+    const content = `${reply.trim()}\n\n${next.text}`;
+
+    const now = new Date().toISOString();
+    const { error: saveError } = await admin
+      .from("ai_monthly_reviews")
+      .update({ status: "ready", content, updated_at: now })
+      .eq("id", reviewId);
+    if (saveError) console.error("ai-advisor: enregistrement du bilan du défi", saveError);
+    await admin
+      .from("spending_challenges")
+      .update({ status: "completed", completed_at: now })
+      .eq("user_id", userId)
+      .eq("status", "active");
+
+    return json({ status: "ready", startDate, day, content, upgradeUrl: next.plan ? UPGRADE_URL : null });
+  } catch (err) {
+    console.error("ai-advisor (défi):", err);
     await releaseUsage(admin, usageId);
     await admin.from("ai_monthly_reviews").delete().eq("id", reviewId).eq("status", "pending");
     return json({ error: REVIEW_UNAVAILABLE_MESSAGE }, 500);

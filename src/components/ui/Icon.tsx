@@ -60,6 +60,7 @@ import {
   Menu,
   MapPin,
   Rocket,
+  Copy,
   type LucideIcon,
 } from "lucide-react";
 
@@ -125,6 +126,7 @@ const icons: Record<string, LucideIcon> = {
   menu: Menu,
   "map-pin": MapPin,
   rocket: Rocket,
+  copy: Copy,
 };
 
 interface IconProps {

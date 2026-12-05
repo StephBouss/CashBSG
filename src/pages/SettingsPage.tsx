@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
+import { ReferralSection } from "@/components/growth/ReferralSection";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile, updateProfileName, updateProfileWhatsapp, useUpdateProfilePreferences } from "@/hooks/useProfile";
 import { useTheme, THEMES } from "@/hooks/useTheme";
@@ -484,6 +485,11 @@ export default function SettingsPage() {
           />
 
           <SettingsRow icon="bell" label="Notifications" desc="Gérez vos alertes" badge="Bientôt disponible" />
+        </SettingsSection>
+
+        {/* Parrainage */}
+        <SettingsSection title="Parrainage">
+          <ReferralSection />
         </SettingsSection>
 
         {/* Aide & Support */}

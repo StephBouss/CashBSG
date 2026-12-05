@@ -1114,3 +1114,137 @@ describe("Grille v2 — catalogue, historique, export, Duo", () => {
     await admin.from("upgrade_requests").delete().eq("user_id", idB);
   });
 });
+
+describe("Grille v2 Phase 4 — parrainage, mois offerts, défi 7 jours", () => {
+  // Comptes jetables propres à ce bloc : P (parrain), F (filleul), M (admin de test).
+  const mk = (k: string) => ({
+    email: `test-security-${k}-${stamp}@iwaducash-test.invalid`,
+    password: `TestSecurity!${k.toUpperCase()}${stamp}`,
+  });
+  const users = { p: mk("p4p"), f: mk("p4f"), m: mk("p4m") };
+  const ids: Record<"p" | "f" | "m", string> = { p: "", f: "", m: "" };
+  const clients = {} as Record<"p" | "f" | "m", SupabaseClient>;
+  const anon = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  let code = "";
+
+  beforeAll(async () => {
+    for (const k of ["p", "f", "m"] as const) {
+      const { data, error } = await admin.auth.admin.createUser({ ...users[k], email_confirm: true });
+      if (error || !data.user) throw new Error(`Création ${k}: ${error?.message}`);
+      ids[k] = data.user.id;
+      clients[k] = createClient(url, anonKey);
+      const { error: e } = await clients[k].auth.signInWithPassword(users[k]);
+      if (e) throw new Error(`Connexion ${k}: ${e.message}`);
+    }
+    // Compte administrateur de test (mot de passe aléatoire, supprimé en fin de bloc).
+    await admin.from("profiles").update({ is_admin: true }).eq("id", ids.m);
+  }, 60_000);
+
+  afterAll(async () => {
+    for (const k of ["p", "f", "m"] as const) {
+      try {
+        if (ids[k]) await admin.auth.admin.deleteUser(ids[k]);
+      } catch {
+        // best-effort
+      }
+    }
+  }, 30_000);
+
+  it("aucune table de croissance n'est inscriptible par un utilisateur", async () => {
+    const attempts = [
+      clients.p.from("referral_codes").insert({ user_id: ids.p, code: "ABCDEFGH" }),
+      clients.p.from("referrals").insert({ referrer_id: ids.p, referred_id: ids.f }),
+      clients.p.from("free_month_credits").insert({ user_id: ids.p, source: "admin" }),
+      clients.p.from("spending_challenges").insert({ user_id: ids.p, start_date: "2026-01-01" }),
+    ];
+    for (const { error } of await Promise.all(attempts)) {
+      expect(error).toBeTruthy();
+      expect((error as { code?: string } | null)?.code).not.toBe("PGRST205");
+    }
+  });
+
+  it("le code est stable et le parrainage respecte ses règles", async () => {
+    const first = await clients.p.rpc("get_my_referral_code");
+    expect(first.error).toBeNull();
+    code = first.data as string;
+    expect(code).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
+    expect((await clients.p.rpc("get_my_referral_code")).data).toBe(code);
+
+    expect((await anon.rpc("claim_referral", { p_code: code })).error).toBeTruthy();
+    expect((await clients.p.rpc("claim_referral", { p_code: code })).data).toBe("self");
+    expect((await clients.f.rpc("claim_referral", { p_code: "ZZZZZZZZ" })).data).toBe("invalid_code");
+    expect((await clients.f.rpc("claim_referral", { p_code: code.toLowerCase() })).data).toBe("ok");
+    expect((await clients.f.rpc("claim_referral", { p_code: code })).data).toBe("already_referred");
+
+    // Le parrain voit la ligne ; le filleul et un tiers non.
+    expect((await clients.p.from("referrals").select("id")).data).toHaveLength(1);
+    expect((await clients.f.from("referrals").select("id")).data ?? []).toHaveLength(0);
+    expect((await clientA.from("referrals").select("id")).data ?? []).toHaveLength(0);
+  });
+
+  it("seul un admin peut offrir un mois", async () => {
+    const { error } = await clients.p.rpc("admin_grant_free_month", { p_user_id: ids.p, p_reason: "x", p_source: "admin" });
+    expect(error).toBeTruthy();
+    const { data } = await admin.from("free_month_credits").select("id").eq("user_id", ids.p);
+    expect(data ?? []).toHaveLength(0);
+  });
+
+  it("conversion du filleul → 1 mois au parrain, appliqué à son renouvellement, une seule fois", async () => {
+    const { data: reqF } = await admin
+      .from("upgrade_requests")
+      .insert({ user_id: ids.f, current_plan: "free", requested_plan: "essentiel" })
+      .select("id")
+      .single();
+    expect((await clients.m.rpc("admin_activate_upgrade", { p_request_id: reqF!.id, p_months: 1 })).error).toBeNull();
+
+    const { data: ref } = await admin.from("referrals").select("status").eq("referred_id", ids.f).single();
+    expect(ref?.status).toBe("converted");
+    const credits = await clients.p.from("free_month_credits").select("source, applied_at");
+    expect(credits.data).toEqual([{ source: "referral", applied_at: null }]);
+
+    // Garantie offerte par l'admin : deux mois en attente au total.
+    expect(
+      (await clients.m.rpc("admin_grant_free_month", { p_user_id: ids.p, p_reason: "test", p_source: "guarantee" })).error
+    ).toBeNull();
+    const overview = await clients.p.rpc("my_growth_overview");
+    expect((overview.data as { pending_free_months: number }[])[0].pending_free_months).toBe(2);
+
+    const { data: reqP } = await admin
+      .from("upgrade_requests")
+      .insert({ user_id: ids.p, current_plan: "free", requested_plan: "essentiel" })
+      .select("id")
+      .single();
+    const { data: expires, error } = await clients.m.rpc("admin_activate_upgrade", { p_request_id: reqP!.id, p_months: 1 });
+    expect(error).toBeNull();
+    const months = (new Date(expires as string).getTime() - Date.now()) / (30.4 * 24 * 3600 * 1000);
+    expect(months).toBeGreaterThan(2.8);
+    expect(months).toBeLessThan(3.2);
+
+    const { data: after } = await admin.from("referrals").select("status").eq("referred_id", ids.f).single();
+    expect(after?.status).toBe("rewarded");
+    const { data: pending } = await admin.from("free_month_credits").select("id").eq("user_id", ids.p).is("applied_at", null);
+    expect(pending ?? []).toHaveLength(0);
+
+    // Un second paiement du filleul ne crédite plus rien.
+    const { data: reqF2 } = await admin
+      .from("upgrade_requests")
+      .insert({ user_id: ids.f, current_plan: "essentiel", requested_plan: "essentiel" })
+      .select("id")
+      .single();
+    await clients.m.rpc("admin_activate_upgrade", { p_request_id: reqF2!.id, p_months: 1 });
+    const { data: all } = await admin.from("free_month_credits").select("id").eq("user_id", ids.p);
+    expect(all ?? []).toHaveLength(2);
+  });
+
+  it("défi 7 jours : démarrage idempotent, rappels réservés au service", async () => {
+    const s1 = await clients.f.rpc("start_spending_challenge");
+    const s2 = await clients.f.rpc("start_spending_challenge");
+    expect(s1.error).toBeNull();
+    expect(s2.data).toBe(s1.data);
+    expect((await clients.f.from("spending_challenges").select("status")).data).toEqual([{ status: "active" }]);
+    expect((await clients.p.from("spending_challenges").select("user_id")).data ?? []).toHaveLength(0);
+    expect((await clients.f.rpc("generate_challenge_reminders")).error).toBeTruthy();
+    const { data: notes } = await clients.f.from("notifications").select("type").eq("type", "challenge_reminder");
+    expect(notes).toHaveLength(1);
+  });
+});

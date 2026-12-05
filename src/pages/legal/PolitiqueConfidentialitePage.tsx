@@ -35,7 +35,16 @@ export default function PolitiqueConfidentialitePage() {
             d&apos;utilisation de l&apos;IA (date et type de chaque demande, volume de texte traité, coût) qui sert à
             appliquer les limites de votre formule et à maîtriser nos coûts.
           </li>
-          <li>Notifications générées par l&apos;application (rappels de factures, échéances).</li>
+          <li>Notifications générées par l&apos;application (rappels de factures, échéances, défi 7 jours).</li>
+          <li>
+            Parrainage : votre code personnel, le lien entre un parrain et ses filleuls, et les mois offerts. Un
+            parrain ne voit que des compteurs (inscrits, passés payants), jamais l&apos;identité ni les données de
+            ses filleuls.
+          </li>
+          <li>
+            Défi « 7 jours : où part mon argent ? » : date de début et bilan généré. Seuls les totaux par catégorie
+            des dépenses notées pendant le défi sont transmis à l&apos;assistant IA.
+          </li>
           <li>
             Rapports d&apos;erreur techniques (message d&apos;erreur, page concernée, navigateur), utilisés
             uniquement pour corriger les anomalies.
@@ -149,7 +158,8 @@ export default function PolitiqueConfidentialitePage() {
       <LegalSection title="9. Cookies et stockage local">
         <p>
           Iwadu Cash utilise uniquement le stockage local du navigateur strictement nécessaire au fonctionnement
-          du service (maintien de votre session, préférences d&apos;affichage). Aucun cookie publicitaire ni outil
+          du service (maintien de votre session, préférences d&apos;affichage, code de parrainage du lien
+          d&apos;inscription, conservé au plus 30 jours). Aucun cookie publicitaire ni outil
           de mesure d&apos;audience tiers n&apos;est utilisé.
         </p>
       </LegalSection>

@@ -28,4 +28,4 @@ export const APDPVP = {
   postal: "BP 23 859, Libreville, Gabon",
 };
 
-export const LEGAL_UPDATED_AT = "5 décembre 2026";
+export const LEGAL_UPDATED_AT = "6 décembre 2026";

@@ -7,9 +7,12 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 import { router } from "@/router";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { installGlobalErrorLogging } from "@/lib/errorLogging";
+import { captureReferralFromSearch } from "@/lib/referral";
 import "@/index.css";
 
 installGlobalErrorLogging();
+// Lien de parrainage (?ref=CODE) : mémorisé dès l'arrivée, quelle que soit la page.
+captureReferralFromSearch(window.location.search);
 
 const queryClient = new QueryClient();
 

@@ -54,10 +54,12 @@ export interface MonthlyReview {
   content?: string;
 }
 
-async function invokeReview(): Promise<MonthlyReview> {
-  const { data, error } = await supabase.functions.invoke<MonthlyReview>("ai-advisor", {
-    body: { action: "monthly_review" },
-  });
+/**
+ * Appel d'une action de l'Edge Function ai-advisor (bilan mensuel, bilan du
+ * défi) : le message d'erreur renvoyé par la fonction remonte tel quel.
+ */
+export async function invokeAdvisorAction<T>(action: "monthly_review" | "challenge_review"): Promise<T> {
+  const { data, error } = await supabase.functions.invoke<T>("ai-advisor", { body: { action } });
   if (error) {
     if (error instanceof FunctionsHttpError) {
       const body = await error.context.json().catch(() => null);
@@ -81,7 +83,7 @@ export function useMonthlyReview(enabled = true) {
     enabled: !!user && enabled,
     staleTime: 60 * 60 * 1000,
     retry: 1,
-    queryFn: invokeReview,
+    queryFn: () => invokeAdvisorAction<MonthlyReview>("monthly_review"),
     refetchInterval: (query) => (query.state.data?.status === "pending" ? 5000 : false),
   });
 }

@@ -19,6 +19,7 @@ import { GoalsWidget } from "@/components/dashboard/GoalsWidget";
 import { HealthScore } from "@/components/dashboard/HealthScore";
 import { AddTransactionModal } from "@/components/dashboard/AddTransactionModal";
 import { OnboardingChecklist } from "@/components/dashboard/OnboardingChecklist";
+import { SpendingChallengeCard } from "@/components/growth/SpendingChallengeCard";
 import { GlassCard } from "@/components/ui/GlassCard";
 
 const monthTitleFormatter = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
@@ -74,6 +75,7 @@ export default function DashboardPage() {
       </div>
 
       <OnboardingChecklist />
+      <SpendingChallengeCard />
 
       {/* KPI Cards */}
       <SummaryCards financials={financials} previousFinancials={previousFinancials} devise={devise} />
