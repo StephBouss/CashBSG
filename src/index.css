@@ -29,8 +29,10 @@
   --color-ink: #1a1a2e;
   --color-border: rgba(var(--glass-r), var(--glass-g), var(--glass-b), 0.55);
   --color-input: rgba(var(--glass-r), var(--glass-g), var(--glass-b), 0.35);
-  --color-primary: #10b981;
-  --color-primary-dark: #059669;
+  /* Charte Iwadu (audit 2026-12-05) : le vert profond #0F5F51 porte du texte
+     blanc à ~7,9:1 (l'ancien #10b981 tombait à ~2,5:1, sous le seuil WCAG). */
+  --color-primary: #0F5F51;
+  --color-primary-dark: #0A4A3F;
   --color-primary-foreground: #ffffff;
   --color-secondary: #3b82f6;
   --color-secondary-dark: #1e40af;
