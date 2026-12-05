@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { formatMontant, formatDate } from "@/lib/formatters";
-import { useAdminDashboard } from "@/hooks/useAdminDashboard";
+import { useAdminDashboard, type AdminUserRow } from "@/hooks/useAdminDashboard";
 import { AdminDetailModal } from "@/components/admin/AdminDetailModal";
 import { AdminAccountsDetail, type AccountsDetailMode } from "@/components/admin/AdminAccountsDetail";
 import { AdminGoalsDetail } from "@/components/admin/AdminGoalsDetail";
@@ -33,6 +33,32 @@ function GlassCard({ children, className = "", id }: { children: ReactNode; clas
 function initials(nom: string | null, email: string | null) {
   const source = nom || email || "?";
   return source.charAt(0).toUpperCase();
+}
+
+function UserIdentity({ u }: { u: AdminUserRow }) {
+  return (
+    <div className="flex items-center gap-3 min-w-0">
+      <div
+        className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-semibold flex-shrink-0"
+        style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-secondary))" }}
+      >
+        {initials(u.nom, u.email)}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-foreground truncate">{u.nom || "Sans nom"}</p>
+        <p className="text-xs text-muted-foreground truncate">{u.email}</p>
+      </div>
+      <span className="text-xs font-medium text-muted-foreground flex-shrink-0 lg:hidden">{u.devise}</span>
+      {u.isAdmin && (
+        <span
+          className="text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0"
+          style={{ background: "rgba(124,58,237,0.12)", color: "#7C3AED" }}
+        >
+          Admin
+        </span>
+      )}
+    </div>
+  );
 }
 
 export default function AdminPage() {
@@ -76,7 +102,7 @@ export default function AdminPage() {
       {data && (
         <>
           {/* KPIs */}
-          <div id="vue-ensemble" className="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-6 scroll-mt-28">
+          <div id="vue-ensemble" className="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4 mb-6">
             {[
               { icon: "users", label: "Comptes totaux", value: `${data.kpis.totalComptes}`, color: "var(--color-secondary)", modal: "comptes" as const },
               { icon: "trending-up", label: "Revenus agrégés (mois)", value: formatMontant(data.kpis.totalRevenusMois), color: "var(--color-primary)", modal: "revenus" as const },
@@ -101,7 +127,7 @@ export default function AdminPage() {
                     </div>
                     <Icon i="chevron-right" size={14} style={{ color: "#B0B0C0" }} />
                   </div>
-                  <p className="text-lg font-semibold text-foreground font-headings leading-tight">{kpi.value}</p>
+                  <p className="text-base sm:text-lg font-semibold text-foreground font-headings leading-tight break-words">{kpi.value}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">{kpi.label}</p>
                 </GlassCard>
               </button>
@@ -173,7 +199,7 @@ export default function AdminPage() {
           )}
 
           {/* Demandes de formule à traiter */}
-          <GlassCard id="demandes" className="overflow-hidden mb-5 scroll-mt-28">
+          <GlassCard id="demandes" className="overflow-hidden mb-5">
             <div className="px-6 py-4 border-b" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
               <p className="text-sm font-semibold text-foreground">
                 Demandes de formule en attente ({data.upgradeRequests?.length ?? 0})
@@ -186,7 +212,7 @@ export default function AdminPage() {
           </GlassCard>
 
           {/* Users table */}
-          <GlassCard id="comptes" className="overflow-hidden mb-5 scroll-mt-28">
+          <GlassCard id="comptes" className="overflow-hidden mb-5">
             <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
               <div>
                 <p className="text-sm font-semibold text-foreground">Tous les comptes</p>
@@ -194,75 +220,73 @@ export default function AdminPage() {
               </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <div className="min-w-[720px]">
-                <div
-                  className="flex items-center px-6 py-3 text-xs font-semibold uppercase tracking-wide"
-                  style={{ background: "rgba(0,0,0,0.03)", borderBottom: "1px solid rgba(0,0,0,0.06)", color: "#949494" }}
-                >
-                  <div style={{ flex: 1 }}>Utilisateur</div>
-                  <div style={{ width: "70px" }}>Devise</div>
-                  <div style={{ width: "120px", textAlign: "right" }}>Revenus</div>
-                  <div style={{ width: "120px", textAlign: "right" }}>Dépenses</div>
-                  <div style={{ width: "90px", textAlign: "right" }}>Msg. IA</div>
-                  <div style={{ width: "80px", textAlign: "right" }}>Objectifs</div>
-                  <div style={{ width: "110px" }}>Inscription</div>
-                </div>
+            {data.users.length === 0 ? (
+              <p className="px-6 py-6 text-sm text-muted-foreground">Aucun compte pour l&apos;instant.</p>
+            ) : (
+              <>
+                {/* Mobile d'abord : une carte par compte, sans défilement horizontal. */}
+                <ul className="lg:hidden divide-y" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
+                  {data.users.map((u) => (
+                    <li key={u.id} className="px-4 py-4">
+                      <UserIdentity u={u} />
+                      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 mt-3 text-xs">
+                        <div>
+                          <dt className="text-muted-foreground">Revenus</dt>
+                          <dd className="text-sm font-semibold" style={{ color: "var(--color-primary)" }}>{formatMontant(u.revenusMois, u.devise)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted-foreground">Dépenses</dt>
+                          <dd className="text-sm font-semibold" style={{ color: "#EF4444" }}>{formatMontant(u.depensesMois, u.devise)}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted-foreground">Msg. IA · Objectifs</dt>
+                          <dd className="text-sm text-foreground">{u.messagesIaMois} · {u.objectifs}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted-foreground">Inscription</dt>
+                          <dd className="text-sm text-foreground whitespace-nowrap">{formatDate(u.createdAt)}</dd>
+                        </div>
+                      </dl>
+                    </li>
+                  ))}
+                </ul>
 
-                <div className="divide-y" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
-                  {data.users.length === 0 ? (
-                    <p className="px-6 py-6 text-sm text-muted-foreground">Aucun compte pour l&apos;instant.</p>
-                  ) : (
-                    data.users.map((u) => (
-                      <div key={u.id} className="flex items-center px-6 py-3">
-                        <div className="flex items-center gap-3 flex-1 min-w-0">
-                          <div
-                            className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-semibold flex-shrink-0"
-                            style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-secondary))" }}
-                          >
-                            {initials(u.nom, u.email)}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium text-foreground truncate">{u.nom || "Sans nom"}</p>
-                            <p className="text-xs text-muted-foreground truncate">{u.email}</p>
-                          </div>
-                          {u.isAdmin && (
-                            <span
-                              className="text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0"
-                              style={{ background: "rgba(124,58,237,0.12)", color: "#7C3AED" }}
-                            >
-                              Admin
-                            </span>
-                          )}
-                        </div>
-                        <div style={{ width: "70px" }}>
-                          <span className="text-xs font-medium text-muted-foreground">{u.devise}</span>
-                        </div>
-                        <div style={{ width: "120px", textAlign: "right" }}>
-                          <p className="text-sm font-semibold" style={{ color: "var(--color-primary)" }}>{formatMontant(u.revenusMois, u.devise)}</p>
-                        </div>
-                        <div style={{ width: "120px", textAlign: "right" }}>
-                          <p className="text-sm font-semibold" style={{ color: "#EF4444" }}>{formatMontant(u.depensesMois, u.devise)}</p>
-                        </div>
-                        <div style={{ width: "90px", textAlign: "right" }}>
-                          <p className="text-sm text-muted-foreground">{u.messagesIaMois}</p>
-                        </div>
-                        <div style={{ width: "80px", textAlign: "right" }}>
-                          <p className="text-sm text-muted-foreground">{u.objectifs}</p>
-                        </div>
-                        <div style={{ width: "110px" }}>
-                          <p className="text-xs text-muted-foreground">{formatDate(u.createdAt)}</p>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            </div>
+                {/* Écran large : tableau. */}
+                <table className="hidden lg:table w-full text-sm">
+                  <thead>
+                    <tr
+                      className="text-xs font-semibold uppercase tracking-wide whitespace-nowrap"
+                      style={{ background: "rgba(0,0,0,0.03)", borderBottom: "1px solid rgba(0,0,0,0.06)", color: "#949494" }}
+                    >
+                      <th scope="col" className="px-6 py-3 text-left">Utilisateur</th>
+                      <th scope="col" className="px-3 py-3 text-left">Devise</th>
+                      <th scope="col" className="px-3 py-3 text-right">Revenus</th>
+                      <th scope="col" className="px-3 py-3 text-right">Dépenses</th>
+                      <th scope="col" className="px-3 py-3 text-right">Msg. IA</th>
+                      <th scope="col" className="px-3 py-3 text-right">Objectifs</th>
+                      <th scope="col" className="px-6 py-3 text-left">Inscription</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.users.map((u) => (
+                      <tr key={u.id} style={{ borderTop: "1px solid rgba(0,0,0,0.06)" }}>
+                        <td className="px-6 py-3 max-w-0 w-full"><UserIdentity u={u} /></td>
+                        <td className="px-3 py-3 text-xs font-medium text-muted-foreground">{u.devise}</td>
+                        <td className="px-3 py-3 text-right font-semibold whitespace-nowrap" style={{ color: "var(--color-primary)" }}>{formatMontant(u.revenusMois, u.devise)}</td>
+                        <td className="px-3 py-3 text-right font-semibold whitespace-nowrap" style={{ color: "#EF4444" }}>{formatMontant(u.depensesMois, u.devise)}</td>
+                        <td className="px-3 py-3 text-right text-muted-foreground">{u.messagesIaMois}</td>
+                        <td className="px-3 py-3 text-right text-muted-foreground">{u.objectifs}</td>
+                        <td className="px-6 py-3 text-xs text-muted-foreground whitespace-nowrap">{formatDate(u.createdAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
           </GlassCard>
 
           {/* Bottom row */}
-          <div id="statistiques" className="grid grid-cols-1 lg:grid-cols-4 gap-5 scroll-mt-28">
+          <div id="statistiques" className="grid grid-cols-1 lg:grid-cols-4 gap-5">
             <GlassCard className="p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Icon i="globe" size={16} style={{ color: "var(--color-secondary)" }} />
