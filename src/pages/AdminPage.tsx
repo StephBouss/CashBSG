@@ -12,9 +12,10 @@ type ActiveModal = AccountsDetailMode | "objectifs" | null;
 
 const monthLabel = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date());
 
-function GlassCard({ children, className = "" }: { children: ReactNode; className?: string }) {
+function GlassCard({ children, className = "", id }: { children: ReactNode; className?: string; id?: string }) {
   return (
     <div
+      id={id}
       className={`rounded-lg ${className}`}
       style={{
         background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.58)",
@@ -75,7 +76,7 @@ export default function AdminPage() {
       {data && (
         <>
           {/* KPIs */}
-          <div className="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
+          <div id="vue-ensemble" className="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-6 scroll-mt-28">
             {[
               { icon: "users", label: "Comptes totaux", value: `${data.kpis.totalComptes}`, color: "var(--color-secondary)", modal: "comptes" as const },
               { icon: "trending-up", label: "Revenus agrégés (mois)", value: formatMontant(data.kpis.totalRevenusMois), color: "var(--color-primary)", modal: "revenus" as const },
@@ -172,7 +173,7 @@ export default function AdminPage() {
           )}
 
           {/* Demandes de formule à traiter */}
-          <GlassCard className="overflow-hidden mb-5">
+          <GlassCard id="demandes" className="overflow-hidden mb-5 scroll-mt-28">
             <div className="px-6 py-4 border-b" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
               <p className="text-sm font-semibold text-foreground">
                 Demandes de formule en attente ({data.upgradeRequests?.length ?? 0})
@@ -185,7 +186,7 @@ export default function AdminPage() {
           </GlassCard>
 
           {/* Users table */}
-          <GlassCard className="overflow-hidden mb-5">
+          <GlassCard id="comptes" className="overflow-hidden mb-5 scroll-mt-28">
             <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: "rgba(0,0,0,0.08)" }}>
               <div>
                 <p className="text-sm font-semibold text-foreground">Tous les comptes</p>
@@ -261,7 +262,7 @@ export default function AdminPage() {
           </GlassCard>
 
           {/* Bottom row */}
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
+          <div id="statistiques" className="grid grid-cols-1 lg:grid-cols-4 gap-5 scroll-mt-28">
             <GlassCard className="p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Icon i="globe" size={16} style={{ color: "var(--color-secondary)" }} />

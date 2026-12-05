@@ -20,9 +20,11 @@ function capitalize(text: string) {
 
 interface HeaderProps {
   onOpenMenu?: () => void;
+  /** Masquées dans l'espace admin : les notifications concernent un compte utilisateur. */
+  showNotifications?: boolean;
 }
 
-export function Header({ onOpenMenu }: HeaderProps) {
+export function Header({ onOpenMenu, showNotifications = true }: HeaderProps) {
   const { data: profile } = useProfile();
   const { user, signOut } = useAuth();
   const displayName = profile?.nom || user?.email || "";
@@ -71,7 +73,7 @@ export function Header({ onOpenMenu }: HeaderProps) {
       {/* Right side */}
       <div className="flex items-center gap-3 md:gap-4 flex-shrink-0">
         {/* Notification */}
-        <div className="hidden sm:block relative">
+        <div className={showNotifications ? "hidden sm:block relative" : "hidden"}>
           <button
             type="button"
             aria-label="Notifications"

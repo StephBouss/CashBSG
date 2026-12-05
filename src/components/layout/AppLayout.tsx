@@ -3,13 +3,19 @@ import { Navigate, Outlet } from "react-router-dom";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
 import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
 
 export function AppLayout() {
   const { user, loading } = useAuth();
+  const { data: profile, isLoading: profileLoading } = useProfile();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
+  // Un compte administrateur n'a pas d'espace utilisateur : il est toujours
+  // envoyé vers /admin (après connexion, via un lien direct, etc.).
+  if (profileLoading) return null;
+  if (profile?.isAdmin) return <Navigate to="/admin" replace />;
 
   return (
     <div className="flex min-h-screen">
