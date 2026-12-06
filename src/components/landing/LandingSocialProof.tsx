@@ -157,10 +157,12 @@ export function LandingSocialProof() {
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto relative z-10 items-start">
+        {/* Flex centré plutôt que grille fixe : le nombre de formules en vente varie
+            (Duo hors vente = 3 cartes), la rangée reste centrée dans tous les cas. */}
+        <div className="flex flex-wrap justify-center gap-6 max-w-6xl mx-auto relative z-10 items-start">
           {plans.map((plan, planIndex) => {
             return (
-              <Reveal key={plan.key} delay={planIndex * 140}>
+              <Reveal key={plan.key} delay={planIndex * 140} className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]">
                 <div
                   className={`rounded-3xl overflow-hidden transition-transform duration-300 relative h-full flex flex-col ${
                     plan.featured ? "lg:-translate-y-3 hover:lg:-translate-y-4" : "hover:-translate-y-1.5"
