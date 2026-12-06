@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, type ReactNode } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import logoFull from "@/assets/logo-full.svg";
 
@@ -10,6 +10,23 @@ interface LegalLayoutProps {
 }
 
 export function LegalLayout({ title, updatedAt, children }: LegalLayoutProps) {
+  const { hash } = useLocation();
+  // Page chargée à la demande : le navigateur a déjà tenté l'ancre (#garantie,
+  // #parrainage) avant le rendu des sections. On fait défiler une fois affichées,
+  // après le chargement des polices (qui change la hauteur du texte au-dessus).
+  useEffect(() => {
+    if (!hash) return;
+    let cancelled = false;
+    const scroll = () => {
+      if (!cancelled) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+    };
+    scroll();
+    void document.fonts?.ready.then(scroll);
+    return () => {
+      cancelled = true;
+    };
+  }, [hash]);
+
   return (
     <div className="min-h-screen" style={{ background: "var(--page-gradient, #F5F6FA)" }}>
       <div className="max-w-3xl mx-auto px-6 py-12">
