@@ -1,6 +1,6 @@
 import { LegalLayout, LegalSection } from "@/components/legal/LegalLayout";
 import { Link } from "react-router-dom";
-import { LEGAL_ENTITY, LEGAL_UPDATED_AT } from "@/lib/legal";
+import { LEGAL_CONTACT_EMAIL, LEGAL_ENTITY, LEGAL_UPDATED_AT } from "@/lib/legal";
 
 export default function MentionsLegalesPage() {
   const e = LEGAL_ENTITY;
@@ -21,7 +21,7 @@ export default function MentionsLegalesPage() {
         <p>
           Responsable de la publication : {e.publicationManager ?? `le représentant légal de ${e.name}`}.
         </p>
-        <p>Contact : {e.contactEmail}</p>
+        <p>Contact : {LEGAL_CONTACT_EMAIL}</p>
       </LegalSection>
 
       <LegalSection title="Hébergement">
@@ -67,7 +67,7 @@ export default function MentionsLegalesPage() {
       <LegalSection title="Droit applicable">
         <p>
           Les présentes mentions légales sont régies par le droit gabonais. Pour toute question :{" "}
-          {e.contactEmail}.
+          {LEGAL_CONTACT_EMAIL}.
         </p>
       </LegalSection>
     </LegalLayout>

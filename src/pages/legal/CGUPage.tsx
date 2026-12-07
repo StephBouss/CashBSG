@@ -1,5 +1,5 @@
 import { LegalLayout, LegalSection } from "@/components/legal/LegalLayout";
-import { LEGAL_ENTITY, LEGAL_UPDATED_AT } from "@/lib/legal";
+import { LEGAL_CONTACT_EMAIL, LEGAL_ENTITY, LEGAL_UPDATED_AT } from "@/lib/legal";
 
 export default function CGUPage() {
   return (
@@ -108,7 +108,7 @@ export default function CGUPage() {
         <p>
           L&apos;utilisateur peut cesser d&apos;utiliser le service et supprimer définitivement son compte et ses
           données à tout moment, directement depuis la page « Paramètres » de l&apos;application (rubrique « Zone
-          dangereuse »). Pour toute question relative à la résiliation : {LEGAL_ENTITY.contactEmail}.
+          dangereuse »). Pour toute question relative à la résiliation : {LEGAL_CONTACT_EMAIL}.
         </p>
       </LegalSection>
 
@@ -123,7 +123,7 @@ export default function CGUPage() {
       <LegalSection title="11. Droit applicable et juridiction compétente">
         <p>
           Les présentes CGU sont régies par le droit gabonais. En cas de différend, les parties recherchent
-          d&apos;abord une solution amiable en écrivant à {LEGAL_ENTITY.contactEmail}. À défaut d&apos;accord dans
+          d&apos;abord une solution amiable en écrivant à {LEGAL_CONTACT_EMAIL}. À défaut d&apos;accord dans
           un délai de trente jours, le litige est porté devant les juridictions compétentes de Libreville
           (Gabon), sous réserve des règles impératives protégeant le consommateur.
         </p>
