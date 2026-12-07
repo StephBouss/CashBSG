@@ -1,12 +1,33 @@
-import { LegalLayout, LegalSection } from "@/components/legal/LegalLayout";
-import { APDPVP, APDPVP_STATUS, LEGAL_CONTACT_EMAIL, LEGAL_ENTITY, LEGAL_UPDATED_AT } from "@/lib/legal";
+import { LegalLayout, LegalProcessorCard, LegalSection, type LegalHighlight } from "@/components/legal/LegalLayout";
+import {
+  APDPVP,
+  APDPVP_STATUS,
+  LEGAL_CONTACT_EMAIL,
+  LEGAL_ENTITY,
+  LEGAL_PROCESSORS,
+  LEGAL_UPDATED_AT,
+} from "@/lib/legal";
+
+// Chaque point reprend un engagement détaillé plus bas dans la politique.
+const HIGHLIGHTS: LegalHighlight[] = [
+  { icon: "lock", title: "Jamais revendues", text: "Vos données ne sont ni vendues, ni louées, ni utilisées pour du profilage." },
+  { icon: "eye-off", title: "Zéro publicité", text: "Aucun cookie publicitaire ni outil de mesure d'audience tiers." },
+  { icon: "download", title: "Export libre", text: "Toutes vos données en JSON et CSV, depuis « Paramètres »." },
+  { icon: "trash-2", title: "Suppression définitive", text: "Votre compte et ses données effacés en quelques clics." },
+];
 
 export default function PolitiqueConfidentialitePage() {
   const e = LEGAL_ENTITY;
   const declared = APDPVP_STATUS.declarationReceipt !== null;
   const authorizations = APDPVP_STATUS.transferAuthorizations;
   return (
-    <LegalLayout title="Politique de confidentialité" updatedAt={LEGAL_UPDATED_AT}>
+    <LegalLayout
+      title="Politique de confidentialité"
+      updatedAt={LEGAL_UPDATED_AT}
+      icon="shield"
+      intro="Ce que nous collectons, pourquoi, avec qui, et comment vous gardez la main sur vos données."
+      highlights={HIGHLIGHTS}
+    >
       <LegalSection title="1. Responsable du traitement et cadre légal">
         <p>
           Le responsable du traitement des données personnelles collectées par Iwadu Cash est{" "}
@@ -78,27 +99,19 @@ export default function PolitiqueConfidentialitePage() {
           d&apos;Iwadu Cash ont accès à vos données. Les prestataires techniques suivants les traitent pour notre
           compte :
         </p>
-        <ul className="list-disc list-inside flex flex-col gap-1">
-          <li>
-            <strong>Supabase Inc.</strong> : base de données, authentification et fonctions serveur, hébergées sur
-            Amazon Web Services en Irlande (Union européenne).
-          </li>
-          <li>
-            <strong>Vercel Inc.</strong> (États-Unis) : hébergement du site et de l&apos;application web.
-          </li>
-          <li>
-            <strong>Google LLC</strong> (États-Unis) : uniquement si vous choisissez « Continuer avec Google »,
-            pour vous authentifier.
-          </li>
-          <li>
-            <strong>DeepSeek</strong> (République populaire de Chine) : uniquement lorsque vous utilisez
-            l&apos;assistant IA, c&apos;est-à-dire quand vous lui posez une question ou quand vous ouvrez la page
-            « Iwadu », qui prépare une fois par mois votre Bilan Iwadu du mois écoulé. Lui sont transmis : votre
-            question et les 10 derniers messages de la conversation (pour une question), et un résumé chiffré du
-            mois concerné (totaux, principaux postes de dépenses, objectifs d&apos;épargne). Ni votre nom, ni votre
-            email, ni votre identifiant, ni le libellé de vos transactions ne lui sont transmis.
-          </li>
-        </ul>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {LEGAL_PROCESSORS.map((p) => (
+            <LegalProcessorCard key={p.key} processor={p} />
+          ))}
+        </div>
+        <p>
+          <strong>Ce que reçoit l&apos;assistant IA (DeepSeek).</strong> Il n&apos;intervient que lorsque vous lui
+          posez une question ou quand vous ouvrez la page « Iwadu », qui prépare une fois par mois votre Bilan Iwadu
+          du mois écoulé. Lui sont transmis : votre question et les 10 derniers messages de la conversation (pour une
+          question), et un résumé chiffré du mois concerné (totaux, principaux postes de dépenses, objectifs
+          d&apos;épargne). Ni votre nom, ni votre email, ni votre identifiant, ni le libellé de vos transactions ne
+          lui sont transmis.
+        </p>
       </LegalSection>
 
       <LegalSection title="5. Transferts hors du Gabon">
