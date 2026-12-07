@@ -7,6 +7,7 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
+import { TABLES } from "./backup-tables.mjs";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -14,26 +15,6 @@ if (!url || !key) {
   console.error("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY manquants (lancer avec --env-file=.env.test).");
   process.exit(1);
 }
-
-const TABLES = [
-  "profiles",
-  "categories",
-  "incomes",
-  "expenses",
-  "expense_tracker",
-  "goals",
-  "goal_contributions",
-  "savings_accounts",
-  "savings_movements",
-  "ai_messages",
-  "ai_quota_usage",
-  "notifications",
-  "upgrade_requests",
-  "client_errors",
-  "admin_audit_log",
-  "account_deletions",
-  "plan_catalog",
-];
 
 const admin = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
