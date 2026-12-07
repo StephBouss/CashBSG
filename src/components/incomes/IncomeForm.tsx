@@ -13,7 +13,9 @@ const incomeSchema = z.object({
   frequence: z.string().optional(),
 });
 
-type IncomeFormValues = z.infer<typeof incomeSchema>;
+// z.coerce : l'entrée du formulaire (texte saisi) diffère de la sortie validée.
+type FormInput = z.input<typeof incomeSchema>;
+type IncomeFormValues = z.output<typeof incomeSchema>;
 
 interface IncomeFormProps {
   categories: Category[];
@@ -27,7 +29,7 @@ export function IncomeForm({ categories, onCreated }: IncomeFormProps) {
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<IncomeFormValues>({ resolver: zodResolver(incomeSchema) });
+  } = useForm<FormInput, unknown, IncomeFormValues>({ resolver: zodResolver(incomeSchema) });
 
   const onSubmit = async (values: IncomeFormValues) => {
     if (!user) return;

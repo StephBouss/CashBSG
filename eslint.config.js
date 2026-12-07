@@ -22,7 +22,8 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": [
         "warn",
-        { allowConstantExport: true },
+        // Hooks de contexte exportés à côté de leur Provider (useAuth, useTheme).
+        { allowConstantExport: true, allowExportNames: ["useAuth", "useTheme"] },
       ],
     },
   }
