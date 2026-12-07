@@ -109,6 +109,19 @@ export function formatFcfa(amount: number): string {
   return `${fcfa.format(amount).replace(/[\u202f\u00a0]/g, " ")} FCFA`;
 }
 
+/**
+ * Frais Mobile Money répercutés au client (décision du 7 décembre 2026) :
+ * le montant réglé est tel qu'après prélèvement de l'opérateur (2,5 %),
+ * Iwadu Cash reçoit au moins le prix de l'offre. Arrondi aux 5 FCFA
+ * supérieurs. Ex. Essentiel 2 500 → 2 565 FCFA.
+ */
+export const MOBILE_MONEY_FEE_RATE = 0.025;
+
+export function mobileMoneyAmount(price: number): number {
+  if (price <= 0) return 0;
+  return Math.ceil(price / (1 - MOBILE_MONEY_FEE_RATE) / 5) * 5;
+}
+
 function limitLabel(value: number | null, singular: string, plural: string): string {
   if (value === null) return `${plural} illimités`;
   return `${value} ${value > 1 ? plural : singular}`;

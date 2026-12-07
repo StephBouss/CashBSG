@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/landing/Reveal";
 import logoIcon from "@/assets/logo-icon.svg";
 import { usePlanCatalog, type PlanCatalogEntry } from "@/hooks/usePlanCatalog";
-import { PLAN_LABELS, PLAN_ORDER, planFeatureList } from "@/lib/plan";
+import { mobileMoneyAmount, PLAN_LABELS, PLAN_ORDER, planFeatureList } from "@/lib/plan";
 import type { Plan as PlanKey } from "@/types/budget";
 
 const forWho = [
@@ -254,6 +254,14 @@ export function LandingSocialProof() {
                               style={{ color: plan.featured ? "rgba(255,255,255,0.55)" : undefined }}
                             >
                               <span className={plan.featured ? "" : "text-muted-foreground"}>FCFA/mois</span>
+                            </p>
+                            <p
+                              className="text-xs mt-1"
+                              style={{ color: plan.featured ? "rgba(255,255,255,0.55)" : undefined }}
+                            >
+                              <span className={plan.featured ? "" : "text-muted-foreground"}>
+                                {priceFormatter.format(mobileMoneyAmount(plan.prixAppel))} FCFA en Mobile Money, frais inclus
+                              </span>
                             </p>
                           </>
                         )}
