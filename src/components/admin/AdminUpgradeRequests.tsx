@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { formatDate } from "@/lib/formatters";
-import { PLAN_LABELS } from "@/lib/plan";
+import { formatFcfa, mobileMoneyAmount, PLAN_LABELS } from "@/lib/plan";
+import { findPlanEntry, usePlanCatalog } from "@/hooks/usePlanCatalog";
 import { useActivateUpgrade, useRejectUpgrade, type AdminUpgradeRequestRow } from "@/hooks/useAdminDashboard";
 
 const DURATIONS = [
@@ -20,6 +21,9 @@ function RequestRow({ request }: { request: AdminUpgradeRequestRow }) {
   const busy = activate.isPending || reject.isPending;
   const days = waitingDays(request.createdAt);
   const who = request.userNom || request.userEmail || "Compte sans nom";
+  const { data: catalog } = usePlanCatalog();
+  const entry = findPlanEntry(catalog, request.requestedPlan);
+  const price = entry ? (request.billingPeriod === "yearly" ? entry.priceAnnualXaf : entry.priceMonthlyXaf) : null;
 
   const onActivate = () => {
     const plan = PLAN_LABELS[request.requestedPlan];
@@ -56,6 +60,12 @@ function RequestRow({ request }: { request: AdminUpgradeRequestRow }) {
             <span style={{ color: days > 3 ? "var(--color-danger)" : undefined }}> ({days} j d&apos;attente)</span>
           )}
         </p>
+        {price !== null && price > 0 && (
+          <p className="text-sm mt-1 text-foreground">
+            À recevoir : <strong>{formatFcfa(mobileMoneyAmount(price))}</strong>
+            <span className="text-muted-foreground"> (prix {formatFcfa(price)} + frais Mobile Money)</span>
+          </p>
+        )}
         {feedback && (
           <p className="text-sm mt-1" role="status" style={{ color: feedback.ok ? "var(--color-primary)" : "var(--color-danger)" }}>
             {feedback.text}

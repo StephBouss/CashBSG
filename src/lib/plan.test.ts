@@ -5,6 +5,8 @@ import {
   canUseHousehold,
   effectivePlan,
   formatFcfa,
+  mobileMoneyAmount,
+  MOBILE_MONEY_FEE_RATE,
   getPlanLimits,
   historyDays,
   PLAN_LABELS,
@@ -156,5 +158,30 @@ describe("effectivePlan", () => {
     const future = new Date(Date.now() + 86_400_000).toISOString();
     expect(effectivePlan("duo", future)).toBe("duo");
     expect(effectivePlan("free", null)).toBe("free");
+  });
+});
+
+describe("mobileMoneyAmount (frais répercutés)", () => {
+  it.each([
+    [2500, 2565],
+    [5000, 5130],
+    [7500, 7695],
+    [25000, 25645],
+    [50000, 51285],
+    [75000, 76925],
+  ])("%i FCFA → %i FCFA à régler", (price, expected) => {
+    expect(mobileMoneyAmount(price)).toBe(expected);
+  });
+
+  it("couvre toujours le prix une fois les frais prélevés", () => {
+    for (const price of [2500, 5000, 7500, 25000, 50000, 75000, 1234]) {
+      const amount = mobileMoneyAmount(price);
+      expect(amount * (1 - MOBILE_MONEY_FEE_RATE)).toBeGreaterThanOrEqual(price);
+      expect(amount % 5).toBe(0);
+    }
+  });
+
+  it("gratuit reste gratuit", () => {
+    expect(mobileMoneyAmount(0)).toBe(0);
   });
 });

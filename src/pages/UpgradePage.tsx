@@ -10,7 +10,7 @@ import {
 import { findPlanEntry, usePlanCatalog } from "@/hooks/usePlanCatalog";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Icon } from "@/components/ui/Icon";
-import { effectivePlan, formatFcfa, PLAN_LABELS, planFeatureList, UPGRADE_DISPLAY_ORDER, upgradeOptions } from "@/lib/plan";
+import { effectivePlan, formatFcfa, mobileMoneyAmount, PLAN_LABELS, planFeatureList, UPGRADE_DISPLAY_ORDER, upgradeOptions } from "@/lib/plan";
 import type { Plan } from "@/types/budget";
 
 // Désactivable sans redéploiement côté base (app_settings.founder_pricing),
@@ -149,6 +149,12 @@ export default function UpgradePage() {
                 {!isFree && period === "yearly" && (
                   <p className="text-xs text-muted-foreground">soit {formatFcfa(Math.round(entry.priceAnnualXaf / 12))} par mois</p>
                 )}
+                {!isFree && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    <strong className="text-foreground">{formatFcfa(mobileMoneyAmount(price))}</strong> à régler en
+                    Mobile Money (frais inclus)
+                  </p>
+                )}
 
                 {featured && proEntry && (
                   <p className="text-xs mt-2 px-2 py-1.5 rounded-md" style={{ background: "rgba(25,174,148,0.12)", color: "var(--color-ink)" }}>
@@ -225,7 +231,8 @@ export default function UpgradePage() {
 
       <p className="text-xs text-muted-foreground mt-6">
         Le paiement en ligne n&apos;est pas encore disponible : après votre demande, notre équipe vous contacte pour
-        organiser le règlement (Mobile Money) et activer votre nouvelle offre.
+        organiser le règlement (Mobile Money) et activer votre nouvelle offre. Les frais de transaction Mobile
+        Money sont inclus dans le montant à régler indiqué sous chaque prix.
       </p>
     </div>
   );

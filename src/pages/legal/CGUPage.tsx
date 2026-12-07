@@ -32,7 +32,9 @@ export default function CGUPage() {
           Les offres payantes sont souscrites pour un mois ou pour un an. Le paiement annuel correspond à dix mois
           facturés pour douze mois d&apos;accès. Tant que le paiement en ligne n&apos;est pas disponible, la
           souscription se fait sur demande dans l&apos;application, puis par règlement Mobile Money ; l&apos;offre est
-          activée à réception du paiement, pour la durée payée.
+          activée à réception du paiement, pour la durée payée. Les frais de transaction Mobile Money sont à la
+          charge de l&apos;utilisateur : ils s&apos;ajoutent au prix de l&apos;offre, et le montant total à régler est
+          indiqué avant la souscription.
         </p>
         <p>
           <strong>Tarif fondateur.</strong> Lorsque l&apos;offre est ouverte, les premiers abonnés payants, dans la
