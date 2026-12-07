@@ -16,7 +16,9 @@ const schema = z.object({
   montant: z.coerce.number().positive("Le coût doit être positif"),
 });
 
-type FormValues = z.infer<typeof schema>;
+// z.coerce : l'entrée du formulaire (texte saisi) diffère de la sortie validée.
+type FormInput = z.input<typeof schema>;
+type FormValues = z.output<typeof schema>;
 
 interface TrackerFormProps {
   categories: Category[];
@@ -36,7 +38,7 @@ export function TrackerForm({ categories, onCreated, limitReached, limit }: Trac
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({ resolver: zodResolver(schema) });
+  } = useForm<FormInput, unknown, FormValues>({ resolver: zodResolver(schema) });
 
   const onSubmit = async (values: FormValues) => {
     if (!user || limitReached) return;
@@ -131,7 +133,7 @@ export function TrackerForm({ categories, onCreated, limitReached, limit }: Trac
               render={({ field }) => (
                 <AmountInput
                   id="tracker-montant"
-                  value={field.value}
+                  value={field.value as number | undefined}
                   onChange={field.onChange}
                   placeholder="0"
                   className="flex-1 bg-transparent outline-none text-foreground placeholder:text-muted-foreground min-w-0"

@@ -18,7 +18,9 @@ const schema = z.object({
   frequence: z.string().optional(),
 });
 
-type FormValues = z.infer<typeof schema>;
+// z.coerce : l'entrée du formulaire (texte saisi) diffère de la sortie validée.
+type FormInput = z.input<typeof schema>;
+type FormValues = z.output<typeof schema>;
 
 interface AddTransactionModalProps {
   onClose: () => void;
@@ -39,7 +41,7 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
+  } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { date: new Date().toISOString().slice(0, 10) },
   });
@@ -158,7 +160,7 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
                   render={({ field }) => (
                     <AmountInput
                       id="tx-montant"
-                      value={field.value}
+                      value={field.value as number | undefined}
                       onChange={field.onChange}
                       placeholder="0"
                       className="flex-1 bg-transparent outline-none text-foreground placeholder:text-muted-foreground"

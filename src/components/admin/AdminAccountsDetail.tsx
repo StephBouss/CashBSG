@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { formatDate } from "@/lib/formatters";
-import { CountryTag, PlanBadge, StatusBadge, firstName, formatDevise, initials } from "@/components/admin/AdminBadges";
+import { CountryTag, PlanBadge, StatusBadge } from "@/components/admin/AdminBadges";
+import { firstName, formatDevise, initials } from "@/lib/adminFormat";
 import type { AdminUserRow } from "@/hooks/useAdminDashboard";
 
 export type AccountsDetailMode = "comptes" | "revenus" | "depenses" | "messages" | "tokens";

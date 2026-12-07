@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { formatDate } from "@/lib/formatters";
-import { formatDevise } from "@/components/admin/AdminBadges";
+import { formatDevise } from "@/lib/adminFormat";
 import type { AdminGoalRow } from "@/hooks/useAdminDashboard";
 
 interface AdminGoalsDetailProps {

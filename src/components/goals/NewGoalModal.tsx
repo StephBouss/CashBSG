@@ -20,7 +20,9 @@ const schema = z.object({
   dateCible: z.string().optional(),
 });
 
-type FormValues = z.infer<typeof schema>;
+// z.coerce : l'entrée du formulaire (texte saisi) diffère de la sortie validée.
+type FormInput = z.input<typeof schema>;
+type FormValues = z.output<typeof schema>;
 
 interface NewGoalModalProps {
   goal?: Goal;
@@ -36,7 +38,7 @@ export function NewGoalModal({ goal, onClose, onCreated }: NewGoalModalProps) {
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
+  } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: goal
       ? {
@@ -165,7 +167,7 @@ export function NewGoalModal({ goal, onClose, onCreated }: NewGoalModalProps) {
                   render={({ field }) => (
                     <AmountInput
                       id="goal-montant-cible"
-                      value={field.value}
+                      value={field.value as number | undefined}
                       onChange={field.onChange}
                       placeholder="0"
                       className="flex-1 min-w-0 bg-transparent outline-none text-foreground"
@@ -196,7 +198,7 @@ export function NewGoalModal({ goal, onClose, onCreated }: NewGoalModalProps) {
                     render={({ field }) => (
                       <AmountInput
                         id="goal-montant-epargne"
-                        value={field.value}
+                        value={field.value as number | undefined}
                         onChange={field.onChange}
                         placeholder="0"
                         className="flex-1 min-w-0 bg-transparent outline-none text-foreground"
@@ -219,7 +221,7 @@ export function NewGoalModal({ goal, onClose, onCreated }: NewGoalModalProps) {
                   render={({ field }) => (
                     <AmountInput
                       id="goal-contribution"
-                      value={field.value}
+                      value={field.value as number | undefined}
                       onChange={field.onChange}
                       placeholder="0"
                       className="flex-1 min-w-0 bg-transparent outline-none text-foreground"
