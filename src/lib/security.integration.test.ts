@@ -346,6 +346,26 @@ describe("C1.4 — limitation de débit", () => {
   });
 });
 
+describe("Audit 2026-12-06 C2 — une demande de formule ne peut être créée que « en attente »", () => {
+  it.each([
+    // Fonctions : idB n'est connu qu'après beforeAll, it.each est évalué avant.
+    ["status = 'validee'", () => ({ status: "validee" })],
+    ["processed_by renseigné", () => ({ processed_by: idB })],
+    ["processed_at renseigné", () => ({ processed_at: new Date().toISOString() })],
+  ])("B ne peut pas insérer une demande avec %s", async (_label, forged) => {
+    const { error } = await clientB
+      .from("upgrade_requests")
+      .insert({ user_id: idB, current_plan: "free", requested_plan: "essentiel", ...forged() });
+    expect(error).toBeTruthy();
+    const { count } = await admin
+      .from("upgrade_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", idB)
+      .neq("status", "en_attente");
+    expect(count).toBe(0);
+  });
+});
+
 describe("C1.6 — client_errors : lecture réservée aux admins", () => {
   it("un compte non-admin ne peut pas lire ses propres client_errors", async () => {
     const { data } = await clientA.from("client_errors").select("id").eq("user_id", idA);
