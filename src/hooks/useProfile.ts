@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import type { Profile } from "@/types/budget";
@@ -27,7 +27,7 @@ export function useProfile() {
     queryFn: async (): Promise<Profile> => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, nom, devise, langue, theme, pays, is_admin, plan, plan_expires_at, founder_price_locked, whatsapp")
+        .select("id, nom, devise, langue, theme, pays, is_admin, plan, plan_expires_at, founder_price_locked, whatsapp, ai_consent_at")
         .eq("id", user!.id)
         .single();
 
@@ -45,6 +45,7 @@ export function useProfile() {
         planExpiresAt: data.plan_expires_at,
         founderPriceLocked: data.founder_price_locked ?? false,
         whatsapp: data.whatsapp,
+        aiConsentAt: data.ai_consent_at ?? null,
       };
     },
   });
@@ -92,4 +93,18 @@ export function useUpdateProfilePreferences() {
     await updateProfilePreferences(user.id, patch);
     queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
   };
+}
+
+/** Donne (true) ou retire (false) le consentement à l'assistant IA. */
+export function useSetAiConsent() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (consent: boolean) => {
+      const { error } = await supabase.rpc("set_ai_consent", { p_consent: consent });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["profile", user?.id] }),
+  });
 }

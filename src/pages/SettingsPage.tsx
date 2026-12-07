@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { ReferralSection } from "@/components/growth/ReferralSection";
 import { useAuth } from "@/hooks/useAuth";
-import { useProfile, updateProfileName, updateProfileWhatsapp, useUpdateProfilePreferences } from "@/hooks/useProfile";
+import { useProfile, updateProfileName, updateProfileWhatsapp, useUpdateProfilePreferences, useSetAiConsent } from "@/hooks/useProfile";
 import { useTheme, THEMES } from "@/hooks/useTheme";
 import { deleteAccount } from "@/hooks/useDeleteAccount";
 import { exportMyDataJson, exportMyTransactionsCsv } from "@/lib/dataExport";
@@ -246,6 +246,7 @@ function PreferenceSelect<T extends { code: string; label: string; flag: string 
 export default function SettingsPage() {
   const { user, signOut, resetPasswordForEmail } = useAuth();
   const { data: profile } = useProfile();
+  const setAiConsent = useSetAiConsent();
   const queryClient = useQueryClient();
   const updatePreferences = useUpdateProfilePreferences();
   const navigate = useNavigate();
@@ -526,6 +527,33 @@ export default function SettingsPage() {
               desc="Inclus dans les formules Pro et Duo"
               badge="Pro"
               onClick={() => navigate("/app/mise-a-niveau")}
+            />
+          )}
+          {profile?.aiConsentAt ? (
+            <SettingsRow
+              icon="sparkles"
+              label={setAiConsent.isPending ? "Retrait en cours…" : "Retirer mon accord à l'assistant IA"}
+              desc={
+                setAiConsent.isError
+                  ? "Le retrait a échoué, réessayez."
+                  : `Accord donné le ${new Date(profile.aiConsentAt).toLocaleDateString("fr-FR")} : envoi à DeepSeek (Chine)`
+              }
+              onClick={
+                setAiConsent.isPending
+                  ? undefined
+                  : () => {
+                      if (window.confirm("Retirer votre accord ? L'assistant IA sera désactivé : plus aucune donnée ne sera envoyée à DeepSeek.")) {
+                        setAiConsent.mutate(false);
+                      }
+                    }
+              }
+            />
+          ) : (
+            <SettingsRow
+              icon="sparkles"
+              label="Assistant IA désactivé"
+              desc="Aucune donnée envoyée à DeepSeek. Activez-le depuis la page Iwadu."
+              onClick={() => navigate("/app/conseiller-ia")}
             />
           )}
         </SettingsSection>

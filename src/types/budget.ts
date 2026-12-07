@@ -57,6 +57,8 @@ export interface Profile {
   /** Tarif fondateur bloqué à vie (posé à l'activation, non modifiable par le client). */
   founderPriceLocked: boolean;
   whatsapp: string | null;
+  /** Date du consentement exprès à l'assistant IA (DeepSeek, Chine). null = pas de consentement. */
+  aiConsentAt: string | null;
 }
 
 export interface Goal {

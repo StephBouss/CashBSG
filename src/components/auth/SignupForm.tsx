@@ -27,6 +27,9 @@ export function SignupForm() {
   const { signUpWithPassword, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null);
+  // Réservé aux 18 ans et plus ; acceptation expresse des CGU et de la
+  // politique de confidentialité, aussi exigée avant « Continuer avec Google ».
+  const [accepted, setAccepted] = useState(false);
   const {
     register,
     handleSubmit,
@@ -35,6 +38,7 @@ export function SignupForm() {
   } = useForm<SignupFormValues>({ resolver: zodResolver(signupSchema) });
 
   const onSubmit = async (values: SignupFormValues) => {
+    if (!accepted) return;
     const { data, error } = await signUpWithPassword(values.email, values.password);
     if (error) {
       setError("root", { message: error.message });
@@ -98,17 +102,38 @@ export function SignupForm() {
         />
         {errors.confirmPassword && <p className="text-sm text-danger">{errors.confirmPassword.message}</p>}
         {errors.root && <p className="text-sm text-danger">{errors.root.message}</p>}
+        <label className="mt-1 flex cursor-pointer items-start gap-2.5 text-sm text-foreground">
+          <input
+            type="checkbox"
+            checked={accepted}
+            onChange={(e) => setAccepted(e.target.checked)}
+            className="mt-0.5 h-4 w-4 flex-shrink-0 accent-[var(--color-primary)]"
+          />
+          <span className="leading-snug">
+            J&apos;ai au moins 18 ans et j&apos;accepte les{" "}
+            <Link to="/cgu" target="_blank" className="text-primary underline">
+              CGU
+            </Link>{" "}
+            et la{" "}
+            <Link to="/confidentialite" target="_blank" className="text-primary underline">
+              politique de confidentialité
+            </Link>
+            .
+          </span>
+        </label>
         <button
           type="submit"
-          disabled={isSubmitting}
-          className="rounded-2xl bg-primary px-4 py-2 font-medium text-white hover:opacity-90"
+          disabled={isSubmitting || !accepted}
+          className="rounded-2xl bg-primary px-4 py-2 font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Créer mon compte
         </button>
       </form>
       <button
+        type="button"
+        disabled={!accepted}
         onClick={() => signInWithGoogle()}
-        className="mt-3 flex w-full items-center justify-center gap-3 rounded-2xl border border-black/10 px-4 py-2 font-medium text-foreground hover:bg-black/5"
+        className="mt-3 flex w-full items-center justify-center gap-3 rounded-2xl border border-black/10 px-4 py-2 font-medium text-foreground hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <GoogleIcon size={18} />
         Continuer avec Google

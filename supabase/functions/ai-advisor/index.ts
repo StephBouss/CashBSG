@@ -308,8 +308,14 @@ Deno.serve(async (req) => {
     return json({ error: "Requête invalide." }, 400);
   }
 
-  const { data: profile } = await supabase.from("profiles").select("devise").eq("id", user.id).single();
+  const { data: profile } = await supabase.from("profiles").select("devise, ai_consent_at").eq("id", user.id).single();
   const devise = (profile?.devise as string | undefined) ?? "FCFA";
+
+  // Consentement exprès au transfert vers DeepSeek (Chine) : loi n°025/2023,
+  // art. 72 et 173. Sans lui, aucune donnée ne part vers l'IA.
+  if (!profile?.ai_consent_at) {
+    return json({ error: "Consentement requis pour utiliser l'assistant IA.", code: "ai_consent_required" }, 403);
+  }
 
   if (body.action === "challenge_review") {
     return await handleChallengeReview({ supabase, admin, userId: user.id, devise, json });

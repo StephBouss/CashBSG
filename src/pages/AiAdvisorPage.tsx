@@ -3,9 +3,12 @@ import { MonthlyReviewCard } from "@/components/ai-advisor/MonthlyReviewCard";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { OnboardingLock } from "@/components/onboarding/OnboardingLock";
 import { useOnboardingStatus } from "@/hooks/useOnboardingStatus";
+import { AiConsentCard } from "@/components/ai-advisor/AiConsentCard";
+import { useProfile } from "@/hooks/useProfile";
 
 export default function AiAdvisorPage() {
   const status = useOnboardingStatus();
+  const { data: profile, isLoading: profileLoading } = useProfile();
 
   return (
     <div className="flex flex-col min-w-0 h-full">
@@ -20,6 +23,8 @@ export default function AiAdvisorPage() {
 
       {!status.loading && !status.isComplete ? (
         <OnboardingLock status={status} />
+      ) : profileLoading ? null : !profile?.aiConsentAt ? (
+        <AiConsentCard />
       ) : (
         <>
           <MonthlyReviewCard />

@@ -84,6 +84,18 @@ export function LoginForm() {
         <GoogleIcon size={18} />
         Continuer avec Google
       </button>
+      <p className="mt-2 text-center text-xs text-muted-foreground">
+        Sans compte Iwadu Cash, « Continuer avec Google » en crée un : vous confirmez avoir au moins 18 ans et
+        accepter les{" "}
+        <Link to="/cgu" className="underline">
+          CGU
+        </Link>{" "}
+        et la{" "}
+        <Link to="/confidentialite" className="underline">
+          politique de confidentialité
+        </Link>
+        .
+      </p>
       <p className="mt-4 text-center text-sm text-muted-foreground">
         Pas de compte ? <Link to="/signup" className="text-primary">Créer un compte</Link>
       </p>
