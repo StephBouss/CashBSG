@@ -50,3 +50,78 @@ export const APDPVP_STATUS = {
 };
 
 export const LEGAL_UPDATED_AT = "7 décembre 2026";
+
+/**
+ * Prestataires techniques (sous-traitants). Identités relevées le 7 décembre
+ * 2026 dans leurs documents publics :
+ * - Supabase : supabase.com/terms (Supabase Pte. Ltd., Singapour) ;
+ * - Vercel : vercel.com/legal/privacy-policy ;
+ * - Google : policies.google.com ;
+ * - DeepSeek : cdn.deepseek.com/policies (adresse de rue non publiée).
+ */
+export interface LegalProcessor {
+  key: string;
+  /** Raison sociale. */
+  entity: string;
+  /** Nom court affiché. */
+  brand: string;
+  address: string;
+  /** Lieu où les données sont traitées ou stockées. */
+  dataLocation: string;
+  role: string;
+  /** Précision sur le moment où ce prestataire intervient. */
+  when?: string;
+  privacyUrl: string;
+  website: string;
+}
+
+export const LEGAL_PROCESSORS: LegalProcessor[] = [
+  {
+    key: "supabase",
+    entity: "Supabase Pte. Ltd.",
+    brand: "Supabase",
+    address: "65 Chulia Street, #38-02/03, OCBC Centre, Singapour 049513",
+    dataLocation: "Irlande (Union européenne), sur l'infrastructure d'Amazon Web Services",
+    role: "Base de données, authentification et fonctions serveur",
+    privacyUrl: "https://supabase.com/privacy",
+    website: "https://supabase.com",
+  },
+  {
+    key: "vercel",
+    entity: "Vercel Inc.",
+    brand: "Vercel",
+    address: "440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis",
+    dataLocation: "États-Unis",
+    role: "Hébergement du site et de l'application web",
+    privacyUrl: "https://vercel.com/legal/privacy-policy",
+    website: "https://vercel.com",
+  },
+  {
+    key: "google",
+    entity: "Google LLC",
+    brand: "Google",
+    address: "1600 Amphitheatre Parkway, Mountain View, CA 94043, États-Unis",
+    dataLocation: "États-Unis",
+    role: "Authentification",
+    when: "Uniquement si vous choisissez « Continuer avec Google ».",
+    privacyUrl: "https://policies.google.com/privacy",
+    website: "https://google.com",
+  },
+  {
+    key: "deepseek",
+    entity: "Hangzhou DeepSeek Artificial Intelligence Co., Ltd.",
+    brand: "DeepSeek",
+    address: "Hangzhou, République populaire de Chine",
+    dataLocation: "République populaire de Chine",
+    role: "Assistant IA",
+    when: "Uniquement lorsque vous utilisez l'assistant IA.",
+    privacyUrl: "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
+    website: "https://www.deepseek.com",
+  },
+];
+
+export const legalProcessor = (key: string): LegalProcessor => {
+  const p = LEGAL_PROCESSORS.find((x) => x.key === key);
+  if (!p) throw new Error(`Prestataire inconnu : ${key}`);
+  return p;
+};
