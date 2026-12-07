@@ -9,11 +9,17 @@ export default function CGUPage() {
           Les présentes conditions générales d&apos;utilisation (CGU) régissent l&apos;accès et l&apos;utilisation de
           l&apos;application Iwadu Cash, un service de gestion de budget personnel (suivi des revenus, dépenses,
           épargne, investissements, objectifs financiers et assistant IA), édité par {LEGAL_ENTITY.name} (voir
-          les mentions légales). La création d&apos;un compte vaut acceptation des présentes CGU.
+          les mentions légales). Les présentes CGU sont acceptées expressément lors de la création du compte, en
+          cochant la case prévue à cet effet ou, pour une inscription via Google, en poursuivant après en avoir été
+          informé.
         </p>
       </LegalSection>
 
       <LegalSection title="2. Création de compte">
+        <p>
+          Iwadu Cash est réservé aux personnes âgées d&apos;au moins 18 ans. En créant un compte, l&apos;utilisateur
+          déclare avoir atteint cet âge. Iwadu Cash peut supprimer un compte ouvert par une personne mineure.
+        </p>
         <p>
           L&apos;utilisation d&apos;Iwadu Cash nécessite la création d&apos;un compte (par email/mot de passe ou via
           Google). L&apos;utilisateur s&apos;engage à fournir des informations exactes et à préserver la
@@ -83,7 +89,9 @@ export default function CGUPage() {
         <p>
           L&apos;assistant IA d&apos;Iwadu Cash génère des recommandations à partir des données financières saisies
           par l&apos;utilisateur, transmises à un prestataire tiers d&apos;intelligence artificielle pour traitement.
-          Ces recommandations sont fournies à titre indicatif uniquement et ne sauraient engager la responsabilité
+          L&apos;assistant est facultatif : il n&apos;est activé qu&apos;avec l&apos;accord exprès de l&apos;utilisateur,
+          donné par une case à cocher distincte, et cet accord peut être retiré à tout moment depuis la page
+          « Paramètres » (voir la politique de confidentialité). Ces recommandations sont fournies à titre indicatif uniquement et ne sauraient engager la responsabilité
           d&apos;Iwadu Cash quant aux décisions financières prises par l&apos;utilisateur.
         </p>
       </LegalSection>

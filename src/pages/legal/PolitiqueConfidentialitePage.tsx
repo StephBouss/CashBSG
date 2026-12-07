@@ -79,6 +79,10 @@ export default function PolitiqueConfidentialitePage() {
           </li>
         </ul>
         <p>
+          Iwadu Cash est réservé aux personnes âgées d&apos;au moins 18 ans et ne collecte pas sciemment de données
+          concernant des mineurs. Le compte d&apos;une personne mineure peut être supprimé avec ses données.
+        </p>
+        <p>
           Iwadu Cash ne vous demande ni pièce d&apos;identité, ni coordonnées bancaires, ni données sensibles au
           sens de la loi.
         </p>
@@ -90,6 +94,12 @@ export default function PolitiqueConfidentialitePage() {
           de budget, rapports, rappels, assistant IA, gestion de votre formule), à en assurer la sécurité et à en
           corriger les anomalies. Elles ne sont ni vendues, ni louées, ni utilisées à des fins publicitaires ou de
           profilage commercial.
+        </p>
+        <p>
+          L&apos;assistant IA repose sur votre consentement exprès : il ne fonctionne qu&apos;après que vous avez coché
+          la case prévue à cet effet sur la page « Iwadu ». La date de votre accord est enregistrée. Vous pouvez le
+          retirer à tout moment depuis « Paramètres », rubrique « Mes données » : plus aucune donnée n&apos;est alors
+          envoyée à l&apos;assistant, sans effet sur le reste du service.
         </p>
       </LegalSection>
 
@@ -117,7 +127,8 @@ export default function PolitiqueConfidentialitePage() {
       <LegalSection title="5. Transferts hors du Gabon">
         <p>
           L&apos;utilisation de ces prestataires implique un transfert de données vers l&apos;Union européenne, les
-          États-Unis et, pour l&apos;assistant IA, la Chine. Conformément à l&apos;article 171 de la loi
+          États-Unis, Singapour (siège de Supabase Pte. Ltd., qui opère l&apos;hébergement de la base de données)
+          et, pour l&apos;assistant IA, la Chine. Conformément à l&apos;article 171 de la loi
           n°001/2011 modifiée, ces transferts sont soumis à l&apos;autorisation de l&apos;APDPVP.{" "}
           {declared ? (
             <>
@@ -132,12 +143,14 @@ export default function PolitiqueConfidentialitePage() {
           ) : (
             <>
               Le traitement est en cours de déclaration auprès de l&apos;APDPVP, et les transferts vers
-              l&apos;Irlande (Supabase), les États-Unis (Vercel, Google) et la Chine (DeepSeek) font l&apos;objet
+              l&apos;Irlande et Singapour (Supabase), les États-Unis (Vercel, Google) et la Chine (DeepSeek) font
+              l&apos;objet
               de demandes d&apos;autorisation en cours.
             </>
           )}{" "}
-          L&apos;assistant IA est facultatif : si vous n&apos;ouvrez pas la page « Iwadu », aucune donnée
-          n&apos;est envoyée à DeepSeek.
+          L&apos;assistant IA est facultatif : le transfert vers la Chine n&apos;a lieu qu&apos;avec votre consentement
+          exprès (article 173 de la même loi).
+          Sans cet accord, aucune donnée n&apos;est envoyée à DeepSeek.
         </p>
       </LegalSection>
 

@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Icon } from "@/components/ui/Icon";
 import { useOnboardingStatus } from "@/hooks/useOnboardingStatus";
+import { useProfile } from "@/hooks/useProfile";
+import { AiConsentCard } from "@/components/ai-advisor/AiConsentCard";
 // Même calcul que l'Edge Function (jour 1 = lancement, heure de Libreville).
 import { challengeDay } from "../../../supabase/functions/_shared/aiCost.ts";
 import {
@@ -42,10 +44,12 @@ export function SpendingChallengeCard() {
   const { data: challenge, isLoading } = useSpendingChallenge();
   const start = useStartSpendingChallenge();
   const [dismissed, setDismissed] = useState(readDismissed);
+  const { data: profile } = useProfile();
+  const aiConsent = !!profile?.aiConsentAt;
 
   const day = challenge ? challengeDay(challenge.startDate, new Date()) : 0;
   const reviewDue = !!challenge && (day >= 7 || challenge.status === "completed");
-  const review = useChallengeReview(reviewDue && dismissed !== `review-${challenge?.startDate}`);
+  const review = useChallengeReview(aiConsent && reviewDue && dismissed !== `review-${challenge?.startDate}`);
 
   if (onboarding.loading || !onboarding.isComplete || isLoading) return null;
 
@@ -132,6 +136,14 @@ export function SpendingChallengeCard() {
 
   // 3) Bilan du jour 7
   if (dismissed === `review-${challenge.startDate}`) return null;
+  // Le bilan passe par l'assistant IA : il attend le consentement exprès.
+  if (profile && !aiConsent) {
+    return (
+      <div className="mb-5">
+        <AiConsentCard compact />
+      </div>
+    );
+  }
   const data = review.data;
   if (data?.status === "none" || data?.status === "not_ready") return null;
 
