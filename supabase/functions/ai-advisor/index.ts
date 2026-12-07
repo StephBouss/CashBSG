@@ -35,7 +35,7 @@ const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 // Modèle, plafond de sortie et tarifs sont des secrets : on suit les
 // changements de DeepSeek sans modifier le code.
-const DEEPSEEK_MODEL = Deno.env.get("DEEPSEEK_MODEL") ?? "deepseek-v4-flash";
+const DEEPSEEK_MODEL = Deno.env.get("DEEPSEEK_MODEL") ?? "deepseek-flash";
 const MAX_OUTPUT_TOKENS = readMaxOutputTokens(Deno.env.get("AI_MAX_OUTPUT_TOKENS"));
 const PRICES = readPrices((name) => Deno.env.get(name));
 

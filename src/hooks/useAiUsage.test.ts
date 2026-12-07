@@ -1,4 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// useAiUsage importe le client Supabase, qui exige VITE_SUPABASE_URL et
+// VITE_SUPABASE_ANON_KEY (absentes en CI) : seul quotaBlock, pur, est testé ici.
+vi.mock("@/lib/supabase", () => ({ supabase: {} }));
+
 import { quotaBlock } from "./useAiUsage";
 
 describe("quotaBlock", () => {

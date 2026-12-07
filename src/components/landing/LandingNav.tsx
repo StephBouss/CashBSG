@@ -16,7 +16,7 @@ const navLinks = [
   },
   { href: "#fonctionnalites", label: "Fonctionnalités" },
   { href: "#tarifs", label: "Tarifs" },
-  { href: "#temoignages", label: "Témoignages" },
+  { href: "#temoignages", label: "Bêta" },
   { href: "#faq", label: "FAQ" },
 ];
 

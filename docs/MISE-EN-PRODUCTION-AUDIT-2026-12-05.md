@@ -114,7 +114,7 @@ Ces tests utilisent ton `.env.test`. Ils créent puis suppriment 2 comptes de te
 - [ ] **Authentication → Providers → Email** : longueur minimale du mot de passe = **8**.
 - [ ] **Authentication → Attack Protection** : activer la protection contre les mots de passe divulgués. Elle n'est peut-être disponible qu'avec le plan Pro de Supabase, à vérifier sur ton projet.
 - [ ] **Ton compte Supabase → Security** : activer la double authentification (2FA).
-- [ ] *Optionnel* — **Edge Functions → Secrets** : `DEEPSEEK_MODEL`, seulement après avoir vérifié dans la documentation DeepSeek le nom du modèle actuel. Sans ce secret, la fonction garde `deepseek-v4-flash`.
+- [ ] *Optionnel* — **Edge Functions → Secrets** : `DEEPSEEK_MODEL`, seulement après avoir vérifié dans la documentation DeepSeek le nom du modèle actuel. Sans ce secret, la fonction utilise `deepseek-flash` (nom actuel ; `deepseek-v4-flash` est un alias retiré).
 
 ### Étape 6 — Mettre l'application en ligne
 
