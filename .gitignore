@@ -14,3 +14,7 @@ backups/
 
 # Captures et journaux Playwright MCP
 .playwright-mcp/
+
+# Générés par scripts/generate-seo.mjs à partir de VITE_SITE_URL
+/public/robots.txt
+/public/sitemap.xml

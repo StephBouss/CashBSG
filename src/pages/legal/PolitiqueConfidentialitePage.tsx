@@ -1,15 +1,18 @@
 import { LegalLayout, LegalSection } from "@/components/legal/LegalLayout";
-import { APDPVP, LEGAL_ENTITY, LEGAL_UPDATED_AT } from "@/lib/legal";
+import { APDPVP, APDPVP_STATUS, LEGAL_CONTACT_EMAIL, LEGAL_ENTITY, LEGAL_UPDATED_AT } from "@/lib/legal";
 
 export default function PolitiqueConfidentialitePage() {
   const e = LEGAL_ENTITY;
+  const declared = APDPVP_STATUS.declarationReceipt !== null;
+  const authorizations = APDPVP_STATUS.transferAuthorizations;
   return (
     <LegalLayout title="Politique de confidentialité" updatedAt={LEGAL_UPDATED_AT}>
       <LegalSection title="1. Responsable du traitement et cadre légal">
         <p>
           Le responsable du traitement des données personnelles collectées par Iwadu Cash est{" "}
           <strong>{e.name}</strong>
-          {e.address ? `, ${e.address}` : `, ${e.country}`}. Contact : {e.contactEmail}.
+          {e.legalForm ? ` (${e.legalForm})` : ""}
+          {e.address ? `, ${e.address}` : `, ${e.country}`}. Contact : {LEGAL_CONTACT_EMAIL}.
         </p>
         <p>
           Ces traitements sont soumis à la loi gabonaise n°001/2011 du 25 septembre 2011 relative à la protection
@@ -102,9 +105,26 @@ export default function PolitiqueConfidentialitePage() {
         <p>
           L&apos;utilisation de ces prestataires implique un transfert de données vers l&apos;Union européenne, les
           États-Unis et, pour l&apos;assistant IA, la Chine. Conformément à l&apos;article 171 de la loi
-          n°001/2011 modifiée, ces transferts sont soumis à l&apos;autorisation de l&apos;APDPVP, auprès de
-          laquelle {e.name} accomplit les formalités requises. L&apos;assistant IA est facultatif : si vous
-          n&apos;ouvrez pas la page « Iwadu », aucune donnée n&apos;est envoyée à DeepSeek.
+          n°001/2011 modifiée, ces transferts sont soumis à l&apos;autorisation de l&apos;APDPVP.{" "}
+          {declared ? (
+            <>
+              Le traitement a été déclaré à l&apos;APDPVP (récépissé n°{APDPVP_STATUS.declarationReceipt})
+              {authorizations.length > 0
+                ? `, et les transferts ont été autorisés : ${authorizations
+                    .map((a) => `${a.country} (réf. ${a.reference})`)
+                    .join(", ")}`
+                : ""}
+              .
+            </>
+          ) : (
+            <>
+              Le traitement est en cours de déclaration auprès de l&apos;APDPVP, et les transferts vers
+              l&apos;Irlande (Supabase), les États-Unis (Vercel, Google) et la Chine (DeepSeek) font l&apos;objet
+              de demandes d&apos;autorisation en cours.
+            </>
+          )}{" "}
+          L&apos;assistant IA est facultatif : si vous n&apos;ouvrez pas la page « Iwadu », aucune donnée
+          n&apos;est envoyée à DeepSeek.
         </p>
       </LegalSection>
 
@@ -142,7 +162,7 @@ export default function PolitiqueConfidentialitePage() {
             format JSON et vos transactions au format CSV).
           </li>
           <li>
-            Opposition ou toute autre demande : en écrivant à {e.contactEmail}. Une réponse vous est apportée dans
+            Opposition ou toute autre demande : en écrivant à {LEGAL_CONTACT_EMAIL}. Une réponse vous est apportée dans
             un délai d&apos;un mois.
           </li>
         </ul>
