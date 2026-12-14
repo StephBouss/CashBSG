@@ -70,6 +70,13 @@ export default function PolitiqueConfidentialitePage() {
             des dépenses notées pendant le défi sont transmis à l&apos;assistant IA.
           </li>
           <li>
+            Avis de la phase de test, si vous remplissez le formulaire « Donner mon avis » : nom, pays, vos
+            impressions et suggestions, vos notes, et vos réponses facultatives (profil, outils de budget, moyens de
+            paiement préférés, prix acceptable). Ils servent uniquement à améliorer Iwadu Cash et à étudier les
+            besoins par pays. Sans compte, une empreinte chiffrée de votre adresse IP, renouvelée chaque jour, sert
+            seulement à limiter les envois abusifs.
+          </li>
+          <li>
             Rapports d&apos;erreur techniques (message d&apos;erreur, page concernée, navigateur), utilisés
             uniquement pour corriger les anomalies.
           </li>
@@ -167,6 +174,7 @@ export default function PolitiqueConfidentialitePage() {
         <ul className="list-disc list-inside flex flex-col gap-1">
           <li>Données de compte, financières et historique IA : tant que votre compte existe.</li>
           <li>Rapports d&apos;erreur techniques : 30 jours, puis suppression automatique.</li>
+          <li>Avis de la phase de test : 12 mois à compter de leur envoi.</li>
           <li>
             À la suppression de votre compte : effacement définitif de votre compte et de toutes les données
             associées. Seule une trace minimale de la suppression (date, identifiant technique) est conservée pour

@@ -22,6 +22,8 @@ const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"));
 const MentionsLegalesPage = lazy(() => import("@/pages/legal/MentionsLegalesPage"));
 const CGUPage = lazy(() => import("@/pages/legal/CGUPage"));
 const PolitiqueConfidentialitePage = lazy(() => import("@/pages/legal/PolitiqueConfidentialitePage"));
+const BetaFeedbackPage = lazy(() => import("@/pages/BetaFeedbackPage"));
+const AppBetaFeedbackPage = lazy(() => import("@/pages/AppBetaFeedbackPage"));
 
 export const router = createBrowserRouter([
   {
@@ -35,6 +37,7 @@ export const router = createBrowserRouter([
       { path: "mentions-legales", element: <LazyPage><MentionsLegalesPage /></LazyPage> },
       { path: "cgu", element: <LazyPage><CGUPage /></LazyPage> },
       { path: "confidentialite", element: <LazyPage><PolitiqueConfidentialitePage /></LazyPage> },
+      { path: "avis", element: <LazyPage><BetaFeedbackPage /></LazyPage> },
       {
         path: "app",
         element: <AppLayout />,
@@ -49,6 +52,7 @@ export const router = createBrowserRouter([
           { path: "conseiller-ia", element: <LazyPage><AiAdvisorPage /></LazyPage> },
           { path: "mise-a-niveau", element: <LazyPage><UpgradePage /></LazyPage> },
           { path: "parametres", element: <LazyPage><SettingsPage /></LazyPage> },
+          { path: "avis", element: <LazyPage><AppBetaFeedbackPage /></LazyPage> },
           // Ancienne adresse de l'espace admin, conservée pour les favoris.
           { path: "admin", element: <Navigate to="/admin" replace /> },
         ],

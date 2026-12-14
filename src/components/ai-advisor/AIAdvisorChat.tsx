@@ -31,13 +31,18 @@ export function AIAdvisorChat() {
   const quotaReached = block !== null;
   const monthRemaining = usage?.monthLimit != null ? Math.max(0, usage.monthLimit - usage.monthUsed) : null;
   const dayRemaining = usage?.dayLimit != null ? Math.max(0, usage.dayLimit - usage.dayUsed) : null;
+  const weekRemaining = usage?.weekLimit != null ? Math.max(0, usage.weekLimit - usage.weekUsed) : null;
   const plural = (n: number) => (n > 1 ? "s" : "");
   const counterText = !usage
     ? "Votre conseiller financier"
     : block
     ? block.reason === "day"
       ? "Limite du jour atteinte"
+      : block.reason === "week"
+      ? "Limite de la semaine atteinte · retour lundi"
       : "Limite du mois atteinte"
+    : weekRemaining != null
+    ? `Phase de test : ${weekRemaining} question${plural(weekRemaining)} restante${plural(weekRemaining)} cette semaine`
     : monthRemaining == null
       ? "Questions illimitées"
       : `${monthRemaining} question${plural(monthRemaining)} restante${plural(monthRemaining)} ce mois-ci` +
@@ -134,8 +139,10 @@ export function AIAdvisorChat() {
           <p className="text-xs mb-2" style={{ color: "#EF4444" }}>
             {block.reason === "day"
               ? `Vous avez posé vos ${block.limit} questions du jour. Elles reviennent demain.`
+              : block.reason === "week"
+              ? `Pendant la phase de test, vous avez droit à ${block.limit} questions par semaine. Elles reviennent lundi.`
               : `Vous avez utilisé vos ${block.limit} questions de ce mois-ci. Votre quota se renouvelle le 1er du mois.`}
-            {canUpgrade && (
+            {canUpgrade && block.reason !== "week" && (
               <>
                 {" "}
                 <Link to="/app/mise-a-niveau" className="underline font-medium">

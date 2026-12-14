@@ -9,6 +9,9 @@ export interface AiUsageStatus {
   monthLimit: number | null;
   dayUsed: number;
   dayLimit: number | null;
+  /** Plafond hebdomadaire de la phase de test (null hors test). */
+  weekUsed: number;
+  weekLimit: number | null;
 }
 
 export function useAiUsageStatus() {
@@ -21,23 +24,35 @@ export function useAiUsageStatus() {
       const { data, error } = await supabase.rpc("ai_usage_status");
       if (error) throw error;
       const row = (Array.isArray(data) ? data[0] : data) as
-        | { month_used: number; month_limit: number | null; day_used: number; day_limit: number | null }
+        | {
+            month_used: number;
+            month_limit: number | null;
+            day_used: number;
+            day_limit: number | null;
+            week_used?: number;
+            week_limit?: number | null;
+          }
         | undefined;
       return {
         monthUsed: row?.month_used ?? 0,
         monthLimit: row?.month_limit ?? null,
         dayUsed: row?.day_used ?? 0,
         dayLimit: row?.day_limit ?? null,
+        weekUsed: row?.week_used ?? 0,
+        weekLimit: row?.week_limit ?? null,
       };
     },
   });
 }
 
-export type QuotaBlock = { reason: "month" | "day"; limit: number } | null;
+export type QuotaBlock = { reason: "month" | "day" | "week"; limit: number } | null;
 
 /** Plafond atteint d'après les compteurs (le serveur reste seul juge). */
 export function quotaBlock(status: AiUsageStatus | undefined): QuotaBlock {
   if (!status) return null;
+  if (status.weekLimit != null && status.weekUsed >= status.weekLimit) {
+    return { reason: "week", limit: status.weekLimit };
+  }
   if (status.monthLimit != null && status.monthUsed >= status.monthLimit) {
     return { reason: "month", limit: status.monthLimit };
   }

@@ -8,6 +8,7 @@ import { AdminGoalsDetail } from "@/components/admin/AdminGoalsDetail";
 import { AdminUpgradeRequests } from "@/components/admin/AdminUpgradeRequests";
 import { GrantFreeMonthButton } from "@/components/admin/GrantFreeMonthButton";
 import { AdminAiCosts } from "@/components/admin/AdminAiCosts";
+import { AdminBetaFeedback } from "@/components/admin/AdminBetaFeedback";
 import { PLAN_LABELS } from "@/lib/plan";
 
 type ActiveModal = AccountsDetailMode | "objectifs" | null;
@@ -211,6 +212,10 @@ export default function AdminPage() {
               </p>
             </div>
             <AdminUpgradeRequests requests={data.upgradeRequests ?? []} />
+          </GlassCard>
+
+          <GlassCard id="avis" className="overflow-hidden mb-5">
+            <AdminBetaFeedback />
           </GlassCard>
 
           {/* Users table */}

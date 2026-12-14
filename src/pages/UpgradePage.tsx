@@ -12,6 +12,38 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { Icon } from "@/components/ui/Icon";
 import { effectivePlan, formatFcfa, mobileMoneyAmount, PLAN_LABELS, planFeatureList, UPGRADE_DISPLAY_ORDER, upgradeOptions } from "@/lib/plan";
 import type { Plan } from "@/types/budget";
+import { useAuth } from "@/hooks/useAuth";
+import { discountedPrice, formatBetaDate, isBetaTester, toBetaTest, useBetaTest, type BetaTest } from "@/hooks/useBetaTest";
+
+function BetaTestNotice({ beta }: { beta: BetaTest }) {
+  return (
+    <div className="flex flex-col min-w-0 max-w-3xl">
+      <h1 className="text-2xl font-headings font-semibold text-foreground mb-6">Phase de test</h1>
+      <GlassCard className="p-6 sm:p-8 flex flex-col gap-4" style={{ borderColor: "rgba(245,158,11,0.5)" }}>
+        <div className="flex items-center gap-3">
+          <Icon i="gift" size={22} style={{ color: "#D97706" }} />
+          <p className="font-headings font-semibold text-foreground" style={{ fontSize: "18px" }}>
+            Tout Iwadu Cash est ouvert jusqu&apos;au {formatBetaDate(beta.endsAt)}
+          </p>
+        </div>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Pendant la phase de test, aucune formule n&apos;est en vente : toutes les fonctionnalités Pro sont débloquées
+          gratuitement
+          {beta.aiWeeklyLimit != null && <>, avec {beta.aiWeeklyLimit} questions par semaine au conseiller IA Iwadu</>}.
+          Vos données sont conservées après le test.
+        </p>
+        <Link
+          to="/app/avis"
+          className="self-start min-h-[44px] inline-flex items-center gap-2 px-5 rounded-xl text-sm font-semibold"
+          style={{ background: "#0F5F51", color: "#fff" }}
+        >
+          <Icon i="message-circle" size={16} />
+          Donner mon avis
+        </Link>
+      </GlassCard>
+    </div>
+  );
+}
 
 // Désactivable sans redéploiement côté base (app_settings.founder_pricing),
 // et masquable côté front par VITE_FOUNDER_PRICING=false.
@@ -23,9 +55,21 @@ export default function UpgradePage() {
   const { data: catalog, isLoading: loadingCatalog, isError: catalogError } = usePlanCatalog();
   const { data: founderOffer } = useFounderOffer();
   const createRequest = useCreateUpgradeRequest();
+  const { user } = useAuth();
+  const { data: betaData, isError: betaError } = useBetaTest();
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
+  // Réglage illisible : page normale (sans test ni offre) plutôt qu'un écran vide.
+  const beta = betaData ?? (betaError ? toBetaTest(null) : undefined);
 
-  if (!profile) return null;
+  if (!profile || !beta) return null;
+
+  // Phase de test : rien n'est en vente, la page présente le test à la place des formules.
+  if (beta.active) return <BetaTestNotice beta={beta} />;
+
+  // Offre de fin de test (-30 % sur Essentiel et Pro) pour les comptes créés pendant le test.
+  const offer = beta.offerActive && isBetaTester(user?.created_at, beta.endsAt) ? beta : null;
+  const offerPrice = (plan: Plan, price: number) =>
+    offer && offer.offerPlans.includes(plan) ? discountedPrice(price, offer.offerDiscountPct) : null;
 
   const currentPlan = effectivePlan(profile.plan, profile.planExpiresAt);
   const available = new Set(upgradeOptions(currentPlan));
@@ -71,6 +115,17 @@ export default function UpgradePage() {
           ))}
         </div>
       </div>
+
+      {offer && (
+        <GlassCard className="mb-6 flex items-center gap-3 p-4" style={{ borderColor: "rgba(245,158,11,0.55)", background: "rgba(245,158,11,0.08)" }}>
+          <Icon i="gift" size={20} style={{ color: "#D97706", flexShrink: 0 }} />
+          <p className="text-sm text-foreground">
+            <strong>Merci d&apos;avoir testé Iwadu Cash !</strong> Essentiel et Pro sont à{" "}
+            <strong>-{offer.offerDiscountPct} % pendant {offer.offerMonths} mois</strong>, offre valable jusqu&apos;au{" "}
+            {formatBetaDate(offer.offerValidUntil)}.
+          </p>
+        </GlassCard>
+      )}
 
       {showFounder && (
         <GlassCard className="mb-6 flex items-center gap-3 p-4" style={{ borderColor: "rgba(25,174,148,0.45)" }}>
@@ -122,7 +177,10 @@ export default function UpgradePage() {
             const isCurrent = plan === currentPlan;
             const isFree = entry.priceMonthlyXaf === 0;
             const featured = plan === "duo";
-            const price = period === "yearly" ? entry.priceAnnualXaf : entry.priceMonthlyXaf;
+            const fullPrice = period === "yearly" ? entry.priceAnnualXaf : entry.priceMonthlyXaf;
+            // L'offre porte sur les mensualités (3 mois) : prix réduit en mensuel uniquement.
+            const reduced = period === "monthly" ? offerPrice(plan, fullPrice) : null;
+            const price = reduced ?? fullPrice;
             return (
               <GlassCard
                 key={plan}
@@ -140,6 +198,14 @@ export default function UpgradePage() {
                   )}
                 </div>
 
+                {reduced != null && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    <span className="line-through">{formatFcfa(fullPrice)}</span>{" "}
+                    <span className="font-semibold" style={{ color: "#D97706" }}>
+                      -{offer!.offerDiscountPct} % pendant {offer!.offerMonths} mois
+                    </span>
+                  </p>
+                )}
                 <p className="mt-2 font-headings font-bold text-foreground" style={{ fontSize: "26px" }}>
                   {isFree ? "Gratuit" : formatFcfa(price)}
                   {!isFree && (

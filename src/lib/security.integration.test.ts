@@ -88,6 +88,8 @@ beforeAll(async () => {
 
   // S'assurer que A est bien en plan "free" (défaut du trigger handle_new_user).
   await admin.from("profiles").update({ plan: "free", plan_expires_at: null, is_admin: false }).eq("id", idA);
+  // Phase de test : handle_new_user offre Pro aux nouveaux comptes ; B repart aussi de Gratuit.
+  await admin.from("profiles").update({ plan: "free", plan_expires_at: null, is_admin: false }).eq("id", idB);
   // profiles n'est pas inséré via insertAsA (la ligne existe déjà via le
   // trigger de signup) : on référence directement l'id du compte pour le
   // test d'isolation générique ci-dessous.
@@ -548,7 +550,8 @@ describe("Grille v2 Phase 2 — journal ai_usage infalsifiable", () => {
     }
     const { data: sixth } = await reserveForA();
     expect((sixth as { allowed: boolean; reason: string }[])[0]).toMatchObject({ allowed: false });
-    expect(["day", "month"]).toContain((sixth as { reason: string }[])[0].reason);
+    // Pendant la phase de test, la limite hebdomadaire (5) est vérifiée en premier.
+    expect(["day", "month", "week"]).toContain((sixth as { reason: string }[])[0].reason);
 
     // Même une purge complète des messages (impossible côté client) ne libère rien.
     await admin.from("ai_messages").delete().eq("user_id", idA);
@@ -1266,5 +1269,66 @@ describe("Grille v2 Phase 4 — parrainage, mois offerts, défi 7 jours", () => 
     expect((await clients.f.rpc("generate_challenge_reminders")).error).toBeTruthy();
     const { data: notes } = await clients.f.from("notifications").select("type").eq("type", "challenge_reminder");
     expect(notes).toHaveLength(1);
+  });
+});
+
+describe("Phase de test — avis des testeurs et réglage beta_test", () => {
+  const anon = () => createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
+
+  it("get_beta_test est lisible sans compte", async () => {
+    const { data, error } = await anon().rpc("get_beta_test");
+    expect(error).toBeNull();
+    expect((data as { ai_weekly_limit: number | null }[])[0]).toHaveProperty("ai_weekly_limit");
+  });
+
+  it("un visiteur ne peut ni lire ni écrire directement dans beta_feedback", async () => {
+    const client = anon();
+    const { data } = await client.from("beta_feedback").select("id");
+    expect(data ?? []).toHaveLength(0);
+    const { error } = await client.from("beta_feedback").insert({ name: "x", country: "GA", impressions: "x", source: "public" });
+    expect(error).toBeTruthy();
+  });
+
+  it("un compte peut envoyer un avis via submit_beta_feedback, mais ne peut pas le relire", async () => {
+    const { error } = await clientA.rpc("submit_beta_feedback", {
+      p_name: "Testeur sécurité",
+      p_country: "GA",
+      p_impressions: "Avis de test automatisé",
+      p_improvements: null,
+      p_rating: 4,
+      p_nps: 8,
+      p_profile: null,
+      p_current_tools: [],
+      p_payment_methods: ["Airtel Money"],
+      p_price_range: null,
+      p_currency: "FCFA",
+      p_website: null,
+    });
+    expect(error).toBeNull();
+    const { data } = await clientA.from("beta_feedback").select("id");
+    expect(data ?? []).toHaveLength(0);
+    const { data: stored } = await admin.from("beta_feedback").select("source, user_id").eq("user_id", idA);
+    expect(stored).toEqual([{ source: "app", user_id: idA }]);
+  });
+
+  it("un compte non-admin ne peut pas appeler admin_list_beta_feedback", async () => {
+    const { error } = await clientB.rpc("admin_list_beta_feedback");
+    expect(error).toBeTruthy();
+  });
+
+  it("un client ne peut pas imposer son offer_code sur une demande de formule", async () => {
+    await admin.from("upgrade_requests").delete().eq("user_id", idB).eq("status", "en_attente");
+    const { data, error } = await clientB
+      .from("upgrade_requests")
+      .insert({ user_id: idB, current_plan: "free", requested_plan: "essentiel", offer_code: "beta90" })
+      .select("offer_code")
+      .single();
+    // Soit la colonne est refusée, soit le trigger l'a écrasée (null tant que l'offre n'est pas ouverte).
+    if (!error) expect(data?.offer_code).not.toBe("beta90");
+    await admin.from("upgrade_requests").delete().eq("user_id", idB).eq("status", "en_attente");
+  });
+
+  afterAll(async () => {
+    await admin.from("beta_feedback").delete().eq("user_id", idA);
   });
 });
