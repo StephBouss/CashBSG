@@ -2,6 +2,7 @@ import { useState } from "react";
 import { formatDate } from "@/lib/formatters";
 import { formatFcfa, mobileMoneyAmount, PLAN_LABELS } from "@/lib/plan";
 import { findPlanEntry, usePlanCatalog } from "@/hooks/usePlanCatalog";
+import { discountedPrice } from "@/hooks/useBetaTest";
 import { useActivateUpgrade, useRejectUpgrade, type AdminUpgradeRequestRow } from "@/hooks/useAdminDashboard";
 
 const DURATIONS = [
@@ -23,7 +24,11 @@ function RequestRow({ request }: { request: AdminUpgradeRequestRow }) {
   const who = request.userNom || request.userEmail || "Compte sans nom";
   const { data: catalog } = usePlanCatalog();
   const entry = findPlanEntry(catalog, request.requestedPlan);
-  const price = entry ? (request.billingPeriod === "yearly" ? entry.priceAnnualXaf : entry.priceMonthlyXaf) : null;
+  const fullPrice = entry ? (request.billingPeriod === "yearly" ? entry.priceAnnualXaf : entry.priceMonthlyXaf) : null;
+  // Offre de fin de test : « beta30 » → -30 % sur les mensualités.
+  const offerPct = request.offerCode?.startsWith("beta") ? Number(request.offerCode.slice(4)) || 0 : 0;
+  const price =
+    fullPrice !== null && offerPct > 0 && request.billingPeriod === "monthly" ? discountedPrice(fullPrice, offerPct) : fullPrice;
 
   const onActivate = () => {
     const plan = PLAN_LABELS[request.requestedPlan];
@@ -64,6 +69,14 @@ function RequestRow({ request }: { request: AdminUpgradeRequestRow }) {
           <p className="text-sm mt-1 text-foreground">
             À recevoir : <strong>{formatFcfa(mobileMoneyAmount(price))}</strong>
             <span className="text-muted-foreground"> (prix {formatFcfa(price)} + frais Mobile Money)</span>
+          </p>
+        )}
+        {offerPct > 0 && (
+          <p className="text-xs mt-1 font-semibold" style={{ color: "#D97706" }}>
+            Offre testeur -{offerPct} %
+            {request.billingPeriod === "monthly"
+              ? ` : ce prix réduit s'applique aux 3 premiers mois (prix normal ${fullPrice !== null ? formatFcfa(fullPrice) : "—"}).`
+              : " : demande annuelle, réduction non appliquée (offre sur les mensualités)."}
           </p>
         )}
         {feedback && (

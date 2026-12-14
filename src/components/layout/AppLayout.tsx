@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
+import { BetaBanner } from "@/components/layout/BetaBanner";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useClaimPendingReferral } from "@/hooks/useGrowth";
@@ -25,6 +26,7 @@ export function AppLayout() {
       <Sidebar mobileOpen={mobileNavOpen} onCloseMobile={() => setMobileNavOpen(false)} />
       <div className="flex flex-1 flex-col min-w-0">
         <Header onOpenMenu={() => setMobileNavOpen(true)} />
+        <BetaBanner />
         <main className="flex-1 overflow-x-hidden p-4 md:p-8">
           <Outlet />
         </main>

@@ -222,6 +222,9 @@ interface Reservation {
   month_limit: number | null;
   day_used: number;
   day_limit: number | null;
+  /** Plafond hebdomadaire de la phase de test (null hors test). */
+  week_used?: number;
+  week_limit?: number | null;
 }
 
 async function reserve(admin: SupabaseClient, userId: string, kind: "question" | "monthly_review"): Promise<Reservation> {
@@ -359,8 +362,14 @@ async function handleQuestion({ supabase, admin, userId, devise, message, json }
     const reservation = await reserve(admin, userId, "question");
     if (!reservation.allowed) {
       const reason = reservation.reason ?? "month";
-      const limit = reason === "day" ? reservation.day_limit : reservation.month_limit;
-      const canUpgrade = !TOP_PLANS.has(reservation.plan);
+      const limit =
+        reason === "day"
+          ? reservation.day_limit
+          : reason === "week"
+          ? reservation.week_limit ?? null
+          : reservation.month_limit;
+      // Pendant la phase de test, rien n'est en vente : pas d'invitation à monter en gamme.
+      const canUpgrade = reason !== "week" && !TOP_PLANS.has(reservation.plan);
       return json(
         {
           error: quotaExceededMessage(reason, limit, canUpgrade),
@@ -413,6 +422,8 @@ async function handleQuestion({ supabase, admin, userId, devise, message, json }
         monthLimit: reservation.month_limit,
         dayUsed: reservation.day_used,
         dayLimit: reservation.day_limit,
+        weekUsed: reservation.week_used ?? 0,
+        weekLimit: reservation.week_limit ?? null,
       },
     });
   } catch (err) {

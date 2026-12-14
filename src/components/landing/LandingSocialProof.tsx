@@ -4,6 +4,8 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/landing/Reveal";
 import logoIcon from "@/assets/logo-icon.svg";
 import { usePlanCatalog, type PlanCatalogEntry } from "@/hooks/usePlanCatalog";
+import { useBetaTest } from "@/hooks/useBetaTest";
+import { LandingBetaTest } from "@/components/landing/LandingBetaTest";
 import { mobileMoneyAmount, PLAN_LABELS, PLAN_ORDER, planFeatureList } from "@/lib/plan";
 import type { Plan as PlanKey } from "@/types/budget";
 
@@ -91,6 +93,11 @@ function GlassSection({
 export function LandingSocialProof() {
   const { data: catalog } = usePlanCatalog();
   const plans = buildLandingPlans(catalog);
+  // Phase de test : la section Tarifs (et l'ancienne invitation « Bêta ») est
+  // remplacée par la section Test ; rien n'est affiché tant que l'état est inconnu.
+  const { data: beta, isLoading: betaLoading } = useBetaTest();
+  const betaActive = !!beta?.active;
+  const showPricing = !betaLoading && !betaActive;
   return (
     <>
       {/* Comparison */}
@@ -136,7 +143,10 @@ export function LandingSocialProof() {
         </div>
       </GlassSection>
 
+      {betaActive && beta && <LandingBetaTest beta={beta} />}
+
       {/* Pricing */}
+      {showPricing && (
       <GlassSection id="tarifs" dark background="linear-gradient(160deg, #0F1C2B 0%, #16283C 100%)">
         <div
           className="absolute pointer-events-none animate-blob"
@@ -286,9 +296,11 @@ export function LandingSocialProof() {
           })}
         </div>
       </GlassSection>
+      )}
 
       {/* Beta invite — IC-016 : pas de témoignage tant qu'aucun retour vérifiable
-          et autorisé n'a été recueilli. */}
+          et autorisé n'a été recueilli. Masquée pendant la phase de test (doublon). */}
+      {showPricing && (
       <GlassSection id="temoignages" background="linear-gradient(160deg, #FFFFFF 0%, #F5F7FB 100%)">
         <Reveal className="text-center relative z-10 max-w-xl mx-auto">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-5" style={{ background: "rgba(59,130,246,0.1)", border: "1px solid rgba(59,130,246,0.22)", color: "#3B82F6" }}>
@@ -304,6 +316,7 @@ export function LandingSocialProof() {
           </p>
         </Reveal>
       </GlassSection>
+      )}
 
       {/* For Who */}
       <GlassSection id="pour-qui" background="linear-gradient(145deg, #F1F8F4 0%, #E7F2EC 100%)">
@@ -434,7 +447,14 @@ export function LandingSocialProof() {
           </div>
           <div className="flex flex-wrap gap-16">
             {[
-              { title: "Produit", links: [{ label: "Fonctionnalités", href: "#fonctionnalites" }, { label: "Tarifs", href: "#tarifs" }] },
+              {
+                title: "Produit",
+                links: [
+                  { label: "Fonctionnalités", href: "#fonctionnalites" },
+                  betaActive ? { label: "Test gratuit", href: "#test" } : { label: "Tarifs", href: "#tarifs" },
+                  ...(betaActive ? [{ label: "Donner mon avis", href: "/avis" }] : []),
+                ],
+              },
               { title: "Compte", links: [{ label: "Connexion", href: "/login" }, { label: "Créer un compte", href: "/signup" }] },
               {
                 title: "Légal",

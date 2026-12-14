@@ -47,6 +47,8 @@ export interface AdminUpgradeRequestRow {
   currentPlan: AdminPlan;
   requestedPlan: AdminPlan;
   billingPeriod: "monthly" | "yearly";
+  /** Offre de fin de test (« beta30 » = -30 %), fixée côté serveur ; absente sur les anciennes versions. */
+  offerCode?: string | null;
   planExpiresAt: string | null;
   createdAt: string;
 }

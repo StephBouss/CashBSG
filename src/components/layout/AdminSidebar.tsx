@@ -12,6 +12,7 @@ import logoIcon from "@/assets/logo-icon.svg";
 const adminItems = [
   { id: "vue-ensemble", label: "Vue d'ensemble", icon: "layout-dashboard" },
   { id: "demandes", label: "Demandes de formule", icon: "mail" },
+  { id: "avis", label: "Avis des testeurs", icon: "message-circle" },
   { id: "comptes", label: "Comptes", icon: "users" },
   { id: "cout-ia", label: "Coût IA", icon: "sparkles" },
   { id: "statistiques", label: "Statistiques", icon: "bar-chart-2" },

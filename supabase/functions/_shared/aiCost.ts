@@ -74,11 +74,14 @@ export function normalizeUsage(usage: DeepSeekUsage | null | undefined, prices: 
   return { promptTokens, completionTokens, cachedTokens, costUsd: Math.round(costUsd * 1e6) / 1e6 };
 }
 
-export type QuotaReason = "month" | "day";
+export type QuotaReason = "month" | "day" | "week";
 
 /** Message 429 affiché à l'utilisateur quand un plafond est atteint. */
 export function quotaExceededMessage(reason: QuotaReason, limit: number | null, canUpgrade: boolean): string {
   const upgrade = canUpgrade ? " Passez à une formule supérieure pour en obtenir davantage." : "";
+  if (reason === "week") {
+    return `Pendant la phase de test, vous avez droit à ${limit ?? ""} questions par semaine à Iwadu. Vos questions reviennent lundi.`.replace("  ", " ");
+  }
   if (reason === "day") {
     return `Vous avez posé vos ${limit ?? ""} questions du jour à Iwadu.${upgrade} Vos questions reviennent demain.`.replace("  ", " ");
   }

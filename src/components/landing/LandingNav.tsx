@@ -1,7 +1,31 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
+import { useBetaTest } from "@/hooks/useBetaTest";
 import logoFull from "@/assets/logo-full.svg";
+
+/** Bouton « Test » : pastille ambre avec point animé, distincte des autres liens. */
+function TestNavButton({ onClick, block = false }: { onClick?: () => void; block?: boolean }) {
+  return (
+    <a
+      href="#test"
+      onClick={onClick}
+      className={`${block ? "flex justify-center my-2" : "inline-flex"} items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-transform duration-200 hover:scale-105`}
+      style={{
+        background: "linear-gradient(135deg, rgba(245,158,11,0.18), rgba(251,191,36,0.28))",
+        border: "1px solid rgba(217,119,6,0.45)",
+        color: "#B45309",
+        boxShadow: "0 0 16px rgba(245,158,11,0.25)",
+      }}
+    >
+      <span className="relative flex h-2 w-2">
+        <span className="absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping" style={{ background: "#F59E0B" }} />
+        <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: "#D97706" }} />
+      </span>
+      Test gratuit
+    </a>
+  );
+}
 
 const navLinks = [
   {
@@ -34,6 +58,12 @@ function useScrolled(threshold = 12) {
 export function LandingNav() {
   const scrolled = useScrolled();
   const [open, setOpen] = useState(false);
+  const { data: beta, isLoading: betaLoading } = useBetaTest();
+  // Phase de test : « Tarifs » et « Bêta » laissent place au bouton Test.
+  const betaActive = !!beta?.active;
+  const links = betaActive || betaLoading
+    ? navLinks.filter((l) => l.href !== "#tarifs" && l.href !== "#temoignages")
+    : navLinks;
 
   return (
     <div className="fixed top-0 left-0 right-0 z-50">
@@ -55,7 +85,7 @@ export function LandingNav() {
         </Link>
 
         <div className="hidden lg:flex items-center gap-7">
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <div key={link.href} className="relative group">
               <a
                 href={link.href}
@@ -82,6 +112,7 @@ export function LandingNav() {
               )}
             </div>
           ))}
+          {betaActive && <TestNavButton />}
         </div>
 
         <div className="hidden md:flex items-center gap-3">
@@ -123,7 +154,8 @@ export function LandingNav() {
         }}
       >
         <div className="flex flex-col px-6 py-5 gap-1">
-          {navLinks.map((link) => (
+          {betaActive && <TestNavButton block onClick={() => setOpen(false)} />}
+          {links.map((link) => (
             <a
               key={link.href}
               href={link.href}

@@ -4,6 +4,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useAuth } from "@/hooks/useAuth";
 import { useOnboardingStatus } from "@/hooks/useOnboardingStatus";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
+import { useBetaTest } from "@/hooks/useBetaTest";
 import logoIcon from "@/assets/logo-icon.svg";
 import type { Plan } from "@/types/budget";
 
@@ -25,10 +26,12 @@ interface SidebarContentProps {
   showProBadgeOn: string[];
   lockedOn: string[];
   plan: Plan | undefined;
+  /** Phase de test : « Donner mon avis » remplace « Mettre à niveau ». */
+  betaActive: boolean;
   onNavigate?: () => void;
 }
 
-function SidebarContent({ displayName, initial, showProBadgeOn, lockedOn, plan, onNavigate }: SidebarContentProps) {
+function SidebarContent({ displayName, initial, showProBadgeOn, lockedOn, plan, betaActive, onNavigate }: SidebarContentProps) {
   return (
     <>
       {/* Logo */}
@@ -95,7 +98,22 @@ function SidebarContent({ displayName, initial, showProBadgeOn, lockedOn, plan, 
         })}
       </nav>
 
-      {plan && plan !== "pro" && (
+      {betaActive ? (
+        <NavLink
+          to="/app/avis"
+          onClick={onNavigate}
+          className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold mt-2 transition-transform duration-200 hover:scale-105 active:scale-95"
+          style={{
+            background: "linear-gradient(135deg, rgba(245,158,11,0.18), rgba(251,191,36,0.3))",
+            border: "1px solid rgba(217,119,6,0.45)",
+            color: "#B45309",
+            boxShadow: "0 0 16px rgba(245,158,11,0.22)",
+          }}
+        >
+          <Icon i="message-circle" size={16} />
+          <span>Donner mon avis</span>
+        </NavLink>
+      ) : plan && plan !== "pro" && (
         <NavLink
           to="/app/mise-a-niveau"
           onClick={onNavigate}
@@ -142,6 +160,8 @@ export function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarProps) {
   const { data: profile } = useProfile();
   const { user } = useAuth();
   const onboarding = useOnboardingStatus();
+  const { data: beta } = useBetaTest();
+  const betaActive = !!beta?.active;
 
   const displayName = profile?.nom || user?.email || "";
   const initial = displayName.charAt(0).toUpperCase();
@@ -163,7 +183,7 @@ export function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarProps) {
           borderRight: "1px solid rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.72)",
         }}
       >
-        <SidebarContent displayName={displayName} initial={initial} showProBadgeOn={showProBadgeOn} lockedOn={lockedOn} plan={profile?.plan} />
+        <SidebarContent displayName={displayName} initial={initial} showProBadgeOn={showProBadgeOn} lockedOn={lockedOn} plan={profile?.plan} betaActive={betaActive} />
       </aside>
 
       {/* Mobile drawer */}
@@ -190,7 +210,7 @@ export function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarProps) {
             >
               <Icon i="x" size={16} />
             </button>
-            <SidebarContent displayName={displayName} initial={initial} showProBadgeOn={showProBadgeOn} lockedOn={lockedOn} plan={profile?.plan} onNavigate={onCloseMobile} />
+            <SidebarContent displayName={displayName} initial={initial} showProBadgeOn={showProBadgeOn} lockedOn={lockedOn} plan={profile?.plan} betaActive={betaActive} onNavigate={onCloseMobile} />
           </aside>
         </div>
       )}
