@@ -9,6 +9,7 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { useAuth } from "@/hooks/useAuth";
 import { createTrackedExpense } from "@/hooks/useExpenseTracker";
 import type { Category } from "@/types/budget";
+import { attentionStyle } from "@/lib/ui/surfaces";
 
 const schema = z.object({
   nom: z.string().min(1, "Le nom de la dépense est requis"),
@@ -60,8 +61,8 @@ export function TrackerForm({ categories, onCreated, limitReached, limit }: Trac
     <GlassCard tone="warning" className="p-5 mb-6">
       <div className="flex items-center gap-2 mb-1">
         <span
-          className="flex h-7 w-7 items-center justify-center rounded-full text-white"
-          style={{ background: "linear-gradient(135deg, var(--accent-action-from), var(--accent-action-to))" }}
+          className="flex h-7 w-7 items-center justify-center rounded-full"
+          style={attentionStyle({ strong: true })}
         >
           <Icon i="zap" size={14} />
         </span>
@@ -154,13 +155,10 @@ export function TrackerForm({ categories, onCreated, limitReached, limit }: Trac
           <button
             type="submit"
             disabled={isSubmitting || limitReached}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm text-white transition-transform hover:-translate-y-px disabled:opacity-60"
-            style={{
-              background: "linear-gradient(135deg, var(--accent-action-from), var(--accent-action-to))",
-              boxShadow: "0 8px 22px rgba(194,65,12,0.3)",
-            }}
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition-transform hover:-translate-y-px disabled:opacity-60"
+            style={attentionStyle({ strong: true })}
           >
-            <Icon i="zap" size={14} className="text-white" />
+            <Icon i="zap" size={14} />
             Tracker dépense
           </button>
         </div>

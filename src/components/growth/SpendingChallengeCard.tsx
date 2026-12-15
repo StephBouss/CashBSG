@@ -31,8 +31,13 @@ function dismiss(value: string) {
   }
 }
 
-// Sur fond orange plein : bouton blanc, texte orange foncé (contraste 5.2:1).
-const onActionButton = { background: "#ffffff", color: "#C2410C", boxShadow: "0 6px 16px rgba(0,0,0,0.12)" };
+// Sur verre jaune « attention » : bouton brun foncé / jaune pâle (clair : 7.5:1),
+// inversé sur les thèmes sombres (11:1), via les jetons --attention-button-*.
+const onActionButton = {
+  background: "var(--attention-button-bg)",
+  color: "var(--attention-button-ink)",
+  boxShadow: "0 6px 16px rgba(0,0,0,0.12)",
+};
 
 const primaryButton = {
   background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))",
@@ -64,9 +69,9 @@ export function SpendingChallengeCard() {
         <div className="flex items-start gap-3">
           <div
             className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full"
-            style={{ background: "rgba(255,255,255,0.2)" }}
+            style={{ background: "rgba(255,255,255,0.3)", border: "1px solid var(--attention-border)" }}
           >
-            <Icon i="target" size={18} className="text-white" />
+            <Icon i="target" size={18} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-foreground">Défi 7 jours : où part mon argent ?</p>
@@ -94,7 +99,7 @@ export function SpendingChallengeCard() {
                   dismiss("invite");
                   setDismissed("invite");
                 }}
-                className="px-3 py-2 rounded-lg text-xs font-medium text-white/90 hover:bg-white/10"
+                className="px-3 py-2 rounded-lg text-xs font-medium text-foreground hover:bg-white/20"
               >
                 Plus tard
               </button>
@@ -126,7 +131,12 @@ export function SpendingChallengeCard() {
             <span
               key={i}
               className="h-1.5 flex-1 rounded-full"
-              style={{ background: i < current ? "#ffffff" : "rgba(255,255,255,0.3)" }}
+              style={{
+                background:
+                  i < current
+                    ? "var(--attention-ink)"
+                    : "rgba(var(--attention-ink-r),var(--attention-ink-g),var(--attention-ink-b),0.2)",
+              }}
             />
           ))}
         </div>
