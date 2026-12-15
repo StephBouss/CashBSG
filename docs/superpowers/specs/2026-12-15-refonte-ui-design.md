@@ -78,7 +78,7 @@ Halos, reflets et `Reveal` sont désactivés sous
 
 ## Lot 1 — Navigation
 
-### Mobile (< 1024 px)
+### Mobile (< 768 px, point de rupture `md` déjà utilisé par la barre latérale)
 
 `BottomTabBar`, barre flottante en verre en bas, au-dessus de
 `env(safe-area-inset-bottom)` :
@@ -93,7 +93,7 @@ Halos, reflets et `Reveal` sont désactivés sous
 Le bouton ☰ et le tiroir latéral mobile sont supprimés. Le contenu reçoit un
 `padding-bottom` pour ne pas passer sous la barre.
 
-### Ordinateur (≥ 1024 px)
+### Tablette et ordinateur (≥ 768 px)
 
 Barre latérale conservée, restylée en verre ; élément actif teinté émeraude ;
 Tracker en fond plein orange.
