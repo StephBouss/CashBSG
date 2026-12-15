@@ -1,22 +1,38 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Icon } from "@/components/ui/Icon";
 import { AmountInput } from "@/components/ui/AmountInput";
+import { RecurrenceFields, type RecurrenceMode } from "@/components/recurrence/RecurrenceFields";
 import { useAuth } from "@/hooks/useAuth";
 import { useCategories } from "@/hooks/useCategories";
 import { createExpense } from "@/hooks/useExpenses";
 import { createIncome } from "@/hooks/useIncomes";
+import { createRecurringTransaction, RECURRING_QUERY_KEY } from "@/hooks/useRecurringTransactions";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
+import { isRecurrenceFrequence, monthEnd } from "@/lib/recurrence";
 
-const schema = z.object({
-  nom: z.string().min(1, "La description est requise"),
-  montant: z.coerce.number().positive("Le montant doit être positif"),
-  categoryId: z.string().optional(),
-  date: z.string().min(1, "La date est requise"),
-  frequence: z.string().optional(),
-});
+const schema = z
+  .object({
+    nom: z.string().min(1, "La description est requise"),
+    montant: z.coerce.number().positive("Le montant doit être positif"),
+    categoryId: z.string().optional(),
+    date: z.string().min(1, "La date est requise"),
+    mode: z.enum(["ponctuel", "recurrent"]),
+    frequence: z.string(),
+    sansFin: z.boolean(),
+    moisFin: z.string().optional(),
+  })
+  .superRefine((values, ctx) => {
+    if (values.mode !== "recurrent" || values.sansFin) return;
+    if (!values.moisFin) {
+      ctx.addIssue({ code: "custom", path: ["moisFin"], message: "Choisissez le dernier mois ou « Sans date de fin »" });
+    } else if (values.date && monthEnd(values.moisFin) < values.date) {
+      ctx.addIssue({ code: "custom", path: ["moisFin"], message: "Le dernier mois doit suivre la première date" });
+    }
+  });
 
 // z.coerce : l'entrée du formulaire (texte saisi) diffère de la sortie validée.
 type FormInput = z.input<typeof schema>;
@@ -31,8 +47,10 @@ interface AddTransactionModalProps {
 export function AddTransactionModal({ onClose, onCreated, defaultType = "depense" }: AddTransactionModalProps) {
   const [type, setType] = useState<"revenu" | "depense">(defaultType);
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const { data: categories = [] } = useCategories();
   const filteredCategories = categories.filter((c) => c.type === type);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   useEscapeKey(onClose);
 
   const {
@@ -40,30 +58,62 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
     control,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { date: new Date().toISOString().slice(0, 10) },
+    defaultValues: {
+      date: new Date().toISOString().slice(0, 10),
+      mode: "ponctuel",
+      frequence: "mensuel",
+      sansFin: true,
+      moisFin: "",
+    },
   });
+
+  const mode = watch("mode") as RecurrenceMode;
+  const date = watch("date");
+  const isRecurrent = mode === "recurrent";
 
   const onSubmit = async (values: FormValues) => {
     if (!user) return;
+    setSubmitError(null);
 
-    if (type === "revenu") {
-      await createIncome(user.id, {
-        nom: values.nom,
-        montant: values.montant,
-        categoryId: values.categoryId,
-        date: values.date,
-        frequence: values.frequence,
-      });
-    } else {
-      await createExpense(user.id, {
-        nom: values.nom,
-        montant: values.montant,
-        categoryId: values.categoryId,
-        dateEcheance: values.date,
-      });
+    try {
+      if (values.mode === "recurrent") {
+        // Dépenses : récurrence mensuelle uniquement ; revenus : fréquence choisie.
+        const frequence =
+          type === "depense" || !isRecurrenceFrequence(values.frequence) ? "mensuel" : values.frequence;
+        await createRecurringTransaction({
+          type,
+          nom: values.nom,
+          montant: values.montant,
+          categoryId: values.categoryId,
+          frequence,
+          dateDebut: values.date,
+          dateFin: values.sansFin || !values.moisFin ? null : monthEnd(values.moisFin),
+        });
+        queryClient.invalidateQueries({ queryKey: [RECURRING_QUERY_KEY] });
+      } else if (type === "revenu") {
+        await createIncome(user.id, {
+          nom: values.nom,
+          montant: values.montant,
+          categoryId: values.categoryId,
+          date: values.date,
+          frequence: null,
+        });
+      } else {
+        await createExpense(user.id, {
+          nom: values.nom,
+          montant: values.montant,
+          categoryId: values.categoryId,
+          dateEcheance: values.date,
+        });
+      }
+    } catch (err) {
+      setSubmitError((err as Error).message || "L'enregistrement a échoué.");
+      return;
     }
 
     reset();
@@ -79,7 +129,7 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className="w-full max-w-md p-6 rounded-lg relative"
+        className="w-full max-w-md p-6 rounded-lg relative max-h-[calc(100dvh-2rem)] overflow-y-auto"
         style={{
           background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.95)",
           backdropFilter: "blur(40px)",
@@ -195,7 +245,9 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
             </div>
 
             <div>
-              <label htmlFor="tx-date" className="text-xs font-semibold text-foreground block mb-1.5">Date</label>
+              <label htmlFor="tx-date" className="text-xs font-semibold text-foreground block mb-1.5">
+                {isRecurrent ? (type === "depense" ? "Première échéance" : "Premier versement") : "Date"}
+              </label>
               <div
                 className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm"
                 style={{ background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.7)", border: "1px solid rgba(0,0,0,0.08)" }}
@@ -211,28 +263,27 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
               {errors.date && <p className="text-xs text-danger mt-1">{errors.date.message}</p>}
             </div>
 
-            {type === "revenu" && (
-              <div>
-                <label htmlFor="tx-frequence" className="text-xs font-semibold text-foreground block mb-1.5">Fréquence</label>
-                <div
-                  className="flex items-center justify-between px-4 py-3 rounded-lg text-sm"
-                  style={{ background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.7)", border: "1px solid rgba(0,0,0,0.08)" }}
-                >
-                  <select
-                    id="tx-frequence"
-                    {...register("frequence")}
-                    className="flex-1 bg-transparent outline-none text-foreground"
-                  >
-                    <option value="">Une seule fois</option>
-                    <option value="quotidien">Quotidien</option>
-                    <option value="hebdomadaire">Hebdomadaire</option>
-                    <option value="mensuel">Mensuel</option>
-                    <option value="annuel">Annuel</option>
-                  </select>
-                </div>
-              </div>
-            )}
+            <RecurrenceFields
+              idPrefix="tx"
+              type={type}
+              mode={mode}
+              onModeChange={(next) => setValue("mode", next, { shouldValidate: false })}
+              frequence={watch("frequence")}
+              onFrequenceChange={(next) => setValue("frequence", next)}
+              sansFin={watch("sansFin")}
+              onSansFinChange={(next) => setValue("sansFin", next, { shouldValidate: !!errors.moisFin })}
+              moisFin={watch("moisFin") ?? ""}
+              onMoisFinChange={(next) => setValue("moisFin", next, { shouldValidate: !!errors.moisFin })}
+              dateDebut={date}
+              moisFinError={errors.moisFin?.message}
+            />
           </div>
+
+          {submitError && (
+            <p role="alert" className="text-xs text-danger -mt-3 mb-4">
+              {submitError}
+            </p>
+          )}
 
           <div className="flex gap-3">
             <button

@@ -1,12 +1,16 @@
-import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { categoryColor, categoryIcon } from "@/lib/categoryStyle";
+import { tint } from "@/lib/dashboardInsights";
+import { formatMontant } from "@/lib/formatters";
 import type { Category, Expense, Income } from "@/types/budget";
+import { DashboardCard } from "./DashboardCard";
 
 interface RecentTransactionsProps {
   incomes: Income[];
   expenses: Expense[];
   categories: Category[];
+  devise: string;
+  order?: number;
 }
 
 interface TxRow {
@@ -19,14 +23,9 @@ interface TxRow {
   icone: string;
 }
 
-function fmt(n: number) {
-  const abs = Math.abs(n).toLocaleString("fr-FR");
-  return `${n < 0 ? "-" : "+"} ${abs} FCFA`;
-}
-
 const dateFormatter = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
 
-export function RecentTransactions({ incomes, expenses, categories }: RecentTransactionsProps) {
+export function RecentTransactions({ incomes, expenses, categories, devise, order = 4 }: RecentTransactionsProps) {
   const categoryById = new Map(categories.map((c) => [c.id, c]));
 
   const rows: TxRow[] = [
@@ -61,39 +60,42 @@ export function RecentTransactions({ incomes, expenses, categories }: RecentTran
     .slice(0, 5);
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-sm font-semibold text-foreground">Transactions récentes</p>
-        <Link to="/depenses" className="text-xs font-medium" style={{ color: "var(--color-primary)" }}>
-          Voir tout
-        </Link>
-      </div>
+    <DashboardCard
+      title="Dernières opérations"
+      action={rows.length > 0 ? { label: "Tout voir", to: "/app/depenses" } : undefined}
+      order={order}
+    >
       {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Aucune transaction ce mois-ci.</p>
+        <p className="text-sm text-muted-foreground">Aucune opération ce mois-ci.</p>
       ) : (
-        <div className="flex flex-col gap-2">
+        <ul className="-mx-2 flex flex-col">
           {rows.map((tx) => (
-            <div key={tx.id} className="flex items-center gap-3 py-2">
-              <div
-                className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                style={{ background: `${tx.couleur}18`, color: tx.couleur }}
+            <li
+              key={tx.id}
+              className="flex items-center gap-3 rounded-md px-2 py-2.5 transition-colors hover:bg-black/[0.025]"
+            >
+              <span
+                className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full"
+                style={{ background: tint(tx.couleur, 14), color: tx.couleur }}
               >
                 <Icon i={tx.icone} size={15} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground leading-tight truncate">{tx.nom}</p>
-                <p className="text-xs text-muted-foreground">{tx.categoryNom}</p>
-              </div>
-              <div className="text-right flex-shrink-0">
-                <p className="text-sm font-semibold" style={{ color: tx.amount < 0 ? "#EF4444" : "var(--color-primary)" }}>
-                  {fmt(tx.amount)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium leading-tight text-foreground">{tx.nom}</p>
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                  {tx.categoryNom} · {dateFormatter.format(new Date(tx.date))}
                 </p>
-                <p className="text-xs text-muted-foreground">{dateFormatter.format(new Date(tx.date))}</p>
               </div>
-            </div>
+              <p
+                className="flex-shrink-0 text-sm font-semibold tabular-nums"
+                style={{ color: tx.amount < 0 ? "var(--color-foreground)" : "var(--color-primary)" }}
+              >
+                {tx.amount < 0 ? "−" : "+"} {formatMontant(Math.abs(tx.amount), devise)}
+              </p>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </DashboardCard>
   );
 }

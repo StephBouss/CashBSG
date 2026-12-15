@@ -13,7 +13,7 @@ test.describe("Saisie d'une dépense", () => {
   test("ajoute une dépense et la retrouve dans la liste des dépenses", async ({ page }) => {
     await loginAsTestAccount(page);
 
-    await page.getByRole("button", { name: "+ Ajouter" }).click();
+    await page.getByRole("button", { name: "Nouvelle opération" }).click();
     await expect(page.getByText("Ajouter une transaction")).toBeVisible();
 
     // Le type "Dépense" est déjà sélectionné par défaut depuis le dashboard.

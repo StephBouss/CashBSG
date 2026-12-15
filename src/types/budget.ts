@@ -17,6 +17,8 @@ export interface Income {
   montant: number;
   frequence: string | null;
   date: string;
+  /** Modèle récurrent dont la ligne est une occurrence (null = ponctuelle). */
+  recurringId?: string | null;
 }
 
 export type ExpenseStatut = "paye" | "a_venir" | "en_retard";
@@ -31,6 +33,8 @@ export interface Expense {
   priorite: string | null;
   statut: ExpenseStatut;
   datePaiement: string | null;
+  /** Modèle récurrent dont la ligne est une occurrence (null = ponctuelle). */
+  recurringId?: string | null;
 }
 
 export interface TrackedExpense {

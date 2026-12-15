@@ -5,6 +5,7 @@ import { monthRange } from "@/lib/month";
 import type { Expense } from "@/types/budget";
 import { useAuth } from "@/hooks/useAuth";
 import { LIVE_QUERY_OPTIONS } from "@/lib/queryConfig";
+import { softDelete } from "@/lib/softDelete";
 
 export interface UseExpensesOptions {
   /** Désactivez pour les appels secondaires (ex: mois de comparaison) afin
@@ -41,9 +42,9 @@ export function useExpenses(month: Date = new Date(), options: UseExpensesOption
     queryFn: async (): Promise<Expense[]> => {
       let request = supabase
         .from("expenses")
-        .select(
-          "id, user_id, category_id, nom, montant, date_echeance, priorite, statut, date_paiement"
-        )
+        // "*" plutôt qu'une liste : inclut recurring_id une fois la migration
+        // 20261215191141 appliquée, sans casser la requête avant.
+        .select("*")
         .gte("date_echeance", start)
         .lte("date_echeance", end);
 
@@ -65,6 +66,7 @@ export function useExpenses(month: Date = new Date(), options: UseExpensesOption
         priorite: row.priorite,
         statut: row.statut,
         datePaiement: row.date_paiement,
+        recurringId: row.recurring_id ?? null,
       }));
     },
   });
@@ -174,11 +176,7 @@ export async function createExpense(userId: string, input: CreateExpenseInput) {
 }
 
 export async function deleteExpense(expenseId: string) {
-  const { error } = await supabase
-    .from("expenses")
-    .update({ deleted_at: new Date().toISOString() })
-    .eq("id", expenseId);
-  if (error) throw error;
+  await softDelete("expenses", expenseId);
 }
 
 export interface UpdateExpenseInput {

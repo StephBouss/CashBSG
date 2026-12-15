@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import type { SavingsAccount, SavingsAccountType, SavingsContributionMode } from "@/types/budget";
 import { useAuth } from "@/hooks/useAuth";
 import { LIVE_QUERY_OPTIONS } from "@/lib/queryConfig";
+import { softDelete } from "@/lib/softDelete";
 
 export function useSavingsAccounts(type: SavingsAccountType) {
   const { user } = useAuth();
@@ -102,9 +103,5 @@ export async function updateSavingsAccount(accountId: string, input: CreateSavin
  * regrouper des années de mouvements réels (savings_movements en cascade) ;
  * un hard delete effacerait cet historique en un clic. */
 export async function deleteSavingsAccount(accountId: string) {
-  const { error } = await supabase
-    .from("savings_accounts")
-    .update({ deleted_at: new Date().toISOString() })
-    .eq("id", accountId);
-  if (error) throw error;
+  await softDelete("savings_accounts", accountId);
 }

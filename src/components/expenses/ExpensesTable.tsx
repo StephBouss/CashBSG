@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { RecurringBadge } from "@/components/recurrence/RecurringList";
 import { formatMontant } from "@/lib/formatters";
 import { markExpensePaid, deleteExpense, updateExpense } from "@/hooks/useExpenses";
 import { useProfile } from "@/hooks/useProfile";
@@ -11,6 +12,8 @@ interface ExpensesTableProps {
   categories: Category[];
   onChanged: () => void;
   onAddClick: () => void;
+  /** Ouvre la gestion de la récurrence d'une occurrence (pastille « Mensuel »). */
+  onManageRecurrence?: (recurringId: string) => void;
 }
 
 const statusColors: Record<string, string> = {
@@ -54,7 +57,7 @@ const MIN_TABLE_WIDTH = 32 + NOM_W + CATEGORIE_W + MONTANT_W + ECHEANCE_W + PRIO
 const fixedCol = (width: number) => ({ width: `${width}px`, flexShrink: 0 });
 const nomCol = { flex: `1 1 ${NOM_W}px`, minWidth: `${NOM_W}px` };
 
-export function ExpensesTable({ expenses, categories, onChanged, onAddClick }: ExpensesTableProps) {
+export function ExpensesTable({ expenses, categories, onChanged, onAddClick, onManageRecurrence }: ExpensesTableProps) {
   const { data: profile } = useProfile();
   const devise = profile?.devise ?? "FCFA";
   const categoryById = new Map(categories.map((c) => [c.id, c]));
@@ -88,8 +91,39 @@ export function ExpensesTable({ expenses, categories, onChanged, onAddClick }: E
     onChanged();
   };
 
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleDelete = async (expense: Expense) => {
+    if (!window.confirm(`Supprimer la dépense « ${expense.nom} » ?`)) return;
+    setDeleteError(null);
+    setDeletingId(expense.id);
+    try {
+      await deleteExpense(expense.id);
+      onChanged();
+    } catch (err) {
+      setDeleteError(
+        `La suppression de « ${expense.nom} » a échoué : ${(err as Error).message ?? "erreur inconnue"}.`
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
     <div>
+      {deleteError && (
+        <div
+          role="alert"
+          className="mb-3 mx-2 flex items-start justify-between gap-3 rounded-md px-3 py-2 text-xs"
+          style={{ background: "rgba(239,68,68,0.1)", color: "#B91C1C" }}
+        >
+          <span>{deleteError}</span>
+          <button type="button" onClick={() => setDeleteError(null)} aria-label="Fermer le message d'erreur">
+            <Icon i="x" size={14} />
+          </button>
+        </div>
+      )}
       <div className="flex items-center justify-between mb-4 px-2">
         <div>
           <p className="text-sm font-semibold text-foreground">Dépenses</p>
@@ -216,11 +250,21 @@ export function ExpensesTable({ expenses, categories, onChanged, onAddClick }: E
                     </>
                   ) : (
                     <>
-                      <div
-                        className="font-medium text-foreground truncate"
-                        style={{ ...nomCol, textDecoration: checked ? "line-through" : "none" }}
-                      >
-                        {expense.nom}
+                      <div className="flex items-center gap-2 min-w-0" style={nomCol}>
+                        <span
+                          className="font-medium text-foreground truncate"
+                          style={{ textDecoration: checked ? "line-through" : "none" }}
+                        >
+                          {expense.nom}
+                        </span>
+                        {expense.recurringId && (
+                          <RecurringBadge
+                            label="Mensuel"
+                            onClick={
+                              onManageRecurrence ? () => onManageRecurrence(expense.recurringId!) : undefined
+                            }
+                          />
+                        )}
                       </div>
                       <div style={fixedCol(CATEGORIE_W)} className="text-xs text-muted-foreground truncate pr-2">
                         {category?.nom ?? "—"}
@@ -276,8 +320,12 @@ export function ExpensesTable({ expenses, categories, onChanged, onAddClick }: E
                           <Icon i="edit-2" size={13} />
                         </button>
                         <button
-                          onClick={() => deleteExpense(expense.id).then(onChanged)}
-                          className="p-1.5 rounded text-xs"
+                          type="button"
+                          onClick={() => handleDelete(expense)}
+                          disabled={deletingId === expense.id}
+                          aria-label={`Supprimer ${expense.nom}`}
+                          title="Supprimer"
+                          className="p-1.5 rounded text-xs disabled:opacity-50"
                           style={{ background: "rgba(239,68,68,0.1)", color: "#EF4444" }}
                         >
                           <Icon i="trash-2" size={13} />

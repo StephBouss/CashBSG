@@ -61,6 +61,7 @@ import {
   MapPin,
   Rocket,
   Copy,
+  Repeat,
   type LucideIcon,
 } from "lucide-react";
 
@@ -127,6 +128,7 @@ const icons: Record<string, LucideIcon> = {
   "map-pin": MapPin,
   rocket: Rocket,
   copy: Copy,
+  repeat: Repeat,
 };
 
 interface IconProps {
