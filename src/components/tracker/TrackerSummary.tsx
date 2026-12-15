@@ -50,7 +50,7 @@ export function TrackerSummary({ expenses, categories }: TrackerSummaryProps) {
         </GlassCard>
         <GlassCard className="p-4">
           <p className="text-xs text-muted-foreground">Ce mois-ci</p>
-          <p className="text-xl font-semibold font-headings mt-1" style={{ color: "var(--attention-text)" }}>{formatMontant(totalMois, devise)}</p>
+          <p className="text-xl font-semibold font-headings mt-1" style={{ color: "var(--accent-text)" }}>{formatMontant(totalMois, devise)}</p>
         </GlassCard>
         <GlassCard className="p-4">
           <p className="text-xs text-muted-foreground">Total général</p>

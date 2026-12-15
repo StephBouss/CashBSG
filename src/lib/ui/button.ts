@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { clsx } from "clsx";
-import { attentionStyle } from "@/lib/ui/surfaces";
+import { highlightStyle } from "@/lib/ui/surfaces";
 
 export type ButtonVariant = "primary" | "glass" | "ghost" | "action" | "danger";
 export type ButtonSize = "sm" | "md";
@@ -15,7 +15,7 @@ export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize
   return clsx(
     "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-transform duration-200",
     "hover:-translate-y-px active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0",
-    variant === "ghost" ? "text-foreground hover:bg-black/5" : variant === "glass" ? "text-foreground" : variant === "action" ? "" : "text-white",
+    variant === "ghost" ? "text-foreground hover:bg-black/5" : variant === "glass" || variant === "action" ? "text-foreground" : "text-white",
     SIZES[size]
   );
 }
@@ -25,7 +25,7 @@ export function buttonStyle(variant: ButtonVariant = "primary"): CSSProperties {
     case "primary":
       return { background: "var(--primary-gradient)", boxShadow: "0 8px 24px rgba(4,120,87,0.28)" };
     case "action":
-      return attentionStyle({ strong: true });
+      return highlightStyle({ strong: true });
     case "danger":
       return {
         background: "linear-gradient(135deg, var(--accent-danger-from), var(--accent-danger-to))",

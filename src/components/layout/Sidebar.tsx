@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useOnboardingStatus } from "@/hooks/useOnboardingStatus";
 import { useBetaTest } from "@/hooks/useBetaTest";
 import logoIcon from "@/assets/logo-icon.svg";
-import { attentionStyle } from "@/lib/ui/surfaces";
+import { highlightStyle } from "@/lib/ui/surfaces";
 
 /**
  * Barre latérale (tablette et ordinateur). Sur mobile, la navigation passe
@@ -60,8 +60,8 @@ export function Sidebar() {
               style={({ isActive }) =>
                 action
                   ? {
-                      ...attentionStyle({ strong: true }),
-                      ...(isActive ? { boxShadow: "0 0 0 2px var(--attention-border), 0 4px 12px var(--attention-shadow)" } : {}),
+                      ...highlightStyle({ strong: true }),
+                      ...(isActive ? { boxShadow: "0 0 0 2px var(--highlight-border), 0 4px 12px var(--highlight-shadow)" } : {}),
                     }
                   : isActive
                     ? {
@@ -73,7 +73,7 @@ export function Sidebar() {
               }
             >
               {action && <span aria-hidden="true" className="animate-shine pointer-events-none absolute inset-0" />}
-              <Icon i={item.icon} size={17} className="relative" />
+              <Icon i={item.icon} size={17} className="relative" style={action ? { color: "var(--color-primary-dark)" } : undefined} />
               <span className="relative flex-1">{item.label}</span>
               {lockedOn.includes(item.to) && <Icon i="lock" size={13} className="relative flex-shrink-0 opacity-60" />}
             </NavLink>
@@ -84,13 +84,10 @@ export function Sidebar() {
       {upgrade && (
         <NavLink
           to={upgrade.to}
-          className={clsx(
-            "relative mt-2 flex items-center justify-center gap-2 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-semibold transition-transform duration-200 hover:scale-[1.03] active:scale-95",
-            upgrade.tone !== "beta" && "text-white"
-          )}
+          className="relative mt-2 flex items-center justify-center gap-2 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.03] active:scale-95"
           style={
             upgrade.tone === "beta"
-              ? attentionStyle({ strong: true })
+              ? { background: "var(--primary-gradient)", boxShadow: "0 8px 24px rgba(4,120,87,0.28)" }
               : { background: "linear-gradient(135deg, #7C3AED, #4F46E5)", boxShadow: "0 8px 24px rgba(124,58,237,0.3)" }
           }
         >

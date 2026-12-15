@@ -54,7 +54,7 @@ export default function ExpensesPage() {
         subtitle={
           <>
             Factures et charges du mois, plus les impayés en retard. Une dépense déjà réglée ?{" "}
-            <Link to="/app/tracker" className="font-semibold underline" style={{ color: "var(--attention-text)" }}>
+            <Link to="/app/tracker" className="font-semibold underline" style={{ color: "var(--accent-text)" }}>
               Notez-la dans le Tracker
             </Link>
             .

@@ -9,7 +9,7 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { useAuth } from "@/hooks/useAuth";
 import { createTrackedExpense } from "@/hooks/useExpenseTracker";
 import type { Category } from "@/types/budget";
-import { attentionStyle } from "@/lib/ui/surfaces";
+import { buttonStyle } from "@/lib/ui/button";
 
 const schema = z.object({
   nom: z.string().min(1, "Le nom de la dépense est requis"),
@@ -58,11 +58,11 @@ export function TrackerForm({ categories, onCreated, limitReached, limit }: Trac
   };
 
   return (
-    <GlassCard tone="warning" className="p-5 mb-6">
+    <GlassCard solid="action" className="p-5 mb-6">
       <div className="flex items-center gap-2 mb-1">
         <span
-          className="flex h-7 w-7 items-center justify-center rounded-full"
-          style={attentionStyle({ strong: true })}
+          className="flex h-7 w-7 items-center justify-center rounded-full text-white"
+          style={{ background: "var(--primary-gradient)" }}
         >
           <Icon i="zap" size={14} />
         </span>
@@ -155,8 +155,8 @@ export function TrackerForm({ categories, onCreated, limitReached, limit }: Trac
           <button
             type="submit"
             disabled={isSubmitting || limitReached}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition-transform hover:-translate-y-px disabled:opacity-60"
-            style={attentionStyle({ strong: true })}
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm text-white transition-transform hover:-translate-y-px disabled:opacity-60"
+            style={buttonStyle("primary")}
           >
             <Icon i="zap" size={14} />
             Tracker dépense

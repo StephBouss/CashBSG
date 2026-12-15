@@ -21,13 +21,13 @@ type Status = ReturnType<typeof effectiveExpenseStatus>;
 
 const STATUS: Record<string, { label: string; color: string }> = {
   paye: { label: "Payé", color: "var(--color-primary)" },
-  a_venir: { label: "À venir", color: "var(--attention-text)" },
+  a_venir: { label: "À venir", color: "var(--accent-text)" },
   en_retard: { label: "En retard", color: "#B91C1C" },
 };
 
 const PRIORITY: Record<string, { label: string; color: string }> = {
   high: { label: "Haute", color: "#B91C1C" },
-  medium: { label: "Moyenne", color: "var(--attention-text)" },
+  medium: { label: "Moyenne", color: "var(--accent-text)" },
   low: { label: "Basse", color: "var(--color-secondary)" },
 };
 
@@ -228,7 +228,7 @@ export function ExpensesTable({ expenses, categories, onChanged, onManageRecurre
         </GlassCard>
         <GlassCard tone="warning" className="p-4">
           <p className="text-xs font-medium text-muted-foreground">À venir</p>
-          <p className="mt-1 text-xl font-semibold tabular-nums" style={{ color: "var(--attention-text)" }}>
+          <p className="mt-1 text-xl font-semibold tabular-nums" style={{ color: "var(--accent-text)" }}>
             {formatMontant(totalAVenir, devise)}
           </p>
         </GlassCard>

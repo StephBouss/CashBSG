@@ -3,14 +3,14 @@ import type { CSSProperties } from "react";
 /** Verre teinté : reste translucide, prend la couleur du message. */
 export type SurfaceTone = "default" | "success" | "warning" | "danger";
 /**
- * Mise en avant : `action` = verre jaune « attention » (texte sombre),
+ * Mise en avant : `action` = verre teinté du thème (discret),
  * `danger` et `primary` = fond plein (texte blanc).
  */
 export type SurfaceSolid = "action" | "danger" | "primary";
 
 const TINTS: Record<Exclude<SurfaceTone, "default">, string> = {
   success: "16,185,129",
-  warning: "234,179,8",
+  warning: "234,88,12",
   danger: "220,38,38",
 };
 
@@ -20,29 +20,20 @@ const SOLIDS: Record<Exclude<SurfaceSolid, "action">, { from: string; to: string
 };
 
 /**
- * Verre jaune « attention » : translucide, flouté, bordure dorée. Le texte
- * passe en brun foncé (thèmes clairs) ou jaune pâle (thèmes sombres) via les
- * jetons --attention-* de index.css. `strong` : teinte plus dense, pour les
- * petits éléments (onglet Tracker, pastilles).
+ * Mise en avant discrète : verre teinté de la couleur du thème (vert par
+ * défaut), flouté, bordure assortie. Le texte garde la couleur du thème.
+ * `strong` : teinte un peu plus dense, pour les petits éléments (onglet
+ * Tracker).
  */
-export function attentionStyle(opts: { strong?: boolean } = {}): CSSProperties {
-  const k = opts.strong ? "attention-strong" : "attention";
+export function highlightStyle(opts: { strong?: boolean } = {}): CSSProperties {
+  const k = opts.strong ? "highlight-strong" : "highlight";
   return {
     background: `linear-gradient(135deg, var(--${k}-from), var(--${k}-to))`,
-    backdropFilter: "blur(20px) saturate(1.4)",
-    WebkitBackdropFilter: "blur(20px) saturate(1.4)",
-    border: "1px solid var(--attention-border)",
-    boxShadow: "0 10px 28px var(--attention-shadow), inset 0 1px 0 rgba(255,255,255,0.35)",
-    color: "var(--attention-ink)",
-    ...({
-      "--color-foreground": "var(--attention-ink)",
-      "--color-ink": "var(--attention-ink)",
-      "--color-muted-foreground": "var(--attention-ink-muted)",
-      "--ink-r": "var(--attention-ink-r)",
-      "--ink-g": "var(--attention-ink-g)",
-      "--ink-b": "var(--attention-ink-b)",
-      "--shine-color": "var(--attention-shine)",
-    } as CSSProperties),
+    backdropFilter: "blur(20px)",
+    WebkitBackdropFilter: "blur(20px)",
+    border: "1px solid var(--highlight-border)",
+    boxShadow: "0 10px 28px var(--highlight-shadow)",
+    color: "var(--color-foreground)",
   };
 }
 
@@ -54,11 +45,11 @@ export function isSolidSurface(opts: { solid?: SurfaceSolid } = {}): boolean {
  * Style d'une surface de l'application :
  * - verre (défaut) : translucide et flouté, couleur du thème ;
  * - verre teinté (`tone`) : bonnes nouvelles, infos secondaires ;
- * - mise en avant (`solid`) : verre jaune « attention » pour `action`,
+ * - mise en avant (`solid`) : verre teinté du thème pour `action`,
  *   fond plein à texte blanc pour `danger` et `primary`.
  */
 export function surfaceStyle(opts: { tone?: SurfaceTone; solid?: SurfaceSolid } = {}): CSSProperties {
-  if (opts.solid === "action") return attentionStyle();
+  if (opts.solid === "action") return highlightStyle();
   if (opts.solid) {
     const s = SOLIDS[opts.solid];
     return {

@@ -233,10 +233,10 @@ export function GoalsGallery({ goals, limit, limitReached, onChanged, onAddClick
           </div>
           <div className="p-5 rounded-lg" style={{ background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.2)" }}>
             <div className="flex items-center gap-2 mb-2">
-              <Icon i="trending-up" size={16} style={{ color: "var(--attention-text)" }} />
+              <Icon i="trending-up" size={16} style={{ color: "var(--accent-text)" }} />
               <p className="text-xs text-muted-foreground">Taux completion moy.</p>
             </div>
-            <p className="text-xl font-semibold" style={{ color: "var(--attention-text)" }}>{avgCompletion}%</p>
+            <p className="text-xl font-semibold" style={{ color: "var(--accent-text)" }}>{avgCompletion}%</p>
           </div>
         </div>
       )}

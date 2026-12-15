@@ -31,12 +31,11 @@ function dismiss(value: string) {
   }
 }
 
-// Sur verre jaune « attention » : bouton brun foncé / jaune pâle (clair : 7.5:1),
-// inversé sur les thèmes sombres (11:1), via les jetons --attention-button-*.
+// Sur verre teinté vert : bouton vert plein, comme les autres actions.
 const onActionButton = {
-  background: "var(--attention-button-bg)",
-  color: "var(--attention-button-ink)",
-  boxShadow: "0 6px 16px rgba(0,0,0,0.12)",
+  background: "var(--primary-gradient)",
+  color: "#ffffff",
+  boxShadow: "0 6px 16px rgba(4,120,87,0.25)",
 };
 
 const primaryButton = {
@@ -69,9 +68,9 @@ export function SpendingChallengeCard() {
         <div className="flex items-start gap-3">
           <div
             className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full"
-            style={{ background: "rgba(255,255,255,0.3)", border: "1px solid var(--attention-border)" }}
+            style={{ background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.7)", border: "1px solid var(--highlight-border)" }}
           >
-            <Icon i="target" size={18} />
+            <Icon i="target" size={18} style={{ color: "var(--color-primary-dark)" }} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-foreground">Défi 7 jours : où part mon argent ?</p>
@@ -99,7 +98,7 @@ export function SpendingChallengeCard() {
                   dismiss("invite");
                   setDismissed("invite");
                 }}
-                className="px-3 py-2 rounded-lg text-xs font-medium text-foreground hover:bg-white/20"
+                className="px-3 py-2 rounded-lg text-xs font-medium text-muted-foreground hover:bg-white/30"
               >
                 Plus tard
               </button>
@@ -134,8 +133,8 @@ export function SpendingChallengeCard() {
               style={{
                 background:
                   i < current
-                    ? "var(--attention-ink)"
-                    : "rgba(var(--attention-ink-r),var(--attention-ink-g),var(--attention-ink-b),0.2)",
+                    ? "var(--color-primary)"
+                    : "color-mix(in srgb, var(--color-primary) 20%, transparent)",
               }}
             />
           ))}

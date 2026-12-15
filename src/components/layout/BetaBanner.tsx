@@ -56,10 +56,16 @@ export function BetaBanner() {
   return (
     <div
       className="flex items-center gap-3 px-4 md:px-8 py-2.5 text-sm"
-      style={{ background: "linear-gradient(90deg, rgba(245,158,11,0.16), rgba(251,191,36,0.22))", borderBottom: "1px solid rgba(217,119,6,0.3)", color: "#92400E" }}
+      style={{
+        background: "linear-gradient(90deg, var(--highlight-from), var(--highlight-to))",
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+        borderBottom: "1px solid var(--highlight-border)",
+        color: "var(--color-foreground)",
+      }}
       role="status"
     >
-      <Icon i={mode === "test" ? "sparkles" : "gift"} size={16} style={{ flexShrink: 0 }} />
+      <Icon i={mode === "test" ? "sparkles" : "gift"} size={16} style={{ flexShrink: 0, color: "var(--color-primary-dark)" }} />
       <p className="flex-1 min-w-0">
         {mode === "test" ? (
           <>
