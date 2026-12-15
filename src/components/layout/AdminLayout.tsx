@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { AdminSidebar } from "@/components/layout/AdminSidebar";
 import { Header } from "@/components/layout/Header";
+import { AppBackdrop } from "@/components/layout/AppBackdrop";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 
@@ -21,7 +22,8 @@ export function AdminLayout() {
   if (!profile?.isAdmin) return <Navigate to="/app" replace />;
 
   return (
-    <div className="flex min-h-screen">
+    <div className="relative isolate flex min-h-screen">
+      <AppBackdrop />
       <AdminSidebar mobileOpen={mobileNavOpen} onCloseMobile={() => setMobileNavOpen(false)} />
       <div className="flex flex-1 flex-col min-w-0">
         <Header onOpenMenu={() => setMobileNavOpen(true)} showNotifications={false} />

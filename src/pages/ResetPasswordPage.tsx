@@ -70,7 +70,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-2xl bg-primary px-4 py-2 font-medium text-white hover:opacity-90"
+              className="rounded-2xl px-4 py-3 font-semibold text-white shadow-[0_8px_24px_rgba(4,120,87,0.28)] transition-transform hover:-translate-y-px [background:var(--primary-gradient)]"
             >
               Mettre à jour le mot de passe
             </button>
