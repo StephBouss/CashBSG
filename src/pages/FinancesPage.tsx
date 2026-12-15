@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { SavingsSection } from "@/components/finances/SavingsSection";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 const TABS = [
   { key: "epargne", label: "Épargne" },
@@ -11,21 +12,37 @@ export default function FinancesPage() {
 
   return (
     <div className="flex flex-col min-w-0">
-      <div className="mb-6">
-        <h1 className="text-2xl font-headings font-semibold text-foreground">Finances</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Épargne et investissements</p>
-      </div>
+      <PageHeader
+        title={
+          <>
+            Faites <PageHeader.Highlight>grandir</PageHeader.Highlight> votre argent
+          </>
+        }
+        subtitle="Vos comptes d'épargne et vos investissements, au même endroit."
+      />
 
-      <div className="flex gap-2 mb-6">
+      <div
+        role="tablist"
+        aria-label="Type de compte"
+        className="mb-6 inline-flex self-start rounded-2xl p-1"
+        style={{
+          background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.6)",
+          border: "1px solid rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.85)",
+          backdropFilter: "blur(20px)",
+        }}
+      >
         {TABS.map((t) => (
           <button
             key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
-            className="px-4 py-2.5 rounded-lg text-sm font-medium"
+            className="rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors"
             style={
               tab === t.key
-                ? { background: "rgba(16,185,129,0.15)", border: "1px solid rgba(16,185,129,0.3)", color: "var(--color-primary)" }
-                : { background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.7)", border: "1px solid rgba(0,0,0,0.08)", color: "var(--color-ink)" }
+                ? { background: "var(--primary-gradient)", color: "#ffffff", boxShadow: "0 6px 16px rgba(4,120,87,0.25)" }
+                : { color: "var(--color-muted-foreground)" }
             }
           >
             {t.label}

@@ -14,11 +14,25 @@ import { effectivePlan, formatFcfa, mobileMoneyAmount, PLAN_LABELS, planFeatureL
 import type { Plan } from "@/types/budget";
 import { useAuth } from "@/hooks/useAuth";
 import { discountedPrice, formatBetaDate, isBetaTester, toBetaTest, useBetaTest, type BetaTest } from "@/hooks/useBetaTest";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Pill } from "@/components/ui/Pill";
 
 function BetaTestNotice({ beta }: { beta: BetaTest }) {
   return (
     <div className="flex flex-col min-w-0 max-w-3xl">
-      <h1 className="text-2xl font-headings font-semibold text-foreground mb-6">Phase de test</h1>
+      <PageHeader
+        badge={
+          <Pill tone="action">
+            <Icon i="gift" size={12} />
+            Offert pendant la phase de test
+          </Pill>
+        }
+        title={
+          <>
+            Tout est <PageHeader.Highlight>ouvert</PageHeader.Highlight>
+          </>
+        }
+      />
       <GlassCard className="p-6 sm:p-8 flex flex-col gap-4" style={{ borderColor: "rgba(245,158,11,0.5)" }}>
         <div className="flex items-center gap-3">
           <Icon i="gift" size={22} style={{ color: "#D97706" }} />
@@ -35,7 +49,7 @@ function BetaTestNotice({ beta }: { beta: BetaTest }) {
         <Link
           to="/app/avis"
           className="self-start min-h-[44px] inline-flex items-center gap-2 px-5 rounded-xl text-sm font-semibold"
-          style={{ background: "#0F5F51", color: "#fff" }}
+          style={{ background: "#047857", color: "#fff" }}
         >
           <Icon i="message-circle" size={16} />
           Donner mon avis
@@ -89,11 +103,16 @@ export default function UpgradePage() {
   return (
     <div className="flex flex-col min-w-0 max-w-5xl">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-headings font-semibold text-foreground">Mettre à niveau votre offre</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Votre formule actuelle : <strong>{PLAN_LABELS[currentPlan]}</strong>.
-          </p>
+        <div className="min-w-0">
+          <div className="mb-3">
+            <Pill>
+              <Icon i="rocket" size={12} />
+              Formule actuelle : {PLAN_LABELS[currentPlan]}
+            </Pill>
+          </div>
+          <h1 className="font-headings text-2xl font-semibold leading-tight text-foreground md:text-3xl">
+            Passez à la <PageHeader.Highlight>vitesse supérieure</PageHeader.Highlight>
+          </h1>
         </div>
         <div
           className="inline-flex rounded-full p-1 border"
@@ -108,7 +127,7 @@ export default function UpgradePage() {
               aria-pressed={period === p}
               onClick={() => setPeriod(p)}
               className="min-h-[40px] px-4 rounded-full text-sm font-semibold transition-colors"
-              style={period === p ? { background: "#0F5F51", color: "#fff" } : { color: "var(--color-ink)" }}
+              style={period === p ? { background: "#047857", color: "#fff" } : { color: "var(--color-ink)" }}
             >
               {p === "monthly" ? "Mensuel" : "Annuel · 2 mois offerts"}
             </button>
@@ -129,7 +148,7 @@ export default function UpgradePage() {
 
       {showFounder && (
         <GlassCard className="mb-6 flex items-center gap-3 p-4" style={{ borderColor: "rgba(25,174,148,0.45)" }}>
-          <Icon i="star" size={18} style={{ color: "#19AE94" }} />
+          <Icon i="star" size={18} style={{ color: "#10B981" }} />
           <p className="text-sm text-foreground">
             <strong>Tarif fondateur</strong> : les {founderOffer!.totalSlots} premiers abonnés gardent leur prix à vie.
             Plus que <strong>{founderOffer!.remainingSlots}</strong> places.
@@ -150,7 +169,7 @@ export default function UpgradePage() {
 
       {pendingRequest && (
         <GlassCard className="mb-6 flex items-center gap-3 p-4" style={{ borderColor: "rgba(25,174,148,0.45)" }}>
-          <Icon i="clock" size={18} style={{ color: "#19AE94" }} />
+          <Icon i="clock" size={18} style={{ color: "#10B981" }} />
           <p className="text-sm text-foreground">
             Votre demande de passage à <strong>{PLAN_LABELS[pendingRequest.requested_plan]}</strong> (
             {pendingRequest.billing_period === "yearly" ? "annuel" : "mensuel"}) a bien été reçue. Nous vous
@@ -185,14 +204,14 @@ export default function UpgradePage() {
               <GlassCard
                 key={plan}
                 className="p-6 flex flex-col"
-                style={featured ? { border: "2px solid #19AE94", boxShadow: "0 12px 32px rgba(15,95,81,0.18)" } : undefined}
+                style={featured ? { border: "2px solid #10B981", boxShadow: "0 12px 32px rgba(4,120,87,0.18)" } : undefined}
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-headings font-semibold text-foreground" style={{ fontSize: "18px" }}>
                     {PLAN_LABELS[plan]}
                   </p>
                   {featured && (
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#19AE94", color: "#fff" }}>
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#10B981", color: "#fff" }}>
                       Pour 2
                     </span>
                   )}
@@ -232,7 +251,7 @@ export default function UpgradePage() {
                 <ul className="flex flex-col gap-2 my-5 flex-1">
                   {planFeatureList(entry).map((perk) => (
                     <li key={perk} className="flex items-start gap-2 text-sm text-foreground">
-                      <Icon i="check" size={14} style={{ color: "#19AE94", marginTop: "3px", flexShrink: 0 }} />
+                      <Icon i="check" size={14} style={{ color: "#10B981", marginTop: "3px", flexShrink: 0 }} />
                       <span>{perk}</span>
                     </li>
                   ))}
@@ -248,8 +267,8 @@ export default function UpgradePage() {
                     className="w-full min-h-[44px] px-4 rounded-xl text-sm font-semibold transition-transform duration-200 hover:scale-[1.03] active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
                     style={
                       featured
-                        ? { background: "#0F5F51", color: "#fff" }
-                        : { background: "transparent", color: "#0F5F51", border: "1.5px solid #0F5F51" }
+                        ? { background: "#047857", color: "#fff" }
+                        : { background: "transparent", color: "#047857", border: "1.5px solid #047857" }
                     }
                   >
                     Passer à {PLAN_LABELS[plan]}
@@ -263,7 +282,7 @@ export default function UpgradePage() {
 
       <div className="grid gap-4 mt-6 lg:grid-cols-2">
         <GlassCard className="p-5 flex items-start gap-3">
-          <Icon i="shield" size={20} style={{ color: "#19AE94", flexShrink: 0, marginTop: "2px" }} />
+          <Icon i="shield" size={20} style={{ color: "#10B981", flexShrink: 0, marginTop: "2px" }} />
           <div>
             <p className="text-sm font-semibold text-foreground">Garantie Iwadu Cash</p>
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
@@ -277,7 +296,7 @@ export default function UpgradePage() {
           </div>
         </GlassCard>
         <GlassCard className="p-5 flex items-start gap-3">
-          <Icon i="gift" size={20} style={{ color: "#19AE94", flexShrink: 0, marginTop: "2px" }} />
+          <Icon i="gift" size={20} style={{ color: "#10B981", flexShrink: 0, marginTop: "2px" }} />
           <div>
             <p className="text-sm font-semibold text-foreground">Parrainez, gagnez des mois</p>
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed">

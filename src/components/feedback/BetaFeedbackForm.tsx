@@ -27,7 +27,7 @@ function Chip({ selected, onClick, children }: { selected: boolean; onClick: () 
       className="min-h-[40px] px-3.5 rounded-full text-sm font-medium transition-colors"
       style={
         selected
-          ? { background: "#0F5F51", color: "#fff", border: "1px solid #0F5F51" }
+          ? { background: "#047857", color: "#fff", border: "1px solid #047857" }
           : { background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.7)", color: "var(--color-ink)", border: "1px solid rgba(0,0,0,0.14)" }
       }
     >

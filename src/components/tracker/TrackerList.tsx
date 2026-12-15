@@ -39,18 +39,28 @@ export function TrackerList({ expenses, categories, onChanged }: TrackerListProp
 
   const saveEdit = async (id: string) => {
     if (!editValues.nom.trim() || !editValues.categoryId || !editValues.montant || editValues.montant <= 0) return;
-    await updateTrackedExpense(id, {
-      nom: editValues.nom.trim(),
-      categoryId: editValues.categoryId,
-      montant: editValues.montant,
-    });
-    setEditingId(null);
-    onChanged();
+    try {
+      await updateTrackedExpense(id, {
+        nom: editValues.nom.trim(),
+        categoryId: editValues.categoryId,
+        montant: editValues.montant,
+      });
+      setEditingId(null);
+      onChanged();
+    } catch (err) {
+      window.alert(`La modification a échoué : ${(err as Error).message || "erreur inconnue"}.`);
+    }
   };
 
   const remove = async (id: string) => {
-    await deleteTrackedExpense(id);
-    onChanged();
+    const nom = expenses.find((e) => e.id === id)?.nom ?? "cette dépense";
+    if (!window.confirm(`Supprimer « ${nom} » ?`)) return;
+    try {
+      await deleteTrackedExpense(id);
+      onChanged();
+    } catch (err) {
+      window.alert(`La suppression a échoué : ${(err as Error).message || "erreur inconnue"}.`);
+    }
   };
 
   return (

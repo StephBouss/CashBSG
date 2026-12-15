@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
+import { GlassCard } from "@/components/ui/GlassCard";
+import { Button } from "@/components/ui/Button";
 import { deleteGoal, useUnreconciledOpeningBalances } from "@/hooks/useGoals";
 import { goalProgressPct, isGoalAchieved } from "@/lib/goalsProgress";
 import { ContributeToGoalModal } from "@/components/goals/ContributeToGoalModal";
@@ -58,7 +60,7 @@ export function GoalsGallery({ goals, limit, limitReached, onChanged, onAddClick
       </div>
 
       {limitReached && (
-        <p className="text-xs mb-4 px-2 text-right" style={{ color: "#EF4444" }}>
+        <p className="text-xs mb-4 px-2 text-right" style={{ color: "#B91C1C" }}>
           Vous avez atteint la limite de {limit} objectif{limit && limit > 1 ? "s" : ""} pour votre formule.{" "}
           <Link to="/app/mise-a-niveau" className="underline font-medium">
             Passez à un plan supérieur
@@ -68,7 +70,17 @@ export function GoalsGallery({ goals, limit, limitReached, onChanged, onAddClick
       )}
 
       {goals.length === 0 ? (
-        <p className="text-sm text-muted-foreground px-2">Aucun objectif pour l'instant. Créez-en un pour commencer à épargner.</p>
+        <GlassCard tone="success" className="py-10 text-center">
+          <Icon i="target" size={30} className="mx-auto mb-2" style={{ color: "var(--color-primary)" }} />
+          <p className="text-sm font-medium text-foreground">Aucun objectif pour l'instant</p>
+          <p className="mt-1 text-xs text-muted-foreground">Fixez un montant et une date, puis suivez chaque versement jusqu'à l'objectif.</p>
+          {!limitReached && (
+            <Button className="mt-4" size="sm" onClick={onAddClick}>
+              <Icon i="plus" size={14} />
+              Créer mon premier objectif
+            </Button>
+          )}
+        </GlassCard>
       ) : (
         <div className="grid grid-cols-1 gap-5" style={{ gridAutoRows: "max-content" }}>
           {goals.map((goal) => {
@@ -124,10 +136,19 @@ export function GoalsGallery({ goals, limit, limitReached, onChanged, onAddClick
                       <Icon i="edit-2" size={13} />
                     </button>
                     <button
-                      onClick={() => deleteGoal(goal.id).then(onChanged)}
+                      type="button"
+                      onClick={async () => {
+                        if (!window.confirm(`Supprimer l'objectif « ${goal.label} » ?`)) return;
+                        try {
+                          await deleteGoal(goal.id);
+                          onChanged();
+                        } catch (err) {
+                          window.alert(`La suppression a échoué : ${(err as Error).message || "erreur inconnue"}.`);
+                        }
+                      }}
                       aria-label="Supprimer l'objectif"
-                      className="w-10 h-10 rounded flex items-center justify-center"
-                      style={{ background: "rgba(239,68,68,0.1)", color: "#EF4444" }}
+                      className="w-10 h-10 rounded-lg flex items-center justify-center"
+                      style={{ background: "rgba(220,38,38,0.1)", color: "#B91C1C" }}
                     >
                       <Icon i="trash-2" size={13} />
                     </button>

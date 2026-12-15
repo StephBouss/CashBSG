@@ -89,23 +89,40 @@ export function SavingsAccountCard({ account, color, onChanged }: SavingsAccount
         </div>
         <div className="flex gap-1">
           <button
+            type="button"
             onClick={() => setModalOpen(true)}
-            className="p-1.5 rounded text-xs"
-            style={{ background: `${color}20`, color }}
+            aria-label={`Ajouter un mouvement à ${account.nom}`}
+            title="Ajouter un mouvement"
+            className="flex h-8 w-8 items-center justify-center rounded-lg"
+            style={{ background: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
           >
             <Icon i="plus" size={14} />
           </button>
           <button
+            type="button"
             onClick={() => setEditModalOpen(true)}
-            className="p-1.5 rounded text-xs"
-            style={{ background: "rgba(0,0,0,0.06)", color: "var(--color-ink)" }}
+            aria-label={`Modifier ${account.nom}`}
+            title="Modifier"
+            className="flex h-8 w-8 items-center justify-center rounded-lg"
+            style={{ background: "rgba(var(--ink-r),var(--ink-g),var(--ink-b),0.06)", color: "var(--color-ink)" }}
           >
             <Icon i="edit-2" size={13} />
           </button>
           <button
-            onClick={() => deleteSavingsAccount(account.id).then(onChanged)}
-            className="p-1.5 rounded text-xs"
-            style={{ background: "rgba(239,68,68,0.1)", color: "#EF4444" }}
+            type="button"
+            onClick={async () => {
+              if (!window.confirm(`Supprimer le compte « ${account.nom} » et son historique ?`)) return;
+              try {
+                await deleteSavingsAccount(account.id);
+                onChanged();
+              } catch (err) {
+                window.alert(`La suppression a échoué : ${(err as Error).message || "erreur inconnue"}.`);
+              }
+            }}
+            aria-label={`Supprimer ${account.nom}`}
+            title="Supprimer"
+            className="flex h-8 w-8 items-center justify-center rounded-lg"
+            style={{ background: "rgba(220,38,38,0.1)", color: "#B91C1C" }}
           >
             <Icon i="trash-2" size={13} />
           </button>

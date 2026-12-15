@@ -5,6 +5,9 @@ import { OnboardingLock } from "@/components/onboarding/OnboardingLock";
 import { useOnboardingStatus } from "@/hooks/useOnboardingStatus";
 import { AiConsentCard } from "@/components/ai-advisor/AiConsentCard";
 import { useProfile } from "@/hooks/useProfile";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Pill } from "@/components/ui/Pill";
+import { Icon } from "@/components/ui/Icon";
 
 export default function AiAdvisorPage() {
   const status = useOnboardingStatus();
@@ -12,14 +15,20 @@ export default function AiAdvisorPage() {
 
   return (
     <div className="flex flex-col min-w-0 h-full">
-      <div className="mb-6">
-        <h1 className="text-2xl font-headings font-semibold text-foreground">
-          Iwadu
-        </h1>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          Votre conseiller financier IA — obtenez des conseils personnalisés
-        </p>
-      </div>
+      <PageHeader
+        badge={
+          <Pill>
+            <Icon i="sparkles" size={12} />
+            Conseiller IA
+          </Pill>
+        }
+        title={
+          <>
+            Posez vos questions à <PageHeader.Highlight>Iwadu</PageHeader.Highlight>
+          </>
+        }
+        subtitle="Des conseils personnalisés à partir de votre budget."
+      />
 
       {!status.loading && !status.isComplete ? (
         <OnboardingLock status={status} />

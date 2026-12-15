@@ -6,6 +6,9 @@ import { effectivePlan } from "@/lib/plan";
 import { GoalsGallery } from "@/components/goals/GoalsGallery";
 import { NewGoalModal } from "@/components/goals/NewGoalModal";
 import type { Goal } from "@/types/budget";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Pill } from "@/components/ui/Pill";
+import { Icon } from "@/components/ui/Icon";
 
 export default function GoalsPage() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -26,10 +29,22 @@ export default function GoalsPage() {
 
   return (
     <div className="flex flex-col min-w-0">
-      <div className="mb-6">
-        <h1 className="text-2xl font-headings font-semibold text-foreground">Objectifs financiers</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Suivi de votre épargne</p>
-      </div>
+      <PageHeader
+        badge={
+          limit !== null ? (
+            <Pill tone={limitReached ? "action" : "primary"}>
+              <Icon i="target" size={12} />
+              {goals.length}/{limit} objectifs
+            </Pill>
+          ) : undefined
+        }
+        title={
+          <>
+            Vos <PageHeader.Highlight>projets</PageHeader.Highlight>, pas à pas
+          </>
+        }
+        subtitle="Une voiture, un terrain, des études : fixez un montant, une date, et suivez votre progression."
+      />
 
       <GoalsGallery
         goals={goals}

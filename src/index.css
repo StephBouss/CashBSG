@@ -29,8 +29,8 @@
   --color-ink: #1a1a2e;
   --color-border: rgba(var(--glass-r), var(--glass-g), var(--glass-b), 0.55);
   --color-input: rgba(var(--glass-r), var(--glass-g), var(--glass-b), 0.35);
-  /* Charte Iwadu (audit 2026-12-05) : le vert profond #0F5F51 porte du texte
-     blanc à ~7,9:1 (l'ancien #10b981 tombait à ~2,5:1, sous le seuil WCAG). */
+  /* Émeraude de l'accueil. Texte blanc : #047857 à 5,5:1, #059669 à 3,8:1
+     (gras) ; #10b981 (2,5:1) reste réservé aux halos, icônes et barres. */
   --color-primary: #059669;
   --color-primary-dark: #047857;
   --color-primary-foreground: #ffffff;

@@ -11,6 +11,7 @@ import type { Goal } from "@/types/budget";
 
 const EMOJIS = ["🎯", "🚗", "🏠", "✈️", "📚", "💻", "🎓", "💍", "🏥", "🎁"];
 const COLORS = ["var(--color-primary)", "var(--color-secondary)", "#F59E0B", "#EC4899", "#6366F1", "#14B8A6"];
+const COLOR_NAMES = ["Vert", "Bleu", "Orange", "Rose", "Indigo", "Turquoise"];
 
 const schema = z.object({
   label: z.string().min(1, "Le nom de l'objectif est requis"),
@@ -93,6 +94,7 @@ export function NewGoalModal({ goal, onClose, onCreated }: NewGoalModalProps) {
         <button
           onClick={onClose}
           type="button"
+          aria-label="Fermer"
           className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center"
           style={{ background: "rgba(0,0,0,0.06)" }}
         >
@@ -115,6 +117,8 @@ export function NewGoalModal({ goal, onClose, onCreated }: NewGoalModalProps) {
                   key={e}
                   type="button"
                   onClick={() => setSelectedIcone(e)}
+                  aria-label={`Icône ${e}`}
+                  aria-pressed={selectedIcone === e}
                   className="w-9 h-9 rounded-lg flex items-center justify-center text-lg"
                   style={{
                     background: selectedIcone === e ? "rgba(16,185,129,0.15)" : "rgba(0,0,0,0.04)",
@@ -130,11 +134,13 @@ export function NewGoalModal({ goal, onClose, onCreated }: NewGoalModalProps) {
           <div>
             <p className="text-xs font-semibold text-foreground block mb-1.5">Couleur</p>
             <div className="flex gap-2">
-              {COLORS.map((c) => (
+              {COLORS.map((c, i) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setSelectedCouleur(c)}
+                  aria-label={`Couleur ${COLOR_NAMES[i]}`}
+                  aria-pressed={selectedCouleur === c}
                   className="w-7 h-7 rounded-full"
                   style={{
                     background: c,
