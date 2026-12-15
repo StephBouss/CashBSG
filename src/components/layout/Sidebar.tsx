@@ -1,219 +1,127 @@
 import { NavLink } from "react-router-dom";
+import { clsx } from "clsx";
 import { Icon } from "@/components/ui/Icon";
+import { NAV_ITEMS, upgradeLink } from "@/components/layout/navConfig";
 import { useProfile } from "@/hooks/useProfile";
 import { useAuth } from "@/hooks/useAuth";
 import { useOnboardingStatus } from "@/hooks/useOnboardingStatus";
-import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useBetaTest } from "@/hooks/useBetaTest";
 import logoIcon from "@/assets/logo-icon.svg";
-import type { Plan } from "@/types/budget";
 
-const navItems = [
-  { to: "/app", label: "Dashboard", icon: "layout-dashboard", end: true },
-  { to: "/app/revenus", label: "Revenus", icon: "trending-up" },
-  { to: "/app/depenses", label: "Dépenses", icon: "credit-card" },
-  { to: "/app/tracker", label: "Tracker", icon: "zap" },
-  { to: "/app/finances", label: "Finances", icon: "piggy-bank" },
-  { to: "/app/objectifs", label: "Objectifs", icon: "target" },
-  { to: "/app/rapports", label: "Rapports", icon: "bar-chart-2" },
-  { to: "/app/conseiller-ia", label: "Iwadu", icon: "bot" },
-  { to: "/app/parametres", label: "Paramètres", icon: "settings" },
-];
+/**
+ * Barre latérale (tablette et ordinateur). Sur mobile, la navigation passe
+ * par la barre du bas (BottomTabBar) et le panneau « Plus » (MoreSheet).
+ */
+export function Sidebar() {
+  const { data: profile } = useProfile();
+  const { user } = useAuth();
+  const onboarding = useOnboardingStatus();
+  const { data: beta } = useBetaTest();
 
-interface SidebarContentProps {
-  displayName: string;
-  initial: string;
-  showProBadgeOn: string[];
-  lockedOn: string[];
-  plan: Plan | undefined;
-  /** Phase de test : « Donner mon avis » remplace « Mettre à niveau ». */
-  betaActive: boolean;
-  onNavigate?: () => void;
-}
+  const displayName = profile?.nom || user?.email || "";
+  const initial = displayName.charAt(0).toUpperCase();
+  const lockedOn = !onboarding.loading && !onboarding.isComplete ? ["/app/conseiller-ia"] : [];
+  const upgrade = upgradeLink({ betaActive: !!beta?.active, plan: profile?.plan });
 
-function SidebarContent({ displayName, initial, showProBadgeOn, lockedOn, plan, betaActive, onNavigate }: SidebarContentProps) {
   return (
-    <>
+    <aside
+      className="sticky top-0 hidden h-screen flex-col px-5 py-8 md:flex"
+      style={{
+        width: "240px",
+        minWidth: "240px",
+        background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.55)",
+        backdropFilter: "blur(32px)",
+        WebkitBackdropFilter: "blur(32px)",
+        borderRight: "1px solid rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.8)",
+      }}
+    >
       {/* Logo */}
-      <div className="flex items-center gap-3 mb-10 px-2">
-        <img src={logoIcon} alt="Iwadu Cash" className="w-9 h-9" />
-        <span className="font-headings font-semibold text-lg text-foreground tracking-tight">
-          Iwadu Cash
-        </span>
+      <div className="mb-10 flex items-center gap-3 px-2">
+        <img src={logoIcon} alt="Iwadu Cash" className="h-9 w-9" />
+        <span className="font-headings text-lg font-semibold tracking-tight text-foreground">Iwadu Cash</span>
       </div>
 
-      {/* Nav Items */}
-      <nav className="flex flex-col gap-1 flex-1">
-        {navItems.map((item) => {
-          // Mise en avant temporaire du Tracker (nouvelle fonctionnalité) :
-          // effet glassmorphism jaune quand l'onglet n'est pas sélectionné,
-          // même gabarit que le surlignage vert de l'onglet actif.
-          const attention = item.to === "/app/tracker";
+      {/* Pages */}
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
+        {NAV_ITEMS.map((item) => {
+          const action = item.highlight === "action";
           return (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
-              onClick={onNavigate}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium ${
-                  isActive ? "text-primary" : attention ? "text-foreground" : "text-foreground opacity-60 hover:opacity-100"
-                }`
+                clsx(
+                  "relative flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-medium transition-opacity",
+                  action ? "font-semibold text-white" : isActive ? "font-semibold" : "text-foreground opacity-70 hover:opacity-100"
+                )
               }
               style={({ isActive }) =>
-                isActive
+                action
                   ? {
-                      background: "rgba(16,185,129,0.12)",
-                      border: "1px solid rgba(16,185,129,0.22)",
-                      boxShadow: "0 0 12px rgba(16,185,129,0.10)",
+                      background: "linear-gradient(135deg, var(--accent-action-from), var(--accent-action-to))",
+                      boxShadow: isActive
+                        ? "0 0 0 2px rgba(255,255,255,0.9), 0 4px 12px rgba(194,65,12,0.28)"
+                        : "0 4px 12px rgba(194,65,12,0.22)",
                     }
-                  : attention
-                  ? {
-                      background: "rgba(245,158,11,0.14)",
-                      border: "1px solid rgba(245,158,11,0.32)",
-                      boxShadow: "0 0 12px rgba(245,158,11,0.18)",
-                      backdropFilter: "blur(20px)",
-                      WebkitBackdropFilter: "blur(20px)",
-                    }
-                  : { border: "1px solid transparent" }
+                  : isActive
+                    ? {
+                        background: "color-mix(in srgb, var(--color-primary) 14%, transparent)",
+                        border: "1px solid color-mix(in srgb, var(--color-primary) 28%, transparent)",
+                        color: "var(--color-primary-dark)",
+                      }
+                    : { border: "1px solid transparent" }
               }
             >
-              {({ isActive }) => (
-                <>
-                  <Icon i={item.icon} size={17} style={!isActive && attention ? { color: "#D97706" } : undefined} />
-                  <span className="flex-1">{item.label}</span>
-                  {lockedOn.includes(item.to) && <Icon i="lock" size={13} style={{ color: "#9CA3AF" }} className="flex-shrink-0" />}
-                  {showProBadgeOn.includes(item.to) && (
-                    <span
-                      className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0"
-                      style={{ background: "rgba(124,58,237,0.12)", color: "#7C3AED" }}
-                    >
-                      PRO
-                    </span>
-                  )}
-                </>
-              )}
+              {action && <span aria-hidden="true" className="animate-shine pointer-events-none absolute inset-0" />}
+              <Icon i={item.icon} size={17} className="relative" />
+              <span className="relative flex-1">{item.label}</span>
+              {lockedOn.includes(item.to) && <Icon i="lock" size={13} className="relative flex-shrink-0 opacity-60" />}
             </NavLink>
           );
         })}
       </nav>
 
-      {betaActive ? (
+      {upgrade && (
         <NavLink
-          to="/app/avis"
-          onClick={onNavigate}
-          className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold mt-2 transition-transform duration-200 hover:scale-105 active:scale-95"
-          style={{
-            background: "linear-gradient(135deg, rgba(245,158,11,0.18), rgba(251,191,36,0.3))",
-            border: "1px solid rgba(217,119,6,0.45)",
-            color: "#B45309",
-            boxShadow: "0 0 16px rgba(245,158,11,0.22)",
-          }}
+          to={upgrade.to}
+          className="relative mt-2 flex items-center justify-center gap-2 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.03] active:scale-95"
+          style={
+            upgrade.tone === "beta"
+              ? {
+                  background: "linear-gradient(135deg, var(--accent-action-from), var(--accent-action-to))",
+                  boxShadow: "0 8px 24px rgba(194,65,12,0.3)",
+                }
+              : { background: "linear-gradient(135deg, #7C3AED, #4F46E5)", boxShadow: "0 8px 24px rgba(124,58,237,0.3)" }
+          }
         >
-          <Icon i="message-circle" size={16} />
-          <span>Donner mon avis</span>
-        </NavLink>
-      ) : plan && plan !== "pro" && (
-        <NavLink
-          to="/app/mise-a-niveau"
-          onClick={onNavigate}
-          className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-white mt-2 transition-transform duration-200 hover:scale-105 active:scale-95"
-          style={{ background: "linear-gradient(135deg, #7C3AED, #4F46E5)", boxShadow: "0 8px 24px rgba(124,58,237,0.3)" }}
-        >
-          <Icon i="rocket" size={16} />
-          <span>Mettre à niveau</span>
+          <span aria-hidden="true" className="animate-shine pointer-events-none absolute inset-0" />
+          <Icon i={upgrade.icon} size={16} className="relative" />
+          <span className="relative">{upgrade.label}</span>
         </NavLink>
       )}
 
-      {/* Bottom profile */}
-      <div
-        className="flex items-center gap-3 mt-8 p-3 rounded-lg"
+      {/* Profil */}
+      <NavLink
+        to="/app/parametres"
+        className="mt-6 flex items-center gap-3 rounded-xl p-3"
         style={{
-          background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.55)",
-          border: "1px solid rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.75)",
+          background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.6)",
+          border: "1px solid rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.85)",
         }}
       >
         <div
-          className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-semibold flex-shrink-0"
+          className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
           style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-secondary))" }}
         >
           {initial}
         </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-xs font-semibold text-foreground leading-tight truncate">
-            {displayName}
-          </p>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs font-semibold leading-tight text-foreground">{displayName}</p>
           <p className="text-xs text-muted-foreground">Membre</p>
         </div>
         <Icon i="chevron-right" size={14} />
-      </div>
-    </>
-  );
-}
-
-interface SidebarProps {
-  mobileOpen?: boolean;
-  onCloseMobile?: () => void;
-}
-
-export function Sidebar({ mobileOpen = false, onCloseMobile }: SidebarProps) {
-  const { data: profile } = useProfile();
-  const { user } = useAuth();
-  const onboarding = useOnboardingStatus();
-  const { data: beta } = useBetaTest();
-  const betaActive = !!beta?.active;
-
-  const displayName = profile?.nom || user?.email || "";
-  const initial = displayName.charAt(0).toUpperCase();
-  const showProBadgeOn: string[] = [];
-  const lockedOn = !onboarding.loading && !onboarding.isComplete ? ["/app/conseiller-ia"] : [];
-  useEscapeKey(() => onCloseMobile?.());
-
-  return (
-    <>
-      {/* Desktop sidebar */}
-      <aside
-        className="hidden flex-col py-8 px-5 md:flex"
-        style={{
-          width: "240px",
-          minWidth: "240px",
-          background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.62)",
-          backdropFilter: "blur(40px)",
-          WebkitBackdropFilter: "blur(40px)",
-          borderRight: "1px solid rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.72)",
-        }}
-      >
-        <SidebarContent displayName={displayName} initial={initial} showProBadgeOn={showProBadgeOn} lockedOn={lockedOn} plan={profile?.plan} betaActive={betaActive} />
-      </aside>
-
-      {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- fond de fermeture au clic, équivalent clavier via Échap (useEscapeKey) */}
-          <div className="absolute inset-0 bg-black/40" onClick={onCloseMobile} />
-          <aside
-            className="relative flex flex-col py-8 px-5 h-full"
-            style={{
-              width: "80%",
-              maxWidth: "280px",
-              background: "rgba(245,246,250,0.98)",
-              backdropFilter: "blur(40px)",
-              borderRight: "1px solid rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.72)",
-            }}
-          >
-            <button
-              type="button"
-              aria-label="Fermer le menu"
-              onClick={onCloseMobile}
-              className="absolute top-6 right-5 w-8 h-8 rounded-lg flex items-center justify-center"
-              style={{ background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.7)", border: "1px solid rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.85)" }}
-            >
-              <Icon i="x" size={16} />
-            </button>
-            <SidebarContent displayName={displayName} initial={initial} showProBadgeOn={showProBadgeOn} lockedOn={lockedOn} plan={profile?.plan} betaActive={betaActive} onNavigate={onCloseMobile} />
-          </aside>
-        </div>
-      )}
-    </>
+      </NavLink>
+    </aside>
   );
 }
