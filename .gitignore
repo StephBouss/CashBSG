@@ -18,3 +18,6 @@ backups/
 # Générés par scripts/generate-seo.mjs à partir de VITE_SITE_URL
 /public/robots.txt
 /public/sitemap.xml
+
+# Configuration locale de Codex (contient des clés d'accès)
+.codex/
