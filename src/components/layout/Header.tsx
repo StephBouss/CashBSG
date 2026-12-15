@@ -19,6 +19,7 @@ function capitalize(text: string) {
 }
 
 interface HeaderProps {
+  /** Espace admin uniquement : ouvre son menu mobile. Dans l'app, la barre du bas le remplace. */
   onOpenMenu?: () => void;
   /** Masquées dans l'espace admin : les notifications concernent un compte utilisateur. */
   showNotifications?: boolean;
@@ -48,7 +49,8 @@ export function Header({ onOpenMenu, showNotifications = true }: HeaderProps) {
       }}
     >
       <div className="flex items-center gap-3 min-w-0">
-        {/* Mobile menu toggle */}
+        {/* Menu mobile (espace admin) */}
+        {onOpenMenu && (
         <button
           type="button"
           aria-label="Ouvrir le menu"
@@ -58,6 +60,7 @@ export function Header({ onOpenMenu, showNotifications = true }: HeaderProps) {
         >
           <Icon i="menu" size={16} />
         </button>
+        )}
 
         {/* Greeting */}
         <div className="min-w-0">
@@ -169,7 +172,8 @@ export function Header({ onOpenMenu, showNotifications = true }: HeaderProps) {
           onClick={() => signOut()}
           title="Déconnexion"
           aria-label="Déconnexion"
-          className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0"
+          // Dans l'app, sur mobile, la déconnexion est dans le panneau « Plus ».
+          className={`${onOpenMenu ? "flex" : "hidden md:flex"} w-11 h-11 rounded-lg items-center justify-center flex-shrink-0`}
           style={{
             background: "rgba(239,68,68,0.1)",
             border: "1px solid rgba(239,68,68,0.25)",
