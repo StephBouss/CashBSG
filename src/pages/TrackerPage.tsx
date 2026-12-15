@@ -9,6 +9,9 @@ import { TrackerForm } from "@/components/tracker/TrackerForm";
 import { TrackerSummary } from "@/components/tracker/TrackerSummary";
 import { TrackerFilters, type PeriodFilter } from "@/components/tracker/TrackerFilters";
 import { TrackerList } from "@/components/tracker/TrackerList";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Pill } from "@/components/ui/Pill";
+import { Icon } from "@/components/ui/Icon";
 
 export default function TrackerPage() {
   const { data: expenses = [], refetch } = useTrackedExpenses();
@@ -53,12 +56,22 @@ export default function TrackerPage() {
 
   return (
     <div className="flex flex-col min-w-0">
-      <div className="mb-6">
-        <h1 className="text-2xl font-headings font-semibold text-foreground">Tracker des dépenses</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          Enregistrez vos dépenses en un instant, date et heure automatiques
-        </p>
-      </div>
+      <PageHeader
+        badge={
+          <Pill tone="action">
+            <Icon i="zap" size={12} />
+            {trackerLimit !== null
+              ? `${createdThisMonth}/${trackerLimit} ce mois-ci`
+              : `${createdThisMonth} dépense${createdThisMonth > 1 ? "s" : ""} notée${createdThisMonth > 1 ? "s" : ""} ce mois-ci`}
+          </Pill>
+        }
+        title={
+          <>
+            Notez chaque <span style={{ color: "#C2410C" }}>dépense</span>, même petite
+          </>
+        }
+        subtitle="Un taxi, un déjeuner, un crédit téléphone : en deux secondes, date et heure automatiques."
+      />
 
       <TrackerForm
         categories={categories}
