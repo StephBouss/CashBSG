@@ -8,9 +8,9 @@ const TONES = {
     color: "var(--color-primary-dark)",
   },
   action: {
-    background: "linear-gradient(135deg, var(--attention-from), var(--attention-to))",
-    border: "1px solid var(--attention-border)",
-    color: "var(--attention-ink)",
+    background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.85)",
+    border: "1px solid color-mix(in srgb, var(--accent-text) 30%, transparent)",
+    color: "var(--accent-text)",
   },
   danger: { background: "rgba(254,226,226,0.9)", border: "1px solid rgba(220,38,38,0.35)", color: "#991B1B" },
   neutral: {

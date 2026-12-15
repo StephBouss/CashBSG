@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 import { clsx } from "clsx";
 import { Icon } from "@/components/ui/Icon";
 import { MOBILE_TABS, type NavItem } from "@/components/layout/navConfig";
-import { attentionStyle } from "@/lib/ui/surfaces";
+import { highlightStyle } from "@/lib/ui/surfaces";
 
 function Tab({ item }: { item: NavItem }) {
   const action = item.highlight === "action";
@@ -19,8 +19,8 @@ function Tab({ item }: { item: NavItem }) {
       style={({ isActive }) =>
         action
           ? {
-              ...attentionStyle({ strong: true }),
-              ...(isActive ? { boxShadow: "0 0 0 2px var(--attention-border)" } : {}),
+              ...highlightStyle({ strong: true }),
+              ...(isActive ? { boxShadow: "0 0 0 2px var(--highlight-border)" } : {}),
             }
           : isActive
             ? { color: "var(--color-primary-dark)" }
@@ -28,7 +28,7 @@ function Tab({ item }: { item: NavItem }) {
       }
     >
       {action && <span aria-hidden="true" className="animate-shine pointer-events-none absolute inset-0" />}
-      <Icon i={item.icon} size={20} className="relative" />
+      <Icon i={item.icon} size={20} className="relative" style={action ? { color: "var(--color-primary-dark)" } : undefined} />
       <span className="relative">{item.label}</span>
     </NavLink>
   );

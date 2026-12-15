@@ -5,7 +5,7 @@ import { surfaceStyle, type SurfaceSolid, type SurfaceTone } from "@/lib/ui/surf
 interface GlassCardProps extends HTMLAttributes<HTMLDivElement> {
   /** Verre teinté de la couleur du message. */
   tone?: SurfaceTone;
-  /** Mise en avant : verre jaune « attention » (action) ou fond plein (danger, primary). */
+  /** Mise en avant : verre teinté du thème (action) ou fond plein (danger, primary). */
   solid?: SurfaceSolid;
   /** Reflet animé sur un fond plein. */
   shine?: boolean;
