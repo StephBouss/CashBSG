@@ -1,6 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { budgetStatus, computeHealthScore, spendingRatio } from "@/lib/dashboardInsights";
 import { ZERO_FINANCIAL_SUMMARY, type FinancialSummary } from "@/hooks/useFinancialSummary";
+
+// useFinancialSummary importe le client Supabase, qui exige des variables
+// d'environnement absentes en CI : seules ses constantes servent ici.
+vi.mock("@/lib/supabase", () => ({ supabase: {} }));
 
 function summary(overrides: Partial<FinancialSummary>): FinancialSummary {
   return { ...ZERO_FINANCIAL_SUMMARY, ...overrides };
