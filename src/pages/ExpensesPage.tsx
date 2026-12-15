@@ -7,6 +7,10 @@ import { ExpensesTable } from "@/components/expenses/ExpensesTable";
 import { AddTransactionModal } from "@/components/dashboard/AddTransactionModal";
 import { RecurringList } from "@/components/recurrence/RecurringList";
 import { RecurrenceManageModal } from "@/components/recurrence/RecurrenceManageModal";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { Link } from "react-router-dom";
 
 export default function ExpensesPage() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -41,19 +45,33 @@ export default function ExpensesPage() {
 
   return (
     <div className="flex flex-col min-w-0">
-      <div className="mb-6">
-        <h1 className="text-2xl font-headings font-semibold text-foreground">Dépenses</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          Suivi des dépenses du mois et des impayés en retard, quelle que soit leur ancienneté. Pour un
-          pointage rapide d'une dépense déjà réglée, utilisez le Tracker.
-        </p>
-      </div>
+      <PageHeader
+        title={
+          <>
+            Vos <PageHeader.Highlight>dépenses</PageHeader.Highlight> du mois
+          </>
+        }
+        subtitle={
+          <>
+            Factures et charges du mois, plus les impayés en retard. Une dépense déjà réglée ?{" "}
+            <Link to="/app/tracker" className="font-semibold underline" style={{ color: "#C2410C" }}>
+              Notez-la dans le Tracker
+            </Link>
+            .
+          </>
+        }
+        action={
+          <Button onClick={() => setModalOpen(true)}>
+            <Icon i="plus" size={16} />
+            Ajouter une dépense
+          </Button>
+        }
+      />
 
       <ExpensesTable
         expenses={expenses}
         categories={categories}
         onChanged={refetchAll}
-        onAddClick={() => setModalOpen(true)}
         onManageRecurrence={setManagedId}
       />
 

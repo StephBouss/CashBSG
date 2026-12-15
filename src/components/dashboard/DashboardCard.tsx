@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { clsx } from "clsx";
 import { Icon } from "@/components/ui/Icon";
+import { surfaceStyle, type SurfaceSolid, type SurfaceTone } from "@/lib/ui/surfaces";
 
 interface DashboardCardProps {
   title?: string;
@@ -11,6 +12,10 @@ interface DashboardCardProps {
   /** Rang d'apparition (0, 1, 2…) pour l'animation échelonnée. */
   order?: number;
   className?: string;
+  /** Verre teinté (bonne nouvelle, info secondaire). */
+  tone?: SurfaceTone;
+  /** Fond plein vif : ce qui demande une action. */
+  solid?: SurfaceSolid;
   children: ReactNode;
 }
 
@@ -22,17 +27,14 @@ export function DashboardCard({
   headerRight,
   order = 0,
   className,
+  tone,
+  solid,
   children,
 }: DashboardCardProps) {
   return (
     <section
-      className={clsx("animate-dash-rise rounded-lg border p-5 sm:p-6 min-w-0 backdrop-blur-glass", className)}
-      style={{
-        animationDelay: `${order * 70}ms`,
-        background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.62)",
-        borderColor: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.8)",
-        boxShadow: "0 1px 2px rgba(20,20,40,0.04), 0 8px 24px rgba(20,20,60,0.05)",
-      }}
+      className={clsx("animate-dash-rise rounded-lg p-5 sm:p-6 min-w-0", className)}
+      style={{ ...surfaceStyle({ tone, solid }), animationDelay: `${order * 70}ms` }}
     >
       {(title || action || headerRight) && (
         <header className="flex items-start justify-between gap-3 mb-4">
@@ -45,7 +47,7 @@ export function DashboardCard({
             <Link
               to={action.to}
               className="inline-flex flex-shrink-0 items-center gap-0.5 text-xs font-medium rounded-md px-1.5 py-1 -mr-1.5 transition-colors hover:bg-black/5"
-              style={{ color: "var(--color-primary)" }}
+              style={{ color: solid ? "#ffffff" : "var(--color-primary)" }}
             >
               {action.label}
               <Icon i="chevron-right" size={14} />

@@ -31,6 +31,9 @@ function dismiss(value: string) {
   }
 }
 
+// Sur fond orange plein : bouton blanc, texte orange foncé (contraste 5.2:1).
+const onActionButton = { background: "#ffffff", color: "#C2410C", boxShadow: "0 6px 16px rgba(0,0,0,0.12)" };
+
 const primaryButton = {
   background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))",
 };
@@ -57,13 +60,13 @@ export function SpendingChallengeCard() {
   if (!challenge) {
     if (dismissed === "invite") return null;
     return (
-      <GlassCard className="p-4 sm:p-5 mb-5">
+      <GlassCard solid="action" shine className="p-4 sm:p-5 mb-5">
         <div className="flex items-start gap-3">
           <div
             className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full"
-            style={{ background: "rgba(16,185,129,0.12)" }}
+            style={{ background: "rgba(255,255,255,0.2)" }}
           >
-            <Icon i="target" size={18} style={{ color: "var(--color-primary)" }} />
+            <Icon i="target" size={18} className="text-white" />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-foreground">Défi 7 jours : où part mon argent ?</p>
@@ -72,17 +75,17 @@ export function SpendingChallengeCard() {
               soir dans vos notifications. Le 7e jour, Iwadu vous révèle vos principaux postes de dépenses, offert.
             </p>
             {start.isError && (
-              <p className="text-xs text-danger mt-2">{(start.error as Error).message}</p>
+              <p className="text-xs font-semibold mt-2">{(start.error as Error).message}</p>
             )}
             <div className="flex flex-wrap items-center gap-2 mt-3">
               <button
                 type="button"
                 onClick={() => start.mutate()}
                 disabled={start.isPending}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white disabled:opacity-60"
-                style={primaryButton}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold disabled:opacity-60"
+                style={onActionButton}
               >
-                <Icon i="rocket" size={14} className="text-white" />
+                <Icon i="rocket" size={14} />
                 {start.isPending ? "Lancement…" : "Relever le défi"}
               </button>
               <button
@@ -91,7 +94,7 @@ export function SpendingChallengeCard() {
                   dismiss("invite");
                   setDismissed("invite");
                 }}
-                className="px-3 py-2 rounded-lg text-xs font-medium text-muted-foreground"
+                className="px-3 py-2 rounded-lg text-xs font-medium text-white/90 hover:bg-white/10"
               >
                 Plus tard
               </button>
@@ -106,15 +109,15 @@ export function SpendingChallengeCard() {
   if (!reviewDue) {
     const current = Math.max(1, Math.min(day, 7));
     return (
-      <GlassCard className="p-4 sm:p-5 mb-5">
+      <GlassCard solid="action" shine className="p-4 sm:p-5 mb-5">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm font-semibold text-foreground">Défi 7 jours — jour {current}/7</p>
           <Link
             to="/app/tracker"
-            className="inline-flex flex-shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-white"
-            style={primaryButton}
+            className="inline-flex flex-shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold"
+            style={onActionButton}
           >
-            <Icon i="plus" size={14} className="text-white" />
+            <Icon i="plus" size={14} />
             Noter une dépense
           </Link>
         </div>
@@ -123,7 +126,7 @@ export function SpendingChallengeCard() {
             <span
               key={i}
               className="h-1.5 flex-1 rounded-full"
-              style={{ background: i < current ? "var(--color-primary)" : "rgba(16,185,129,0.15)" }}
+              style={{ background: i < current ? "#ffffff" : "rgba(255,255,255,0.3)" }}
             />
           ))}
         </div>

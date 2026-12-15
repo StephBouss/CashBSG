@@ -18,6 +18,9 @@ import { AddTransactionModal } from "@/components/dashboard/AddTransactionModal"
 import { OnboardingChecklist } from "@/components/dashboard/OnboardingChecklist";
 import { SpendingChallengeCard } from "@/components/growth/SpendingChallengeCard";
 import { Icon } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Pill } from "@/components/ui/Pill";
 
 const monthTitleFormatter = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
 
@@ -53,23 +56,27 @@ export default function DashboardPage() {
 
   return (
     <div className="flex min-w-0 flex-col">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="font-headings text-2xl font-semibold text-foreground">Tableau de bord</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Votre situation en <span className="capitalize">{monthTitleFormatter.format(new Date())}</span>
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition-transform hover:-translate-y-px active:translate-y-0"
-          style={{ background: "var(--color-primary)", boxShadow: "0 4px 14px rgba(15,95,81,0.22)" }}
-        >
-          <Icon i="plus" size={16} className="text-white" />
-          Nouvelle opération
-        </button>
-      </header>
+      <PageHeader
+        badge={
+          <Pill>
+            <Icon i="calendar" size={12} />
+            <span className="capitalize">{monthTitleFormatter.format(new Date())}</span>
+          </Pill>
+        }
+        title={
+          <>
+            Votre <PageHeader.Highlight>argent</PageHeader.Highlight> ce mois-ci
+          </>
+        }
+        subtitle="Où vous en êtes, ce qui arrive, et ce qu'il faut regarder."
+        action={
+          // Sur mobile, le bouton « + » de la barre du bas fait la même chose.
+          <Button onClick={() => setModalOpen(true)} className="hidden md:inline-flex">
+            <Icon i="plus" size={16} />
+            Nouvelle opération
+          </Button>
+        }
+      />
 
       <OnboardingChecklist />
       <SpendingChallengeCard />

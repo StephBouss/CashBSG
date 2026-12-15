@@ -57,9 +57,14 @@ export function TrackerForm({ categories, onCreated, limitReached, limit }: Trac
   };
 
   return (
-    <GlassCard className="p-5 mb-6">
+    <GlassCard tone="warning" className="p-5 mb-6">
       <div className="flex items-center gap-2 mb-1">
-        <Icon i="zap" size={16} style={{ color: "var(--color-primary)" }} />
+        <span
+          className="flex h-7 w-7 items-center justify-center rounded-full text-white"
+          style={{ background: "linear-gradient(135deg, var(--accent-action-from), var(--accent-action-to))" }}
+        >
+          <Icon i="zap" size={14} />
+        </span>
         <p className="text-sm font-semibold text-foreground">Nouvelle dépense</p>
       </div>
       <p className="text-xs text-muted-foreground mb-4">
@@ -67,7 +72,7 @@ export function TrackerForm({ categories, onCreated, limitReached, limit }: Trac
       </p>
 
       {limitReached && (
-        <p className="text-xs mb-4" style={{ color: "#EF4444" }}>
+        <p className="text-xs mb-4" style={{ color: "#B91C1C" }}>
           Vous avez atteint la limite de {limit} entrées du Tracker ce mois-ci pour votre formule.{" "}
           <Link to="/app/mise-a-niveau" className="underline font-medium">
             Passez à un plan supérieur
@@ -149,10 +154,10 @@ export function TrackerForm({ categories, onCreated, limitReached, limit }: Trac
           <button
             type="submit"
             disabled={isSubmitting || limitReached}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-lg font-medium text-sm text-white disabled:opacity-60"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm text-white transition-transform hover:-translate-y-px disabled:opacity-60"
             style={{
-              background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)",
-              boxShadow: "0 4px 16px rgba(16,185,129,0.25)",
+              background: "linear-gradient(135deg, var(--accent-action-from), var(--accent-action-to))",
+              boxShadow: "0 8px 22px rgba(194,65,12,0.3)",
             }}
           >
             <Icon i="zap" size={14} className="text-white" />

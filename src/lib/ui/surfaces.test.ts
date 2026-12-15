@@ -22,6 +22,14 @@ describe("surfaceStyle", () => {
     expect(s.color).toBe("#ffffff");
   });
 
+  it("fond plein : les textes de la carte passent en blanc (variables locales)", () => {
+    const s = surfaceStyle({ solid: "danger" }) as Record<string, unknown>;
+    expect(s["--color-foreground"]).toBe("#ffffff");
+    expect(s["--color-ink"]).toBe("#ffffff");
+    expect(s["--color-muted-foreground"]).toBe("rgba(255,255,255,0.82)");
+    expect(s["--ink-r"]).toBe("255");
+  });
+
   it("le fond plein l'emporte sur la teinte", () => {
     expect(surfaceStyle({ tone: "success", solid: "danger" }).color).toBe("#ffffff");
   });

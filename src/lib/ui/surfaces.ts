@@ -37,6 +37,16 @@ export function surfaceStyle(opts: { tone?: SurfaceTone; solid?: SurfaceSolid } 
       border: "1px solid rgba(255,255,255,0.18)",
       boxShadow: `0 12px 32px ${s.shadow}`,
       color: "#ffffff",
+      // Les textes de la carte (text-foreground, text-muted-foreground, ink…)
+      // lisent ces variables : on les passe en blanc à l'intérieur.
+      ...({
+        "--color-foreground": "#ffffff",
+        "--color-ink": "#ffffff",
+        "--color-muted-foreground": "rgba(255,255,255,0.82)",
+        "--ink-r": "255",
+        "--ink-g": "255",
+        "--ink-b": "255",
+      } as CSSProperties),
     };
   }
   const glass: CSSProperties = {

@@ -17,13 +17,14 @@ function trendPct(current: number, previous?: number): number | null {
   return Math.round(((current - previous) / previous) * 100);
 }
 
-function StatusPill({ tone, label }: { tone: Tone; label: string }) {
+function StatusPill({ tone, label, onSolid }: { tone: Tone; label: string; onSolid?: boolean }) {
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-foreground"
-      style={{ background: tint(TONE_COLOR[tone], 14) }}
+      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
+      // Sur fond rouge plein : pastille blanche, texte rouge foncé.
+      style={onSolid ? { background: "#ffffff", color: "#B91C1C" } : { background: tint(TONE_COLOR[tone], 14), color: "var(--color-foreground)" }}
     >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ background: TONE_COLOR[tone] }} />
+      <span className="h-1.5 w-1.5 rounded-full" style={{ background: onSolid ? "#B91C1C" : TONE_COLOR[tone] }} />
       {label}
     </span>
   );
@@ -37,9 +38,11 @@ interface StatProps {
   trend?: number | null;
   /** Une hausse est-elle une bonne nouvelle ? (revenus oui, dépenses non) */
   upIsGood?: boolean;
+  /** Sur fond plein : flèche en blanc plutôt qu'en vert/rouge. */
+  onSolid?: boolean;
 }
 
-function Stat({ label, value, devise, hint, trend, upIsGood = true }: StatProps) {
+function Stat({ label, value, devise, hint, trend, upIsGood = true, onSolid }: StatProps) {
   const good = trend !== null && trend !== undefined && (trend >= 0) === upIsGood;
   return (
     <div className="min-w-0">
@@ -49,7 +52,7 @@ function Stat({ label, value, devise, hint, trend, upIsGood = true }: StatProps)
       </p>
       {trend !== null && trend !== undefined ? (
         <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-          <span style={{ color: good ? "var(--color-primary)" : "var(--color-danger)" }}>
+          <span style={{ color: onSolid ? "#ffffff" : good ? "var(--color-primary)" : "var(--color-danger)" }}>
             <Icon i={trend >= 0 ? "trending-up" : "trending-down"} size={12} />
           </span>
           <span className="tabular-nums">
@@ -74,19 +77,21 @@ export function BalanceHero({ financials, previousFinancials, devise }: BalanceH
   const status = budgetStatus(financials);
   const animated = useCountUp(financials.resteAVivrePrevisionnel);
   const ratio = spendingRatio(financials);
+  // Reste à vivre négatif : la carte entière passe en rouge plein.
+  const negative = financials.resteAVivrePrevisionnel < 0;
   const barColor =
     ratio === null ? TONE_COLOR.neutral : ratio > 90 ? TONE_COLOR.danger : ratio > 70 ? TONE_COLOR.warning : TONE_COLOR.good;
 
   return (
-    <DashboardCard order={0} className="relative overflow-hidden">
+    <DashboardCard order={0} className="relative overflow-hidden" solid={negative ? "danger" : undefined}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium text-muted-foreground">Reste à vivre ce mois-ci</p>
-        <StatusPill tone={status.tone} label={status.label} />
+        <StatusPill tone={status.tone} label={status.label} onSolid={negative} />
       </div>
 
       <p
         className="mt-2 font-headings text-[34px] sm:text-[40px] font-semibold leading-none tracking-tight tabular-nums"
-        style={{ color: financials.resteAVivrePrevisionnel < 0 ? "var(--color-danger)" : "var(--color-ink)" }}
+        style={{ color: "var(--color-ink)" }}
         aria-live="polite"
       >
         {formatMontant(Math.round(animated), devise)}
@@ -110,7 +115,7 @@ export function BalanceHero({ financials, previousFinancials, devise }: BalanceH
           >
             <div
               className="animate-dash-grow h-full rounded-full"
-              style={{ width: `${Math.min(ratio, 100)}%`, background: barColor, animationDelay: "150ms" }}
+              style={{ width: `${Math.min(ratio, 100)}%`, background: negative ? "#ffffff" : barColor, animationDelay: "150ms" }}
             />
           </div>
         </div>
@@ -125,6 +130,7 @@ export function BalanceHero({ financials, previousFinancials, devise }: BalanceH
           value={financials.revenusEncaisses}
           devise={devise}
           trend={trendPct(financials.revenusEncaisses, previousFinancials?.revenusEncaisses)}
+          onSolid={negative}
         />
         <Stat
           label="Dépenses payées"
@@ -132,6 +138,7 @@ export function BalanceHero({ financials, previousFinancials, devise }: BalanceH
           devise={devise}
           trend={trendPct(financials.depensesPayees, previousFinancials?.depensesPayees)}
           upIsGood={false}
+          onSolid={negative}
         />
         <Stat
           label="Charges à venir"
