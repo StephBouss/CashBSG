@@ -61,8 +61,8 @@ export function Sidebar() {
                   ? {
                       background: "linear-gradient(135deg, var(--accent-action-from), var(--accent-action-to))",
                       boxShadow: isActive
-                        ? "0 0 0 2px rgba(255,255,255,0.9), 0 8px 22px rgba(194,65,12,0.35)"
-                        : "0 8px 22px rgba(194,65,12,0.3)",
+                        ? "0 0 0 2px rgba(255,255,255,0.9), 0 4px 12px rgba(194,65,12,0.28)"
+                        : "0 4px 12px rgba(194,65,12,0.22)",
                     }
                   : isActive
                     ? {

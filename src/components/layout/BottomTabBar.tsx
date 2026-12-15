@@ -55,7 +55,7 @@ export function BottomTabBar({ onAdd, onMore }: { onAdd: () => void; onMore: () 
         type="button"
         onClick={onAdd}
         aria-label="Ajouter une opération"
-        className="-mt-7 flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full text-white transition-transform active:scale-95"
+        className="-my-3 flex h-14 w-14 flex-shrink-0 -translate-y-3 items-center justify-center rounded-full text-white transition-transform active:scale-95"
         style={{
           background: "var(--primary-gradient)",
           border: "3px solid rgba(var(--glass-r),var(--glass-g),var(--glass-b),1)",
