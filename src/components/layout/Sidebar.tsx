@@ -85,11 +85,7 @@ export function Sidebar() {
         <NavLink
           to={upgrade.to}
           className="relative mt-2 flex items-center justify-center gap-2 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.03] active:scale-95"
-          style={
-            upgrade.tone === "beta"
-              ? { background: "var(--primary-gradient)", boxShadow: "0 8px 24px rgba(4,120,87,0.28)" }
-              : { background: "linear-gradient(135deg, #7C3AED, #4F46E5)", boxShadow: "0 8px 24px rgba(124,58,237,0.3)" }
-          }
+          style={{ background: "var(--primary-gradient)", boxShadow: "0 8px 24px rgba(4,120,87,0.28)" }}
         >
           <span aria-hidden="true" className="animate-shine pointer-events-none absolute inset-0" />
           <Icon i={upgrade.icon} size={16} className="relative" />

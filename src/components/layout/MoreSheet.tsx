@@ -55,11 +55,7 @@ export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => voi
             to={upgrade.to}
             onClick={onClose}
             className="relative mt-3 flex items-center justify-center gap-2 overflow-hidden rounded-xl px-3 py-3 text-sm font-semibold text-white"
-            style={
-              upgrade.tone === "beta"
-                ? { background: "var(--primary-gradient)" }
-                : { background: "linear-gradient(135deg, #7C3AED, #4F46E5)" }
-            }
+            style={{ background: "var(--primary-gradient)" }}
           >
             <span aria-hidden="true" className="animate-shine pointer-events-none absolute inset-0" />
             <Icon i={upgrade.icon} size={16} className="relative" />

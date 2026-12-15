@@ -56,7 +56,13 @@
   --accent-danger-from: #dc2626;
   --accent-danger-to: #b91c1c;
   --accent-success: #10b981;
-  --primary-gradient: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  /* Boutons pleins : vert foncé pour un texte blanc lisible (>= 4.7:1 sur
+     tous les thèmes clairs, orangé clair compris). */
+  --primary-gradient: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-primary-dark) 80%, #000),
+    color-mix(in srgb, var(--color-primary-dark) 65%, #000)
+  );
 
   /* Mise en avant (Tracker, défi, bandeau) : verre teinté de la couleur du
      thème (vert par défaut), discret ; le texte garde la couleur du thème. */
