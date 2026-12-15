@@ -21,3 +21,6 @@ backups/
 
 # Configuration locale de Codex (contient des clés d'accès)
 .codex/
+
+# Compagnon visuel (maquettes de brainstorming)
+.superpowers/
