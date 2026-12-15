@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { subMonths } from "date-fns";
 import { useIncomes } from "@/hooks/useIncomes";
 import { useExpenses } from "@/hooks/useExpenses";
 import { useCategories } from "@/hooks/useCategories";
@@ -7,23 +8,26 @@ import { useMonthlyTrend } from "@/hooks/useMonthlyTrend";
 import { useCategoryTotalsRange } from "@/hooks/useCategoryTotalsRange";
 import { useFinancialSummary, ZERO_FINANCIAL_SUMMARY } from "@/hooks/useFinancialSummary";
 import { useProfile } from "@/hooks/useProfile";
-import { subMonths } from "date-fns";
 
-import { SummaryCards } from "@/components/dashboard/SummaryCards";
-import { PieChart } from "@/components/dashboard/PieChart";
-import { LineChart } from "@/components/dashboard/LineChart";
-import { BarChart } from "@/components/dashboard/BarChart";
-import { RecentTransactions } from "@/components/dashboard/RecentTransactions";
-import { AIAdvisorWidget } from "@/components/dashboard/AIAdvisorWidget";
+import { BalanceHero } from "@/components/dashboard/BalanceHero";
+import { InsightsCard } from "@/components/dashboard/InsightsCard";
+import { MoneyFlowCard } from "@/components/dashboard/MoneyFlowCard";
 import { GoalsWidget } from "@/components/dashboard/GoalsWidget";
-import { HealthScore } from "@/components/dashboard/HealthScore";
+import { RecentTransactions } from "@/components/dashboard/RecentTransactions";
 import { AddTransactionModal } from "@/components/dashboard/AddTransactionModal";
 import { OnboardingChecklist } from "@/components/dashboard/OnboardingChecklist";
 import { SpendingChallengeCard } from "@/components/growth/SpendingChallengeCard";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { Icon } from "@/components/ui/Icon";
 
 const monthTitleFormatter = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
 
+/**
+ * Tableau de bord — pensé pour tous les profils :
+ * - aller droit au but : le verdict du mois en premier (Reste à vivre + statut) ;
+ * - rassurer : phrases simples, couleurs d'alerte réservées à l'essentiel ;
+ * - donner envie : progression animée, objectifs visibles ;
+ * - rendre le détail accessible sans l'imposer (calculs dépliables, onglets).
+ */
 export default function DashboardPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const { data: profile } = useProfile();
@@ -35,17 +39,12 @@ export default function DashboardPage() {
   const { data: goals = [] } = useGoals();
   const { data: trend = [] } = useMonthlyTrend(6);
 
-  const previousMonth = subMonths(new Date(), 1);
-
   const { data: financials = ZERO_FINANCIAL_SUMMARY } = useFinancialSummary();
-  const { data: previousFinancials } = useFinancialSummary(previousMonth);
+  const { data: previousFinancials } = useFinancialSummary(subMonths(new Date(), 1));
 
-  // IC-003 — même base trésorerie réelle (date_paiement) que SummaryCards/
-  // "Dépenses payées" ci-dessus, via le RPC canonique expense_category_summary
-  // : le camembert et l'histogramme n'affichent plus un total concurrent qui
-  // inclurait aussi les dépenses non encore payées.
+  // IC-003 — même base trésorerie réelle (date_paiement) que le résumé
+  // financier, via le RPC canonique expense_category_summary.
   const { totals: categoryTotals } = useCategoryTotalsRange(1, 6);
-  const totalDepenses = financials.depensesPayees;
 
   const refetchAll = () => {
     refetchIncomes();
@@ -53,80 +52,68 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="flex flex-col min-w-0">
-      {/* Page header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-headings font-semibold text-foreground">Tableau de bord</h1>
-          <p className="text-sm text-muted-foreground mt-0.5 capitalize">
-            {monthTitleFormatter.format(new Date())} · Aperçu général
+    <div className="flex min-w-0 flex-col">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="font-headings text-2xl font-semibold text-foreground">Tableau de bord</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            Votre situation en <span className="capitalize">{monthTitleFormatter.format(new Date())}</span>
           </p>
         </div>
         <button
+          type="button"
           onClick={() => setModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white"
-          style={{
-            background: "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)",
-            boxShadow: "0 4px 16px rgba(16,185,129,0.25)",
-          }}
+          className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition-transform hover:-translate-y-px active:translate-y-0"
+          style={{ background: "var(--color-primary)", boxShadow: "0 4px 14px rgba(15,95,81,0.22)" }}
         >
-          + Ajouter
+          <Icon i="plus" size={16} className="text-white" />
+          Nouvelle opération
         </button>
-      </div>
+      </header>
 
       <OnboardingChecklist />
       <SpendingChallengeCard />
 
-      {/* KPI Cards */}
-      <SummaryCards financials={financials} previousFinancials={previousFinancials} devise={devise} />
-
-      {/* Charts row — bascule à lg: (pas md:) : un écran ~768px de large reste
-       * un téléphone en mode "site bureau" bien plus souvent qu'une vraie
-       * tablette, ce qui produisait des colonnes trop étroites côte à côte
-       * sur mobile (audit mobile). */}
-      <div className="flex flex-col lg:flex-row gap-5 mt-6">
-        <GlassCard className="flex-1">
-          <div className="flex flex-col lg:flex-row gap-8">
-            <div className="w-full lg:w-[260px] lg:flex-shrink-0">
-              <PieChart data={categoryTotals} total={totalDepenses} devise={devise} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <LineChart points={trend} />
-            </div>
-          </div>
-        </GlassCard>
-      </div>
-
-      {/* Bottom row */}
-      <div className="flex flex-col lg:flex-row gap-5 mt-5">
-        <div className="flex-1 flex flex-col gap-5 min-w-0">
-          <GlassCard>
-            <BarChart data={categoryTotals} />
-          </GlassCard>
-          <GlassCard>
-            <RecentTransactions incomes={incomes} expenses={expenses} categories={categories} />
-          </GlassCard>
+      {/* Ordre mobile : verdict → à retenir → objectifs → graphique → opérations.
+       * Desktop : colonne principale (2/3) + colonne latérale (1/3). */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr]">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <BalanceHero financials={financials} previousFinancials={previousFinancials} devise={devise} />
         </div>
 
-        <div className="flex flex-col gap-5 w-full lg:w-[280px] lg:flex-shrink-0">
-          <GlassCard className="p-5">
-            <HealthScore financials={financials} />
-          </GlassCard>
-          <GlassCard className="p-5">
-            <GoalsWidget goals={goals} />
-          </GlassCard>
-          <AIAdvisorWidget
+        <aside className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+          <InsightsCard
+            financials={financials}
             expenses={expenses}
             categoryTotals={categoryTotals}
-            totalDepenses={totalDepenses}
             goals={goals}
+            order={1}
+          />
+          <GoalsWidget goals={goals} devise={devise} order={3} />
+        </aside>
+
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          <MoneyFlowCard
+            trend={trend}
+            categoryTotals={categoryTotals}
+            totalDepenses={financials.depensesPayees}
+            devise={devise}
+            order={2}
+          />
+        </div>
+
+        <div className="min-w-0 lg:col-start-1 lg:row-start-3">
+          <RecentTransactions
+            incomes={incomes}
+            expenses={expenses}
+            categories={categories}
+            devise={devise}
+            order={4}
           />
         </div>
       </div>
 
-      {modalOpen && (
-        <AddTransactionModal onClose={() => setModalOpen(false)} onCreated={refetchAll} />
-      )}
+      {modalOpen && <AddTransactionModal onClose={() => setModalOpen(false)} onCreated={refetchAll} />}
     </div>
   );
 }

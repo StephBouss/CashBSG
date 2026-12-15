@@ -192,13 +192,60 @@
   animation: hero-float 6s ease-in-out infinite;
 }
 
+/* Tableau de bord : apparition douce et échelonnée des cartes. */
+@keyframes dash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-dash-rise {
+  animation: dash-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dash-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-dash-grow {
+  transform-origin: left center;
+  animation: dash-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dash-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.animate-dash-grow-y {
+  transform-origin: bottom center;
+  animation: dash-grow-y 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-blob,
   .animate-blob-slow,
-  .animate-hero-float {
+  .animate-hero-float,
+  .animate-dash-rise,
+  .animate-dash-grow,
+  .animate-dash-grow-y {
     animation: none;
   }
 }

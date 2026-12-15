@@ -916,6 +916,8 @@ describe("P1.6 — génération réelle des revenus récurrents", () => {
     const start = new Date();
     start.setMonth(start.getMonth() - 2); // il y a 2 mois : une occurrence "mensuel" est due
 
+    // Depuis 20261215191141 : un revenu inséré avec `frequence` crée son
+    // modèle recurring_transactions (trigger) et porte recurring_id.
     const { data: root, error: rootError } = await admin
       .from("incomes")
       .insert({
@@ -925,9 +927,10 @@ describe("P1.6 — génération réelle des revenus récurrents", () => {
         frequence: "mensuel",
         date: start.toISOString().slice(0, 10),
       })
-      .select("id")
+      .select("id, recurring_id")
       .single();
-    if (rootError || !root) throw new Error(`Setup revenu récurrent: ${rootError?.message}`);
+    if (rootError || !root?.recurring_id) throw new Error(`Setup revenu récurrent: ${rootError?.message}`);
+    const templateId = root.recurring_id as string;
 
     const { error: genError } = await admin.rpc("generate_recurring_income_occurrences");
     expect(genError).toBeNull();
@@ -935,7 +938,8 @@ describe("P1.6 — génération réelle des revenus récurrents", () => {
     const { data: afterFirstRun } = await admin
       .from("incomes")
       .select("id, date")
-      .eq("recurrence_source_id", root.id);
+      .eq("recurring_id", templateId)
+      .neq("id", root.id);
     expect((afterFirstRun ?? []).length).toBeGreaterThanOrEqual(1);
     const countAfterFirstRun = (afterFirstRun ?? []).length;
 
@@ -945,19 +949,26 @@ describe("P1.6 — génération réelle des revenus récurrents", () => {
     const { data: afterSecondRun } = await admin
       .from("incomes")
       .select("id")
-      .eq("recurrence_source_id", root.id);
+      .eq("recurring_id", templateId)
+      .neq("id", root.id);
     expect((afterSecondRun ?? []).length).toBe(countAfterFirstRun);
 
     // Arrêt de la récurrence : plus aucune nouvelle occurrence générée.
-    await admin.from("incomes").update({ recurrence_active: false }).eq("id", root.id);
-    const olderStart = new Date();
-    olderStart.setMonth(olderStart.getMonth() - 6);
-    await admin.from("incomes").update({ date: olderStart.toISOString().slice(0, 10) }).eq("id", root.id);
+    await admin.from("recurring_transactions").update({ actif: false }).eq("id", templateId);
+    await admin.from("incomes").delete().eq("recurring_id", templateId).neq("id", root.id);
+    await admin.from("recurring_transactions").update({ genere_jusqu_au: start.toISOString().slice(0, 10) }).eq("id", templateId);
 
     const { error: genError3 } = await admin.rpc("generate_recurring_income_occurrences");
     expect(genError3).toBeNull();
-    const { data: afterStop } = await admin.from("incomes").select("id").eq("recurrence_source_id", root.id);
-    expect((afterStop ?? []).length).toBe(countAfterFirstRun);
+    const { data: afterStop } = await admin
+      .from("incomes")
+      .select("id")
+      .eq("recurring_id", templateId)
+      .neq("id", root.id);
+    expect((afterStop ?? []).length).toBe(0);
+
+    await admin.from("incomes").delete().eq("id", root.id);
+    await admin.from("recurring_transactions").delete().eq("id", templateId);
   });
 });
 

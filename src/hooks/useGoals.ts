@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import type { Goal } from "@/types/budget";
 import { useAuth } from "@/hooks/useAuth";
 import { LIVE_QUERY_OPTIONS } from "@/lib/queryConfig";
+import { softDelete } from "@/lib/softDelete";
 
 export function useGoals() {
   const { user } = useAuth();
@@ -117,11 +118,7 @@ export async function updateGoal(goalId: string, input: CreateGoalInput) {
 /** P1.5 — suppression logique : goal_contributions référence goals en
  * cascade, un hard delete effacerait tout l'historique de contributions. */
 export async function deleteGoal(goalId: string) {
-  const { error } = await supabase
-    .from("goals")
-    .update({ deleted_at: new Date().toISOString() })
-    .eq("id", goalId);
-  if (error) throw error;
+  await softDelete("goals", goalId);
 }
 
 /** IC-002 — contribution réelle : exige un compte d'épargne actif de

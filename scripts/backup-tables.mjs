@@ -11,6 +11,7 @@ export const TABLES = [
   "goal_contributions",
   "savings_accounts",
   "savings_movements",
+  "recurring_transactions",
   "ai_messages",
   "ai_quota_usage",
   "ai_usage",

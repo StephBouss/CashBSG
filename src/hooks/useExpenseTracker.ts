@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import type { TrackedExpense } from "@/types/budget";
 import { useAuth } from "@/hooks/useAuth";
 import { LIVE_QUERY_OPTIONS } from "@/lib/queryConfig";
+import { softDelete } from "@/lib/softDelete";
 
 export function useTrackedExpenses() {
   const { user } = useAuth();
@@ -86,9 +87,5 @@ export async function updateTrackedExpense(id: string, input: TrackedExpenseInpu
 }
 
 export async function deleteTrackedExpense(id: string) {
-  const { error } = await supabase
-    .from("expenses")
-    .update({ deleted_at: new Date().toISOString() })
-    .eq("id", id);
-  if (error) throw error;
+  await softDelete("expenses", id);
 }

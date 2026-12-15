@@ -5,6 +5,7 @@ import { monthRange } from "@/lib/month";
 import type { Income } from "@/types/budget";
 import { useAuth } from "@/hooks/useAuth";
 import { LIVE_QUERY_OPTIONS } from "@/lib/queryConfig";
+import { softDelete } from "@/lib/softDelete";
 
 export interface UseIncomesOptions {
   /** Désactivez pour les appels secondaires (ex: mois de comparaison) afin
@@ -26,7 +27,9 @@ export function useIncomes(month: Date = new Date(), options: UseIncomesOptions 
     queryFn: async (): Promise<Income[]> => {
       const { data, error } = await supabase
         .from("incomes")
-        .select("id, user_id, category_id, nom, montant, frequence, date")
+        // "*" plutôt qu'une liste : inclut recurring_id une fois la migration
+        // 20261215191141 appliquée, sans casser la requête avant.
+        .select("*")
         .gte("date", start)
         .lte("date", end)
         .order("date");
@@ -41,6 +44,7 @@ export function useIncomes(month: Date = new Date(), options: UseIncomesOptions 
         montant: row.montant,
         frequence: row.frequence,
         date: row.date,
+        recurringId: row.recurring_id ?? null,
       }));
     },
   });
@@ -87,9 +91,5 @@ export async function createIncome(userId: string, input: CreateIncomeInput) {
 }
 
 export async function deleteIncome(incomeId: string) {
-  const { error } = await supabase
-    .from("incomes")
-    .update({ deleted_at: new Date().toISOString() })
-    .eq("id", incomeId);
-  if (error) throw error;
+  await softDelete("incomes", incomeId);
 }
