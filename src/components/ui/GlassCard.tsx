@@ -1,17 +1,27 @@
 import type { HTMLAttributes } from "react";
 import { clsx } from "clsx";
+import { surfaceStyle, type SurfaceSolid, type SurfaceTone } from "@/lib/ui/surfaces";
 
-export function GlassCard({ className, style, ...props }: HTMLAttributes<HTMLDivElement>) {
+interface GlassCardProps extends HTMLAttributes<HTMLDivElement> {
+  /** Verre teinté de la couleur du message. */
+  tone?: SurfaceTone;
+  /** Fond plein vif, texte blanc : pour ce qui demande une action. */
+  solid?: SurfaceSolid;
+  /** Reflet animé sur un fond plein. */
+  shine?: boolean;
+}
+
+export function GlassCard({ className, style, tone, solid, shine, children, ...props }: GlassCardProps) {
   return (
-    <div
-      className={clsx("rounded-lg border p-6 backdrop-blur-glass", className)}
-      style={{
-        background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.58)",
-        borderColor: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.75)",
-        boxShadow: "0 8px 32px rgba(120,120,180,0.09)",
-        ...style,
-      }}
-      {...props}
-    />
+    <div className={clsx("relative rounded-lg p-6", className)} style={{ ...surfaceStyle({ tone, solid }), ...style }} {...props}>
+      {solid && shine ? (
+        <>
+          <span aria-hidden="true" className="animate-shine pointer-events-none absolute inset-0 rounded-[inherit]" />
+          <div className="relative">{children}</div>
+        </>
+      ) : (
+        children
+      )}
+    </div>
   );
 }
