@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
+import { GlassCard } from "@/components/ui/GlassCard";
+import { Button } from "@/components/ui/Button";
 import { useSavingsAccounts } from "@/hooks/useSavingsAccounts";
 import { useProfile } from "@/hooks/useProfile";
 import { usePlanCatalog } from "@/hooks/usePlanCatalog";
@@ -45,7 +47,7 @@ export function SavingsSection({ type, title, color }: SavingsSectionProps) {
       </div>
 
       {limitReached && (
-        <p className="text-xs mb-4 px-2" style={{ color: "#EF4444" }}>
+        <p className="text-xs mb-4 px-2" style={{ color: "#B91C1C" }}>
           Vous avez atteint la limite de {limit} compte{limit > 1 ? "s" : ""} pour votre formule.{" "}
           <Link to="/app/mise-a-niveau" className="underline font-medium">
             Passez à un plan supérieur
@@ -55,7 +57,21 @@ export function SavingsSection({ type, title, color }: SavingsSectionProps) {
       )}
 
       {accounts.length === 0 ? (
-        <p className="text-sm text-muted-foreground px-2">Aucune entrée pour l'instant.</p>
+        <GlassCard className="py-10 text-center">
+          <Icon i="piggy-bank" size={30} className="mx-auto mb-2" style={{ color }} />
+          <p className="text-sm font-medium text-foreground">Aucun compte pour l'instant</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {type === "epargne"
+              ? "Tontine, compte épargne, coffre à la maison : créez-en un et suivez chaque dépôt."
+              : "Actions, terrain, commerce : suivez la valeur de vos investissements."}
+          </p>
+          {!limitReached && (
+            <Button className="mt-4" size="sm" onClick={() => setModalOpen(true)}>
+              <Icon i="plus" size={14} />
+              {type === "epargne" ? "Créer un compte d'épargne" : "Ajouter un investissement"}
+            </Button>
+          )}
+        </GlassCard>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {accounts.map((account) => (

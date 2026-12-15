@@ -135,7 +135,7 @@ export function LegalLayout({ title, updatedAt, icon = "file-text", intro, highl
               onClick={onNavigate}
               className="flex items-start gap-2.5 rounded-xl px-3 py-2 text-[13px] leading-snug transition-colors"
               style={{
-                background: isActive ? "rgba(15,95,81,0.10)" : "transparent",
+                background: isActive ? "rgba(4,120,87,0.10)" : "transparent",
                 color: isActive ? "var(--color-primary)" : "var(--color-muted-foreground)",
                 fontWeight: isActive ? 600 : 500,
               }}
@@ -172,7 +172,7 @@ export function LegalLayout({ title, updatedAt, icon = "file-text", intro, highl
           <Link
             to="/"
             className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs sm:text-sm font-semibold transition-transform hover:-translate-y-0.5"
-            style={{ color: "var(--color-primary)", background: "rgba(15,95,81,0.08)" }}
+            style={{ color: "var(--color-primary)", background: "rgba(4,120,87,0.08)" }}
           >
             <Icon i="chevron-right" size={14} style={{ transform: "rotate(180deg)" }} />
             Retour à l&apos;accueil
@@ -185,7 +185,7 @@ export function LegalLayout({ title, updatedAt, icon = "file-text", intro, highl
         <section
           className="relative overflow-hidden rounded-3xl px-6 py-9 sm:px-10 sm:py-12 text-white"
           style={{
-            background: "linear-gradient(135deg, #0A4A3F 0%, #0F5F51 55%, #13806B 100%)",
+            background: "linear-gradient(135deg, #065F46 0%, #047857 55%, #059669 100%)",
             boxShadow: "0 24px 60px rgba(10,74,63,0.28)",
           }}
         >
@@ -220,7 +220,7 @@ export function LegalLayout({ title, updatedAt, icon = "file-text", intro, highl
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-2 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors"
                 style={({ isActive }) =>
                   isActive
-                    ? { background: "#0F5F51", color: "#fff", boxShadow: "0 6px 18px rgba(15,95,81,0.30)" }
+                    ? { background: "#047857", color: "#fff", boxShadow: "0 6px 18px rgba(4,120,87,0.30)" }
                     : { color: "var(--color-muted-foreground)" }
                 }
               >
@@ -238,7 +238,7 @@ export function LegalLayout({ title, updatedAt, icon = "file-text", intro, highl
               <li key={h.title} className="rounded-2xl p-4 flex flex-col gap-2.5" style={glassCard}>
                 <span
                   className="inline-flex h-10 w-10 items-center justify-center rounded-xl"
-                  style={{ background: "linear-gradient(135deg, rgba(15,95,81,0.14), rgba(52,211,153,0.18))", color: "var(--color-primary)" }}
+                  style={{ background: "linear-gradient(135deg, rgba(4,120,87,0.14), rgba(52,211,153,0.18))", color: "var(--color-primary)" }}
                 >
                   <Icon i={h.icon} size={19} />
                 </span>
@@ -279,12 +279,12 @@ export function LegalLayout({ title, updatedAt, icon = "file-text", intro, highl
             {/* Contact */}
             <section
               className="rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center gap-4 justify-between"
-              style={{ ...glassCard, background: "linear-gradient(135deg, rgba(15,95,81,0.10), rgba(245,158,11,0.10))" }}
+              style={{ ...glassCard, background: "linear-gradient(135deg, rgba(4,120,87,0.10), rgba(245,158,11,0.10))" }}
             >
               <div className="flex items-start gap-3">
                 <span
                   className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white"
-                  style={{ background: "#0F5F51" }}
+                  style={{ background: "#047857" }}
                 >
                   <Icon i="mail" size={20} />
                 </span>
@@ -296,7 +296,7 @@ export function LegalLayout({ title, updatedAt, icon = "file-text", intro, highl
               <a
                 href={`mailto:${LEGAL_CONTACT_EMAIL}`}
                 className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
-                style={{ background: "#0F5F51", boxShadow: "0 8px 22px rgba(15,95,81,0.28)" }}
+                style={{ background: "#047857", boxShadow: "0 8px 22px rgba(4,120,87,0.28)" }}
               >
                 <Icon i="send" size={15} />
                 Nous contacter
@@ -328,7 +328,7 @@ export function LegalSection({
         {num && (
           <span
             className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-sm font-bold tabular-nums text-white"
-            style={{ background: "linear-gradient(135deg, #0F5F51, #13806B)" }}
+            style={{ background: "linear-gradient(135deg, #047857, #059669)" }}
           >
             {num}
           </span>
@@ -347,13 +347,13 @@ export function LegalProcessorCard({ processor: p, children }: { processor: Lega
   return (
     <article
       className="rounded-2xl p-4 sm:p-5 flex flex-col gap-3"
-      style={{ background: "rgba(15,95,81,0.05)", border: "1px solid rgba(15,95,81,0.12)" }}
+      style={{ background: "rgba(4,120,87,0.05)", border: "1px solid rgba(4,120,87,0.12)" }}
     >
       <div className="flex items-start gap-3">
         <span
           aria-hidden
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-headings font-bold text-white"
-          style={{ background: "linear-gradient(135deg, #0F5F51, #13806B)" }}
+          style={{ background: "linear-gradient(135deg, #047857, #059669)" }}
         >
           {p.brand.charAt(0)}
         </span>

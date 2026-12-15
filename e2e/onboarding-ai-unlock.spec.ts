@@ -21,29 +21,32 @@ test.describe("Déverrouillage d'Iwadu via l'onboarding", () => {
     await page.goto("/app/conseiller-ia");
     await expect(page.getByText("Iwadu n'est pas encore débloqué")).toBeVisible();
 
-    // Ajoute le revenu manquant.
+    // Ajoute le revenu manquant (le type "Revenu" est présélectionné depuis cette page).
     await page.goto("/app/revenus");
-    await page.getByPlaceholder("Nom du revenu").fill(incomeLabel);
-    await page.getByPlaceholder("Montant (FCFA)").fill("2000");
-    await page.locator('input[type="date"]').fill(new Date().toISOString().slice(0, 10));
-    await page.getByRole("button", { name: "Ajouter le revenu" }).click();
+    await page.getByRole("button", { name: "Ajouter un revenu" }).click();
+    await expect(page.getByText("Ajouter une transaction")).toBeVisible();
+    await page.getByPlaceholder("Ex: Salaire principal").fill(incomeLabel);
+    await page.getByPlaceholder("0").fill("2000");
+    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
     await expect(page.getByText(incomeLabel)).toBeVisible();
 
-    // Ajoute la dépense manquante (le type "Dépense" est déjà présélectionné
-    // depuis cette page — cf. ExpensesPage). ".last()" cible le bouton de
-    // soumission de la modale, qui partage son libellé "Ajouter" avec le
-    // bouton qui l'ouvre, toujours présent derrière elle dans le DOM.
+    // Ajoute la dépense manquante (le type "Dépense" est présélectionné depuis cette page).
     await page.goto("/app/depenses");
-    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await page.getByRole("button", { name: "Ajouter une dépense" }).click();
     await expect(page.getByText("Ajouter une transaction")).toBeVisible();
     await page.getByPlaceholder("Ex: Salaire principal").fill(expenseLabel);
     await page.getByPlaceholder("0").fill("500");
-    await page.getByRole("button", { name: "Ajouter", exact: true }).last().click();
-    await expect(page.getByText(expenseLabel)).toBeVisible();
+    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await expect(page.getByText(expenseLabel).first()).toBeVisible();
 
-    // Iwadu doit maintenant être débloqué.
+    // Iwadu est débloqué ; il demande ensuite le consentement exprès (DeepSeek).
     await page.goto("/app/conseiller-ia");
     await expect(page.getByText("Iwadu n'est pas encore débloqué")).not.toBeVisible();
+    const consent = page.getByText("Activer l'assistant IA");
+    if (await consent.isVisible()) {
+      await page.getByRole("checkbox").check();
+      await page.getByRole("button", { name: "Activer l'assistant" }).click();
+    }
     await expect(page.getByPlaceholder("Posez une question...")).toBeVisible();
   });
 });

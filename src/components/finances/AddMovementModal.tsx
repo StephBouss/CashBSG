@@ -60,6 +60,7 @@ export function AddMovementModal({ accountId, accountNom, onClose, onCreated }: 
         <button
           onClick={onClose}
           type="button"
+          aria-label="Fermer"
           className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center"
           style={{ background: "rgba(0,0,0,0.06)" }}
         >

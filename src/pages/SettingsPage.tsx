@@ -12,6 +12,7 @@ import { findPlanEntry, usePlanCatalog } from "@/hooks/usePlanCatalog";
 import { canExport, effectivePlan } from "@/lib/plan";
 import { LANGUAGES, COUNTRIES, CURRENCIES } from "@/lib/preferences";
 import type { CountryOption, CurrencyOption, LanguageOption } from "@/lib/preferences";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 function SettingsSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -21,7 +22,7 @@ function SettingsSection({ title, children }: { title: string; children: React.R
         background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.6)",
         backdropFilter: "blur(20px)",
         border: "1px solid rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.8)",
-        boxShadow: "0 8px 24px rgba(16,185,129,0.08)",
+        boxShadow: "0 12px 40px rgba(120,120,180,0.12)",
       }}
     >
       <h2 className="text-lg font-headings font-semibold text-foreground mb-5">{title}</h2>
@@ -343,10 +344,14 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-4xl">
-      <div className="mb-8">
-        <h1 className="text-2xl font-headings font-semibold text-foreground">Paramètres</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Gérez votre compte et vos préférences</p>
-      </div>
+      <PageHeader
+        title={
+          <>
+            Vos <PageHeader.Highlight>paramètres</PageHeader.Highlight>
+          </>
+        }
+        subtitle="Compte, préférences, thème, données et parrainage."
+      />
 
       <div className="space-y-4">
         {/* Compte */}

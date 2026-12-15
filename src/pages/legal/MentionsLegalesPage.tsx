@@ -34,11 +34,11 @@ export default function MentionsLegalesPage() {
             <div
               key={f.label}
               className="flex items-start gap-3 rounded-xl p-3.5"
-              style={{ background: "rgba(15,95,81,0.05)", border: "1px solid rgba(15,95,81,0.12)" }}
+              style={{ background: "rgba(4,120,87,0.05)", border: "1px solid rgba(4,120,87,0.12)" }}
             >
               <span
                 className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-                style={{ background: "rgba(15,95,81,0.12)", color: "var(--color-primary)" }}
+                style={{ background: "rgba(4,120,87,0.12)", color: "var(--color-primary)" }}
               >
                 <Icon i={f.icon} size={16} />
               </span>

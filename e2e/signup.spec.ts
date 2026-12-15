@@ -28,6 +28,8 @@ test.describe("Inscription", () => {
     await page.getByPlaceholder("Email").fill(email);
     await page.getByPlaceholder("Mot de passe", { exact: true }).fill(password);
     await page.getByPlaceholder("Confirmer le mot de passe").fill(password);
+    // Case obligatoire : 18 ans et plus, CGU et politique de confidentialité.
+    await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Créer mon compte" }).click();
 
     await expect(page.getByText("Vérifiez votre boîte mail")).toBeVisible();
