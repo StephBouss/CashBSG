@@ -67,7 +67,7 @@ export default function TrackerPage() {
         }
         title={
           <>
-            Notez chaque <span style={{ color: "#C2410C" }}>dépense</span>, même petite
+            Notez chaque <span style={{ color: "var(--attention-text)" }}>dépense</span>, même petite
           </>
         }
         subtitle="Un taxi, un déjeuner, un crédit téléphone : en deux secondes, date et heure automatiques."

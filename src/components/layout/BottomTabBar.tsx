@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import { clsx } from "clsx";
 import { Icon } from "@/components/ui/Icon";
 import { MOBILE_TABS, type NavItem } from "@/components/layout/navConfig";
+import { attentionStyle } from "@/lib/ui/surfaces";
 
 function Tab({ item }: { item: NavItem }) {
   const action = item.highlight === "action";
@@ -12,14 +13,14 @@ function Tab({ item }: { item: NavItem }) {
       className={({ isActive }) =>
         clsx(
           "relative flex min-w-[56px] flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl px-2 py-1.5 text-[11px] font-medium",
-          action ? "font-semibold text-white" : isActive ? "font-semibold" : "text-muted-foreground"
+          action ? "font-semibold" : isActive ? "font-semibold" : "text-muted-foreground"
         )
       }
       style={({ isActive }) =>
         action
           ? {
-              background: "linear-gradient(135deg, var(--accent-action-from), var(--accent-action-to))",
-              boxShadow: isActive ? "0 0 0 2px rgba(255,255,255,0.9)" : "0 6px 16px rgba(194,65,12,0.3)",
+              ...attentionStyle({ strong: true }),
+              ...(isActive ? { boxShadow: "0 0 0 2px var(--attention-border)" } : {}),
             }
           : isActive
             ? { color: "var(--color-primary-dark)" }

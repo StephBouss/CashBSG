@@ -52,14 +52,30 @@
   --color-surface: rgba(var(--glass-r), var(--glass-g), var(--glass-b), 0.72);
   --color-text-secondary: rgba(30, 30, 60, 0.65);
 
-  /* Mise en avant (communes à tous les thèmes, contraste vérifié avec du
-     texte blanc : #C2410C 5.2:1, #B91C1C 6.5:1, #047857 5.5:1). */
-  --accent-action-from: #ea580c;
-  --accent-action-to: #c2410c;
+  /* Mise en avant rouge (texte blanc : #B91C1C 6.5:1, #047857 5.5:1). */
   --accent-danger-from: #dc2626;
   --accent-danger-to: #b91c1c;
   --accent-success: #10b981;
   --primary-gradient: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+
+  /* Jaune « attention » en verre (Tracker, défi, offres). Fond translucide
+     jaune -> ambre ; texte brun foncé, contraste mesuré sur le fond composé
+     (page + verre + teinte) : #713F12 >= 6.6:1, #854D0E >= 5.2:1. */
+  --attention-from: rgba(253, 224, 71, 0.55);
+  --attention-to: rgba(251, 191, 36, 0.45);
+  --attention-strong-from: rgba(253, 224, 71, 0.85);
+  --attention-strong-to: rgba(251, 191, 36, 0.8);
+  --attention-border: rgba(202, 138, 4, 0.45);
+  --attention-shadow: rgba(202, 138, 4, 0.22);
+  --attention-shine: rgba(255, 255, 255, 0.45);
+  --attention-ink: #713f12;
+  --attention-ink-r: 113;
+  --attention-ink-g: 63;
+  --attention-ink-b: 18;
+  --attention-ink-muted: #854d0e;
+  --attention-text: #854d0e;
+  --attention-button-bg: #713f12;
+  --attention-button-ink: #fef08a;
 }
 
 /* Vert nuit */
@@ -150,6 +166,28 @@
   --color-secondary-dark: #3b82f6;
   --color-muted-foreground: rgba(240, 236, 250, 0.55);
   --color-text-secondary: rgba(240, 236, 250, 0.55);
+}
+
+/* Jaune « attention » sur les thèmes sombres : verre jaune plus discret,
+   texte jaune pâle (#FEF08A >= 6.9:1 sur le fond composé). */
+[data-theme="vert-nuit"],
+[data-theme="gris-nuit"],
+[data-theme="violet-nuit"] {
+  --attention-from: rgba(253, 224, 71, 0.22);
+  --attention-to: rgba(251, 191, 36, 0.16);
+  --attention-strong-from: rgba(253, 224, 71, 0.3);
+  --attention-strong-to: rgba(251, 191, 36, 0.24);
+  --attention-border: rgba(250, 204, 21, 0.45);
+  --attention-shadow: rgba(0, 0, 0, 0.35);
+  --attention-shine: rgba(255, 255, 255, 0.1);
+  --attention-ink: #fef08a;
+  --attention-ink-r: 254;
+  --attention-ink-g: 240;
+  --attention-ink-b: 138;
+  --attention-ink-muted: #fde68a;
+  --attention-text: #facc15;
+  --attention-button-bg: #fde047;
+  --attention-button-ink: #422006;
 }
 
 @layer base {
@@ -256,7 +294,7 @@
 }
 
 .animate-shine {
-  background-image: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  background-image: linear-gradient(110deg, transparent 35%, var(--shine-color, rgba(255, 255, 255, 0.28)) 50%, transparent 65%);
   background-size: 200% 100%;
   background-repeat: no-repeat;
   animation: shine-sweep 3.5s linear infinite;

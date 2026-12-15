@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSolidSurface, surfaceStyle } from "@/lib/ui/surfaces";
+import { attentionStyle, isSolidSurface, surfaceStyle } from "@/lib/ui/surfaces";
 
 describe("surfaceStyle", () => {
   it("verre par défaut : fond translucide du thème et flou", () => {
@@ -12,13 +12,26 @@ describe("surfaceStyle", () => {
   it("verre teinté : bordure et fond de la couleur du message", () => {
     expect(String(surfaceStyle({ tone: "danger" }).border)).toContain("220,38,38");
     expect(String(surfaceStyle({ tone: "success" }).border)).toContain("16,185,129");
-    expect(String(surfaceStyle({ tone: "warning" }).border)).toContain("234,88,12");
+    expect(String(surfaceStyle({ tone: "warning" }).border)).toContain("234,179,8");
+  });
+
+  it("action : verre jaune « attention », flouté, texte sombre du jeton", () => {
+    const s = surfaceStyle({ solid: "action" }) as Record<string, unknown>;
+    expect(String(s.background)).toContain("var(--attention-from)");
+    expect(String(s.backdropFilter)).toContain("blur(");
+    expect(s.color).toBe("var(--attention-ink)");
+    expect(s["--color-foreground"]).toBe("var(--attention-ink)");
+    expect(s["--color-muted-foreground"]).toBe("var(--attention-ink-muted)");
+  });
+
+  it("action renforcée : teinte plus dense pour les petits éléments", () => {
+    expect(String(attentionStyle({ strong: true }).background)).toContain("var(--attention-strong-from)");
   });
 
   it("fond plein : dégradé de jetons et texte blanc", () => {
-    const s = surfaceStyle({ solid: "action" });
-    expect(s.backgroundColor).toBe("var(--accent-action-to)");
-    expect(String(s.background)).toContain("var(--accent-action-from)");
+    const s = surfaceStyle({ solid: "danger" });
+    expect(s.backgroundColor).toBe("var(--accent-danger-to)");
+    expect(String(s.background)).toContain("var(--accent-danger-from)");
     expect(s.color).toBe("#ffffff");
   });
 

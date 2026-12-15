@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useBetaTest } from "@/hooks/useBetaTest";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
+import { attentionStyle } from "@/lib/ui/surfaces";
 
 /** Panneau du bas « Plus » : les pages qui ne tiennent pas dans la barre mobile. */
 export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -54,10 +55,10 @@ export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => voi
           <NavLink
             to={upgrade.to}
             onClick={onClose}
-            className="relative mt-3 flex items-center justify-center gap-2 overflow-hidden rounded-xl px-3 py-3 text-sm font-semibold text-white"
+            className={`relative mt-3 flex items-center justify-center gap-2 overflow-hidden rounded-xl px-3 py-3 text-sm font-semibold${upgrade.tone === "beta" ? "" : " text-white"}`}
             style={
               upgrade.tone === "beta"
-                ? { background: "linear-gradient(135deg, var(--accent-action-from), var(--accent-action-to))" }
+                ? attentionStyle({ strong: true })
                 : { background: "linear-gradient(135deg, #7C3AED, #4F46E5)" }
             }
           >

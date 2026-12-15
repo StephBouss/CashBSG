@@ -7,7 +7,11 @@ const TONES = {
     border: "1px solid color-mix(in srgb, var(--color-primary) 35%, transparent)",
     color: "var(--color-primary-dark)",
   },
-  action: { background: "rgba(255,237,213,0.9)", border: "1px solid rgba(234,88,12,0.35)", color: "#9A3412" },
+  action: {
+    background: "linear-gradient(135deg, var(--attention-from), var(--attention-to))",
+    border: "1px solid var(--attention-border)",
+    color: "var(--attention-ink)",
+  },
   danger: { background: "rgba(254,226,226,0.9)", border: "1px solid rgba(220,38,38,0.35)", color: "#991B1B" },
   neutral: {
     background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.7)",

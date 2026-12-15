@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useOnboardingStatus } from "@/hooks/useOnboardingStatus";
 import { useBetaTest } from "@/hooks/useBetaTest";
 import logoIcon from "@/assets/logo-icon.svg";
+import { attentionStyle } from "@/lib/ui/surfaces";
 
 /**
  * Barre latérale (tablette et ordinateur). Sur mobile, la navigation passe
@@ -53,16 +54,14 @@ export function Sidebar() {
               className={({ isActive }) =>
                 clsx(
                   "relative flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-medium transition-opacity",
-                  action ? "font-semibold text-white" : isActive ? "font-semibold" : "text-foreground opacity-70 hover:opacity-100"
+                  action ? "font-semibold" : isActive ? "font-semibold" : "text-foreground opacity-70 hover:opacity-100"
                 )
               }
               style={({ isActive }) =>
                 action
                   ? {
-                      background: "linear-gradient(135deg, var(--accent-action-from), var(--accent-action-to))",
-                      boxShadow: isActive
-                        ? "0 0 0 2px rgba(255,255,255,0.9), 0 4px 12px rgba(194,65,12,0.28)"
-                        : "0 4px 12px rgba(194,65,12,0.22)",
+                      ...attentionStyle({ strong: true }),
+                      ...(isActive ? { boxShadow: "0 0 0 2px var(--attention-border), 0 4px 12px var(--attention-shadow)" } : {}),
                     }
                   : isActive
                     ? {
@@ -85,13 +84,13 @@ export function Sidebar() {
       {upgrade && (
         <NavLink
           to={upgrade.to}
-          className="relative mt-2 flex items-center justify-center gap-2 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.03] active:scale-95"
+          className={clsx(
+            "relative mt-2 flex items-center justify-center gap-2 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-semibold transition-transform duration-200 hover:scale-[1.03] active:scale-95",
+            upgrade.tone !== "beta" && "text-white"
+          )}
           style={
             upgrade.tone === "beta"
-              ? {
-                  background: "linear-gradient(135deg, var(--accent-action-from), var(--accent-action-to))",
-                  boxShadow: "0 8px 24px rgba(194,65,12,0.3)",
-                }
+              ? attentionStyle({ strong: true })
               : { background: "linear-gradient(135deg, #7C3AED, #4F46E5)", boxShadow: "0 8px 24px rgba(124,58,237,0.3)" }
           }
         >
