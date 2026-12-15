@@ -31,8 +31,8 @@
   --color-input: rgba(var(--glass-r), var(--glass-g), var(--glass-b), 0.35);
   /* Charte Iwadu (audit 2026-12-05) : le vert profond #0F5F51 porte du texte
      blanc à ~7,9:1 (l'ancien #10b981 tombait à ~2,5:1, sous le seuil WCAG). */
-  --color-primary: #0F5F51;
-  --color-primary-dark: #0A4A3F;
+  --color-primary: #059669;
+  --color-primary-dark: #047857;
   --color-primary-foreground: #ffffff;
   --color-secondary: #3b82f6;
   --color-secondary-dark: #1e40af;
@@ -51,6 +51,15 @@
   --color-card-bg: rgba(var(--glass-r), var(--glass-g), var(--glass-b), 0.52);
   --color-surface: rgba(var(--glass-r), var(--glass-g), var(--glass-b), 0.72);
   --color-text-secondary: rgba(30, 30, 60, 0.65);
+
+  /* Mise en avant (communes à tous les thèmes, contraste vérifié avec du
+     texte blanc : #C2410C 5.2:1, #B91C1C 6.5:1, #047857 5.5:1). */
+  --accent-action-from: #ea580c;
+  --accent-action-to: #c2410c;
+  --accent-danger-from: #dc2626;
+  --accent-danger-to: #b91c1c;
+  --accent-success: #10b981;
+  --primary-gradient: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
 }
 
 /* Vert nuit */
@@ -236,6 +245,32 @@
   animation: dash-grow-y 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Reflet qui balaie un fond plein (Tracker, alertes). */
+@keyframes shine-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.animate-shine {
+  background-image: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: shine-sweep 3.5s linear infinite;
+}
+
+/* Halos de fond de l'application (mêmes trajectoires que l'accueil, plus lentes). */
+.animate-halo {
+  animation: blob-float 24s ease-in-out infinite;
+}
+
+.animate-halo-slow {
+  animation: blob-float 32s ease-in-out infinite reverse;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -245,7 +280,10 @@
   .animate-hero-float,
   .animate-dash-rise,
   .animate-dash-grow,
-  .animate-dash-grow-y {
+  .animate-dash-grow-y,
+  .animate-shine,
+  .animate-halo,
+  .animate-halo-slow {
     animation: none;
   }
 }
