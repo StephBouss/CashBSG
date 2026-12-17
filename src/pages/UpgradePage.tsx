@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useProfile } from "@/hooks/useProfile";
 import { useFounderOffer } from "@/hooks/useUpgradeRequest";
-import { useStartCheckout, useUsedOfferPayments, type BillingPeriod } from "@/hooks/usePayment";
+import { ADMIN_TEST_AMOUNT_XAF, useStartCheckout, useUsedOfferPayments, type BillingPeriod } from "@/hooks/usePayment";
 import { findPlanEntry, usePlanCatalog } from "@/hooks/usePlanCatalog";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Icon } from "@/components/ui/Icon";
@@ -58,12 +58,6 @@ function BetaTestNotice({ beta }: { beta: BetaTest }) {
 // Désactivable sans redéploiement côté base (app_settings.founder_pricing),
 // et masquable côté front par VITE_FOUNDER_PRICING=false.
 const FOUNDER_UI_ENABLED = import.meta.env.VITE_FOUNDER_PRICING !== "false";
-
-// Offre de test temporaire, visible des seuls admins pendant la phase de test.
-// Le montant réellement facturé vient de app_settings.payment_test côté
-// serveur (migration 20261217100000) : garder les deux valeurs alignées, et
-// retirer cette carte quand le réglage est coupé.
-const ADMIN_TEST_AMOUNT_XAF = 200;
 
 export default function UpgradePage() {
   const { data: profile } = useProfile();
