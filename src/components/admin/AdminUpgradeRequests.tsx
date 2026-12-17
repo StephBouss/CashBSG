@@ -72,7 +72,7 @@ function RequestRow({ request }: { request: AdminUpgradeRequestRow }) {
           </p>
         )}
         {offerPct > 0 && (
-          <p className="text-xs mt-1 font-semibold" style={{ color: "#D97706" }}>
+          <p className="text-xs mt-1 font-semibold" style={{ color: "#047857" }}>
             Offre testeur -{offerPct} %
             {request.billingPeriod === "monthly"
               ? ` : ce prix réduit s'applique aux 3 premiers mois (prix normal ${fullPrice !== null ? formatFcfa(fullPrice) : "—"}).`

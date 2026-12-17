@@ -110,7 +110,7 @@ export function AdminAccountsDetail({ users, mode }: AdminAccountsDetailProps) {
           <SummaryStat
             label="Actifs sans message ce mois"
             value={`${adoptionGap}`}
-            color={adoptionGap > 0 ? "#F59E0B" : undefined}
+            color={adoptionGap > 0 ? "#10B981" : undefined}
           />
         </div>
       )}

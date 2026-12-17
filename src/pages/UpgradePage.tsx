@@ -29,9 +29,9 @@ function BetaTestNotice({ beta }: { beta: BetaTest }) {
           </>
         }
       />
-      <GlassCard className="p-6 sm:p-8 flex flex-col gap-4" style={{ borderColor: "rgba(245,158,11,0.5)" }}>
+      <GlassCard className="p-6 sm:p-8 flex flex-col gap-4" style={{ borderColor: "rgba(16,185,129,0.5)" }}>
         <div className="flex items-center gap-3">
-          <Icon i="gift" size={22} style={{ color: "#D97706" }} />
+          <Icon i="gift" size={22} style={{ color: "#047857" }} />
           <p className="font-headings font-semibold text-foreground" style={{ fontSize: "18px" }}>
             Tout Iwadu Cash est ouvert jusqu&apos;au {formatBetaDate(beta.endsAt)}
           </p>
@@ -143,8 +143,8 @@ export default function UpgradePage() {
       </div>
 
       {offer && (
-        <GlassCard className="mb-6 flex items-center gap-3 p-4" style={{ borderColor: "rgba(245,158,11,0.55)", background: "rgba(245,158,11,0.08)" }}>
-          <Icon i="gift" size={20} style={{ color: "#D97706", flexShrink: 0 }} />
+        <GlassCard className="mb-6 flex items-center gap-3 p-4" style={{ borderColor: "rgba(16,185,129,0.55)", background: "rgba(16,185,129,0.08)" }}>
+          <Icon i="gift" size={20} style={{ color: "#047857", flexShrink: 0 }} />
           <p className="text-sm text-foreground">
             <strong>Merci d&apos;avoir testé Iwadu Cash !</strong> Essentiel et Pro sont à{" "}
             <strong>-{offer.offerDiscountPct} % pendant {offer.offerMonths} mois</strong>, offre valable jusqu&apos;au{" "}
@@ -223,7 +223,7 @@ export default function UpgradePage() {
                 {reduced != null && (
                   <p className="mt-2 text-sm text-muted-foreground">
                     <span className="line-through">{formatFcfa(fullPrice)}</span>{" "}
-                    <span className="font-semibold" style={{ color: "#D97706" }}>
+                    <span className="font-semibold" style={{ color: "#047857" }}>
                       -{offer!.offerDiscountPct} % pendant {offer!.offerMonths} mois
                     </span>
                   </p>

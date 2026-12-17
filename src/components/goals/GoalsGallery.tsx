@@ -118,7 +118,7 @@ export function GoalsGallery({ goals, limit, limitReached, onChanged, onAddClick
                             })
                           }
                           className="inline-flex items-center gap-1 mt-1.5 px-2 py-1 rounded text-[11px] font-medium"
-                          style={{ background: "rgba(245,158,11,0.12)", color: "#B45309", border: "1px solid rgba(245,158,11,0.3)" }}
+                          style={{ background: "rgba(16,185,129,0.12)", color: "#047857", border: "1px solid rgba(16,185,129,0.3)" }}
                         >
                           <Icon i="alert-triangle" size={11} />
                           Solde déclaré à rapprocher
@@ -231,7 +231,7 @@ export function GoalsGallery({ goals, limit, limitReached, onChanged, onAddClick
             </div>
             <p className="text-xl font-semibold" style={{ color: "var(--color-secondary)" }}>{fmt(totalSaved)} FCFA</p>
           </div>
-          <div className="p-5 rounded-lg" style={{ background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.2)" }}>
+          <div className="p-5 rounded-lg" style={{ background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.2)" }}>
             <div className="flex items-center gap-2 mb-2">
               <Icon i="trending-up" size={16} style={{ color: "var(--accent-text)" }} />
               <p className="text-xs text-muted-foreground">Taux completion moy.</p>

@@ -191,7 +191,7 @@ export function LandingSocialProof() {
                   {plan.featured && (
                     <div
                       className="absolute top-0 right-0 px-4 py-1.5 rounded-bl-2xl text-xs font-semibold text-white"
-                      style={{ background: "linear-gradient(135deg, #F59E0B, #D97706)" }}
+                      style={{ background: "linear-gradient(135deg, #047857, #065F46)" }}
                     >
                       Recommandé
                     </div>
@@ -282,7 +282,7 @@ export function LandingSocialProof() {
                         className="block text-center w-full py-4 rounded-xl text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.02] active:scale-95"
                         style={
                           plan.featured
-                            ? { background: "linear-gradient(135deg, #F59E0B, #D97706)", boxShadow: "0 8px 32px rgba(245,158,11,0.4)" }
+                            ? { background: "linear-gradient(135deg, #047857, #065F46)", boxShadow: "0 8px 32px rgba(16,185,129,0.4)" }
                             : { background: "linear-gradient(135deg, #10B981, #059669)", boxShadow: "0 8px 32px rgba(16,185,129,0.32)" }
                         }
                       >

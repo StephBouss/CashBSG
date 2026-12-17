@@ -189,7 +189,7 @@ export function BetaFeedbackForm({ defaultName = "", defaultCountry = "GA" }: Pr
                 onClick={() => setRating(n)}
                 className="w-11 h-11 rounded-xl flex items-center justify-center transition-transform hover:scale-110"
               >
-                <Icon i="star" size={26} style={{ color: rating != null && n <= rating ? "#F59E0B" : "#D1D5DB", fill: rating != null && n <= rating ? "#F59E0B" : "none" }} />
+                <Icon i="star" size={26} style={{ color: rating != null && n <= rating ? "#10B981" : "#D1D5DB", fill: rating != null && n <= rating ? "#10B981" : "none" }} />
               </button>
             ))}
           </div>

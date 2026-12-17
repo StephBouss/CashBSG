@@ -12,15 +12,15 @@ function TestNavButton({ onClick, block = false }: { onClick?: () => void; block
       onClick={onClick}
       className={`${block ? "flex justify-center my-2" : "inline-flex"} items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-transform duration-200 hover:scale-105`}
       style={{
-        background: "linear-gradient(135deg, rgba(245,158,11,0.18), rgba(251,191,36,0.28))",
-        border: "1px solid rgba(217,119,6,0.45)",
-        color: "#B45309",
-        boxShadow: "0 0 16px rgba(245,158,11,0.25)",
+        background: "linear-gradient(135deg, rgba(16,185,129,0.18), rgba(52,211,153,0.28))",
+        border: "1px solid rgba(4,120,87,0.45)",
+        color: "#047857",
+        boxShadow: "0 0 16px rgba(16,185,129,0.25)",
       }}
     >
       <span className="relative flex h-2 w-2">
-        <span className="absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping" style={{ background: "#F59E0B" }} />
-        <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: "#D97706" }} />
+        <span className="absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping" style={{ background: "#10B981" }} />
+        <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: "#047857" }} />
       </span>
       Test gratuit
     </a>

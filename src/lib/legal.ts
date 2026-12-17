@@ -49,7 +49,7 @@ export const APDPVP_STATUS = {
   transferAuthorizations: [] as { country: string; reference: string }[],
 };
 
-export const LEGAL_UPDATED_AT = "7 décembre 2026";
+export const LEGAL_UPDATED_AT = "17 décembre 2026";
 
 /**
  * Prestataires techniques (sous-traitants). Identités relevées le 7 décembre
@@ -58,6 +58,8 @@ export const LEGAL_UPDATED_AT = "7 décembre 2026";
  * - Vercel : vercel.com/legal/privacy-policy ;
  * - Google : policies.google.com ;
  * - DeepSeek : cdn.deepseek.com/policies (adresse de rue non publiée).
+ * SasPay relevé le 17 décembre 2026 sur saspay.me/mentions-legales (Payix LLC)
+ * et saspay.me/confidentialite, qui n'indique pas le lieu d'hébergement.
  */
 export interface LegalProcessor {
   key: string;
@@ -117,6 +119,18 @@ export const LEGAL_PROCESSORS: LegalProcessor[] = [
     when: "Uniquement lorsque vous utilisez l'assistant IA.",
     privacyUrl: "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
     website: "https://www.deepseek.com",
+  },
+  {
+    key: "saspay",
+    entity: "Payix LLC",
+    brand: "SasPay",
+    address:
+      "Siège : Hezonho, Bohicon I, Zou, Bénin (RCCM RB/ABY/25 A 33151) ; société également enregistrée au Nouveau-Mexique, États-Unis",
+    dataLocation: "lieu non précisé par SasPay",
+    role: "Paiement en ligne des formules (Mobile Money), via des prestataires de paiement agréés",
+    when: "Uniquement lorsque vous payez une formule.",
+    privacyUrl: "https://saspay.me/confidentialite",
+    website: "https://saspay.me",
   },
 ];
 
