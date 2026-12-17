@@ -18,6 +18,7 @@ const ReportsPage = lazy(() => import("@/pages/ReportsPage"));
 const AiAdvisorPage = lazy(() => import("@/pages/AiAdvisorPage"));
 const UpgradePage = lazy(() => import("@/pages/UpgradePage"));
 const PaymentReturnPage = lazy(() => import("@/pages/PaymentReturnPage"));
+const TestPaymentPage = lazy(() => import("@/pages/TestPaymentPage"));
 const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
 const AdminPage = lazy(() => import("@/pages/AdminPage"));
 const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"));
@@ -57,6 +58,7 @@ export const router = createBrowserRouter([
           { path: "conseiller-ia", element: <LazyPage><AiAdvisorPage /></LazyPage> },
           { path: "mise-a-niveau", element: <LazyPage><UpgradePage /></LazyPage> },
           { path: "paiement/retour", element: <LazyPage><PaymentReturnPage /></LazyPage> },
+          { path: "test-paiement", element: <LazyPage><TestPaymentPage /></LazyPage> },
           { path: "parametres", element: <LazyPage><SettingsPage /></LazyPage> },
           { path: "avis", element: <LazyPage><AppBetaFeedbackPage /></LazyPage> },
           // Ancienne adresse de l'espace admin, conservée pour les favoris.

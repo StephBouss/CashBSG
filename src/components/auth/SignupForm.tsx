@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { safeNext } from "@/lib/safeNext";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -26,6 +27,7 @@ type SignupFormValues = z.infer<typeof signupSchema>;
 export function SignupForm() {
   const { signUpWithPassword, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const { search } = useLocation();
   const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null);
   // Réservé aux 18 ans et plus ; acceptation expresse des CGU et de la
   // politique de confidentialité, aussi exigée avant « Continuer avec Google ».
@@ -45,7 +47,7 @@ export function SignupForm() {
       return;
     }
     if (data.session) {
-      navigate("/app");
+      navigate(safeNext(search));
       return;
     }
     setConfirmationEmail(values.email);
@@ -66,7 +68,7 @@ export function SignupForm() {
           Cliquez sur le lien qu&apos;il contient pour activer votre compte, puis connectez-vous.
         </p>
         <Link
-          to="/login"
+          to={`/login${search}`}
           className="mt-6 inline-block w-full rounded-2xl px-4 py-3 font-semibold text-white shadow-[0_8px_24px_rgba(4,120,87,0.28)] transition-transform hover:-translate-y-px [background:var(--primary-gradient)]"
         >
           Retour à la connexion
@@ -139,7 +141,7 @@ export function SignupForm() {
         Continuer avec Google
       </button>
       <p className="mt-4 text-center text-sm text-muted-foreground">
-        Déjà un compte ? <Link to="/login" className="text-primary">Se connecter</Link>
+        Déjà un compte ? <Link to={`/login${search}`} className="text-primary">Se connecter</Link>
       </p>
     </GlassCard>
   );

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { safeNext } from "@/lib/safeNext";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -21,6 +22,7 @@ export function LoginForm() {
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const { signInWithPassword, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const { search } = useLocation();
   const {
     register,
     handleSubmit,
@@ -34,7 +36,7 @@ export function LoginForm() {
       setError("root", { message: error.message });
       return;
     }
-    navigate("/app");
+    navigate(safeNext(search));
   };
 
   if (showForgotPassword) {
@@ -97,7 +99,7 @@ export function LoginForm() {
         .
       </p>
       <p className="mt-4 text-center text-sm text-muted-foreground">
-        Pas de compte ? <Link to="/signup" className="text-primary">Créer un compte</Link>
+        Pas de compte ? <Link to={`/signup${search}`} className="text-primary">Créer un compte</Link>
       </p>
     </GlassCard>
   );
