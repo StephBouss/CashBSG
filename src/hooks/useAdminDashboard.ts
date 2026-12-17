@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { LIVE_QUERY_OPTIONS } from "@/lib/queryConfig";
 
-export type AdminPlan = "free" | "essentiel" | "pro" | "duo" | "business";
+export type AdminPlan = "free" | "start" | "essentiel" | "pro" | "duo" | "business";
 export type AdminStatus = "actif" | "inactif";
 
 export interface AdminUserRow {

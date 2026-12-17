@@ -20,6 +20,7 @@ const UpgradePage = lazy(() => import("@/pages/UpgradePage"));
 const PaymentReturnPage = lazy(() => import("@/pages/PaymentReturnPage"));
 const TestPaymentPage = lazy(() => import("@/pages/TestPaymentPage"));
 const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
+const ChoosePlanPage = lazy(() => import("@/pages/ChoosePlanPage"));
 const AdminPage = lazy(() => import("@/pages/AdminPage"));
 const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"));
 const MentionsLegalesPage = lazy(() => import("@/pages/legal/MentionsLegalesPage"));
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
       { path: "login", element: <LazyPage><LoginPage /></LazyPage> },
       { path: "signup", element: <LazyPage><LoginPage /></LazyPage> },
       { path: "reinitialiser-mot-de-passe", element: <LazyPage><ResetPasswordPage /></LazyPage> },
+      { path: "bienvenue", element: <LazyPage><ChoosePlanPage /></LazyPage> },
       { path: "mentions-legales", element: <LazyPage><MentionsLegalesPage /></LazyPage> },
       { path: "cgu", element: <LazyPage><CGUPage /></LazyPage> },
       { path: "confidentialite", element: <LazyPage><PolitiqueConfidentialitePage /></LazyPage> },

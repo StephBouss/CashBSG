@@ -17,6 +17,7 @@ export function CountryTag({ pays }: { pays: string | null }) {
 
 const PLAN_META: Record<AdminPlan, { label: string; color: string }> = {
   free: { label: "Gratuit", color: "#64748B" },
+  start: { label: "Start", color: "#0EA5E9" },
   essentiel: { label: "Essentiel", color: "var(--color-secondary)" },
   pro: { label: "Pro", color: "#047857" },
   duo: { label: "Duo", color: "#10B981" },
