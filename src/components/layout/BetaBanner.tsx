@@ -4,7 +4,8 @@ import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { formatBetaDate, isBetaTester, useBetaTest } from "@/hooks/useBetaTest";
-import { effectivePlan } from "@/lib/plan";
+import { effectivePlan, formatFcfa } from "@/lib/plan";
+import { ADMIN_TEST_AMOUNT_XAF, useStartCheckout } from "@/hooks/usePayment";
 
 function readDismissed(key: string): boolean {
   try {
@@ -32,6 +33,8 @@ export function BetaBanner() {
   const { user } = useAuth();
   const { data: profile } = useProfile();
   const { data: beta } = useBetaTest();
+  // Offre test SasPay (admins seulement, pendant la phase de test) : à retirer après le test.
+  const checkout = useStartCheckout();
 
   const mode = !beta
     ? null
@@ -73,6 +76,24 @@ export function BetaBanner() {
             <Link to="/app/avis" className="underline font-semibold">
               Donner mon avis
             </Link>
+            {profile?.isAdmin && (
+              <>
+                {" · "}
+                <button
+                  type="button"
+                  onClick={() => checkout.mutate({ plan: "essentiel", period: "monthly" })}
+                  disabled={checkout.isPending}
+                  className="underline font-semibold disabled:opacity-60"
+                >
+                  {checkout.isPending ? "Redirection vers le paiement…" : `Tester le paiement (${formatFcfa(ADMIN_TEST_AMOUNT_XAF)})`}
+                </button>
+                {checkout.isError && (
+                  <span role="alert" className="block text-xs" style={{ color: "var(--color-danger)" }}>
+                    {checkout.error.message}
+                  </span>
+                )}
+              </>
+            )}
           </>
         ) : (
           <>

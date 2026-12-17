@@ -2,9 +2,6 @@ import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/landing/Reveal";
 import { formatBetaDate, type BetaTest } from "@/hooks/useBetaTest";
-import { useProfile } from "@/hooks/useProfile";
-import { ADMIN_TEST_AMOUNT_XAF, useStartCheckout } from "@/hooks/usePayment";
-import { formatFcfa } from "@/lib/plan";
 
 const unlocked = [
   "Revenus, dépenses et tracker illimités",
@@ -19,9 +16,6 @@ const unlocked = [
  */
 export function LandingBetaTest({ beta }: { beta: BetaTest }) {
   const endDate = formatBetaDate(beta.endsAt);
-  // Test du paiement SasPay : visible seulement pour un admin connecté.
-  const { data: profile } = useProfile();
-  const checkout = useStartCheckout();
   return (
     <div
       id="test"
@@ -107,24 +101,6 @@ export function LandingBetaTest({ beta }: { beta: BetaTest }) {
             >
               Donner mon avis
             </Link>
-            {profile?.isAdmin && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => checkout.mutate({ plan: "essentiel", period: "monthly" })}
-                  disabled={checkout.isPending}
-                  className="text-center px-6 py-3.5 rounded-xl text-sm font-semibold transition-transform duration-200 hover:scale-105 active:scale-95 disabled:opacity-60 disabled:hover:scale-100"
-                  style={{ color: "#FFFFFF", border: "1.5px dashed rgba(52,211,153,0.7)", background: "rgba(16,185,129,0.12)" }}
-                >
-                  {checkout.isPending ? "Redirection vers le paiement…" : `Tester le paiement (${formatFcfa(ADMIN_TEST_AMOUNT_XAF)})`}
-                </button>
-                {checkout.isError && (
-                  <p role="alert" className="text-xs text-center" style={{ color: "#FCA5A5" }}>
-                    {checkout.error.message}
-                  </p>
-                )}
-              </>
-            )}
           </div>
         </div>
       </Reveal>
