@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { translateAuthError } from "@/lib/authErrors";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -43,7 +44,7 @@ export function SignupForm() {
     if (!accepted) return;
     const { data, error } = await signUpWithPassword(values.email, values.password);
     if (error) {
-      setError("root", { message: error.message });
+      setError("root", { message: translateAuthError(error) });
       return;
     }
     if (data.session) {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { translateAuthError } from "@/lib/authErrors";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
@@ -33,7 +34,7 @@ export default function ResetPasswordPage() {
   const onSubmit = async (values: FormValues) => {
     const { error } = await updatePassword(values.password);
     if (error) {
-      setError("root", { message: error.message });
+      setError("root", { message: translateAuthError(error) });
       return;
     }
     setSuccess(true);
