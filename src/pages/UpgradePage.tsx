@@ -1,16 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useProfile } from "@/hooks/useProfile";
-import {
-  useCreateUpgradeRequest,
-  useFounderOffer,
-  usePendingUpgradeRequest,
-  type BillingPeriod,
-} from "@/hooks/useUpgradeRequest";
+import { useFounderOffer } from "@/hooks/useUpgradeRequest";
+import { useStartCheckout, useUsedOfferPayments, type BillingPeriod } from "@/hooks/usePayment";
 import { findPlanEntry, usePlanCatalog } from "@/hooks/usePlanCatalog";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Icon } from "@/components/ui/Icon";
-import { effectivePlan, formatFcfa, mobileMoneyAmount, PLAN_LABELS, planFeatureList, UPGRADE_DISPLAY_ORDER, upgradeOptions } from "@/lib/plan";
+import { effectivePlan, formatFcfa, PLAN_LABELS, planFeatureList, UPGRADE_DISPLAY_ORDER, upgradeOptions } from "@/lib/plan";
 import type { Plan } from "@/types/budget";
 import { useAuth } from "@/hooks/useAuth";
 import { discountedPrice, formatBetaDate, isBetaTester, toBetaTest, useBetaTest, type BetaTest } from "@/hooks/useBetaTest";
@@ -65,23 +61,26 @@ const FOUNDER_UI_ENABLED = import.meta.env.VITE_FOUNDER_PRICING !== "false";
 
 export default function UpgradePage() {
   const { data: profile } = useProfile();
-  const { data: pendingRequest, isLoading: loadingPending } = usePendingUpgradeRequest();
   const { data: catalog, isLoading: loadingCatalog, isError: catalogError } = usePlanCatalog();
   const { data: founderOffer } = useFounderOffer();
-  const createRequest = useCreateUpgradeRequest();
+  const checkout = useStartCheckout();
   const { user } = useAuth();
   const { data: betaData, isError: betaError } = useBetaTest();
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
   // Réglage illisible : page normale (sans test ni offre) plutôt qu'un écran vide.
   const beta = betaData ?? (betaError ? toBetaTest(null) : undefined);
+  const eligibleTester = !!beta?.offerActive && isBetaTester(user?.created_at, beta?.endsAt ?? null);
+  const { data: usedOfferPayments } = useUsedOfferPayments(eligibleTester);
 
   if (!profile || !beta) return null;
 
   // Phase de test : rien n'est en vente, la page présente le test à la place des formules.
   if (beta.active) return <BetaTestNotice beta={beta} />;
 
-  // Offre de fin de test (-30 % sur Essentiel et Pro) pour les comptes créés pendant le test.
-  const offer = beta.offerActive && isBetaTester(user?.created_at, beta.endsAt) ? beta : null;
+  // Offre de fin de test (-30 % sur Essentiel et Pro) pour les comptes créés
+  // pendant le test, sur leurs `offerMonths` premiers paiements mensuels.
+  const offer =
+    eligibleTester && usedOfferPayments !== undefined && usedOfferPayments < beta.offerMonths ? beta : null;
   const offerPrice = (plan: Plan, price: number) =>
     offer && offer.offerPlans.includes(plan) ? discountedPrice(price, offer.offerDiscountPct) : null;
 
@@ -97,8 +96,7 @@ export default function UpgradePage() {
   const showFounder =
     FOUNDER_UI_ENABLED && !!founderOffer?.enabled && founderOffer.remainingSlots > 0 && !profile.founderPriceLocked;
 
-  const request = (plan: Plan) =>
-    createRequest.mutate({ currentPlan: profile.plan, requestedPlan: plan, billingPeriod: period });
+  const pay = (plan: Plan) => checkout.mutate({ plan, period });
 
   return (
     <div className="flex flex-col min-w-0 max-w-5xl">
@@ -156,25 +154,10 @@ export default function UpgradePage() {
         </GlassCard>
       )}
 
-      {createRequest.isError && (
-        <GlassCard className="mb-6 flex items-center gap-3 p-4" style={{ borderColor: "rgba(239,68,68,0.4)" }}>
+      {checkout.isError && (
+        <GlassCard className="mb-6 flex items-center gap-3 p-4" role="alert" style={{ borderColor: "rgba(239,68,68,0.4)" }}>
           <Icon i="alert-triangle" size={18} style={{ color: "#EF4444" }} />
-          <p className="text-sm text-foreground">
-            {(createRequest.error as { code?: string })?.code === "23505"
-              ? "Vous avez déjà une demande en attente de traitement."
-              : "Votre demande n'a pas pu être envoyée, réessayez dans un instant."}
-          </p>
-        </GlassCard>
-      )}
-
-      {pendingRequest && (
-        <GlassCard className="mb-6 flex items-center gap-3 p-4" style={{ borderColor: "rgba(25,174,148,0.45)" }}>
-          <Icon i="clock" size={18} style={{ color: "#10B981" }} />
-          <p className="text-sm text-foreground">
-            Votre demande de passage à <strong>{PLAN_LABELS[pendingRequest.requested_plan]}</strong> (
-            {pendingRequest.billing_period === "yearly" ? "annuel" : "mensuel"}) a bien été reçue. Nous vous
-            contactons pour finaliser le paiement.
-          </p>
+          <p className="text-sm text-foreground">{(checkout.error as Error).message}</p>
         </GlassCard>
       )}
 
@@ -235,10 +218,7 @@ export default function UpgradePage() {
                   <p className="text-xs text-muted-foreground">soit {formatFcfa(Math.round(entry.priceAnnualXaf / 12))} par mois</p>
                 )}
                 {!isFree && (
-                  <p className="text-xs text-muted-foreground mt-1">
-                    <strong className="text-foreground">{formatFcfa(mobileMoneyAmount(price))}</strong> à régler en
-                    Mobile Money (frais inclus)
-                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">+ frais de paiement Mobile Money ou carte</p>
                 )}
 
                 {featured && proEntry && (
@@ -257,13 +237,15 @@ export default function UpgradePage() {
                   ))}
                 </ul>
 
-                {isCurrent ? (
-                  <p className="text-sm text-center font-medium text-muted-foreground py-2.5">Votre formule actuelle</p>
-                ) : isFree ? null : (
+                {isFree ? (
+                  isCurrent ? (
+                    <p className="text-sm text-center font-medium text-muted-foreground py-2.5">Votre formule actuelle</p>
+                  ) : null
+                ) : (
                   <button
                     type="button"
-                    disabled={!!pendingRequest || loadingPending || createRequest.isPending}
-                    onClick={() => request(plan)}
+                    disabled={checkout.isPending}
+                    onClick={() => pay(plan)}
                     className="w-full min-h-[44px] px-4 rounded-xl text-sm font-semibold transition-transform duration-200 hover:scale-[1.03] active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
                     style={
                       featured
@@ -271,7 +253,11 @@ export default function UpgradePage() {
                         : { background: "transparent", color: "#047857", border: "1.5px solid #047857" }
                     }
                   >
-                    Passer à {PLAN_LABELS[plan]}
+                    {checkout.isPending && checkout.variables?.plan === plan
+                      ? "Redirection vers le paiement…"
+                      : isCurrent
+                        ? `Prolonger d'${period === "yearly" ? "un an" : "un mois"}`
+                        : `Payer et passer à ${PLAN_LABELS[plan]}`}
                   </button>
                 )}
               </GlassCard>
@@ -315,9 +301,9 @@ export default function UpgradePage() {
       </div>
 
       <p className="text-xs text-muted-foreground mt-6">
-        Le paiement en ligne n&apos;est pas encore disponible : après votre demande, notre équipe vous contacte pour
-        organiser le règlement (Mobile Money) et activer votre nouvelle offre. Les frais de transaction Mobile
-        Money sont inclus dans le montant à régler indiqué sous chaque prix.
+        Paiement sécurisé par SasPay, en Mobile Money ou par carte : vous êtes redirigé vers sa page de paiement,
+        puis ramené ici. Les frais de paiement s&apos;ajoutent au prix de la formule. Votre formule est activée dès
+        que le paiement est confirmé, pour la durée payée ; il n&apos;y a pas de renouvellement automatique.
       </p>
     </div>
   );

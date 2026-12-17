@@ -6,7 +6,7 @@ import logoIcon from "@/assets/logo-icon.svg";
 import { usePlanCatalog, type PlanCatalogEntry } from "@/hooks/usePlanCatalog";
 import { useBetaTest } from "@/hooks/useBetaTest";
 import { LandingBetaTest } from "@/components/landing/LandingBetaTest";
-import { mobileMoneyAmount, PLAN_LABELS, PLAN_ORDER, planFeatureList } from "@/lib/plan";
+import { PLAN_LABELS, PLAN_ORDER, planFeatureList } from "@/lib/plan";
 import type { Plan as PlanKey } from "@/types/budget";
 
 const forWho = [
@@ -270,7 +270,7 @@ export function LandingSocialProof() {
                               style={{ color: plan.featured ? "rgba(255,255,255,0.55)" : undefined }}
                             >
                               <span className={plan.featured ? "" : "text-muted-foreground"}>
-                                {priceFormatter.format(mobileMoneyAmount(plan.prixAppel))} FCFA en Mobile Money, frais inclus
+                                + frais de paiement Mobile Money ou carte
                               </span>
                             </p>
                           </>
