@@ -8,6 +8,7 @@ import { AdminGoalsDetail } from "@/components/admin/AdminGoalsDetail";
 import { AdminBreakdownDetail, type BreakdownMode } from "@/components/admin/AdminBreakdownDetail";
 import { AdminUpgradeRequests } from "@/components/admin/AdminUpgradeRequests";
 import { GrantFreeMonthButton } from "@/components/admin/GrantFreeMonthButton";
+import { AdminClientDetail } from "@/components/admin/AdminClientDetail";
 import { AdminAiCosts } from "@/components/admin/AdminAiCosts";
 import { AdminBetaFeedback } from "@/components/admin/AdminBetaFeedback";
 import { PLAN_LABELS } from "@/lib/plan";
@@ -20,6 +21,22 @@ const BREAKDOWN_MODALS: Record<BreakdownMode, { icon: string; color: string; tit
   inscrits: { icon: "users", color: "var(--color-primary)", title: "Inscriptions", subtitle: "Rythme des inscriptions et détail de chaque compte" },
 };
 const isBreakdown = (m: ActiveModal): m is BreakdownMode => m === "devise" || m === "offre" || m === "inscrits";
+
+/** Ouvre la fiche client (infos, formule, suivi, modification, suppression). */
+function ClientFileButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Fiche client de ${label}`}
+      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white whitespace-nowrap"
+      style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))" }}
+    >
+      <Icon i="user" size={14} />
+      Fiche
+    </button>
+  );
+}
 
 /** Carte statistique cliquable : ouvre le détail correspondant. */
 function StatCardButton({ onClick, label, children }: { onClick: () => void; label: string; children: ReactNode }) {
@@ -89,6 +106,7 @@ function UserIdentity({ u }: { u: AdminUserRow }) {
 export default function AdminPage() {
   const { data, isLoading, error } = useAdminDashboard();
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [clientId, setClientId] = useState<string | null>(null);
 
   return (
     <div>
@@ -158,6 +176,21 @@ export default function AdminPage() {
               </button>
             ))}
           </div>
+
+          {clientId && (() => {
+            const u = data.users.find((x) => x.id === clientId);
+            return (
+              <AdminDetailModal
+                icon="user"
+                color="var(--color-primary)"
+                title={u ? u.nom || u.email || "Fiche client" : "Fiche client"}
+                subtitle={u?.email ?? "Suivi du client"}
+                onClose={() => setClientId(null)}
+              >
+                <AdminClientDetail userId={clientId} onClose={() => setClientId(null)} />
+              </AdminDetailModal>
+            );
+          })()}
 
           {isBreakdown(activeModal) && (
             <AdminDetailModal {...BREAKDOWN_MODALS[activeModal]} onClose={() => setActiveModal(null)}>
@@ -282,7 +315,8 @@ export default function AdminPage() {
                           <dd className="text-sm text-foreground whitespace-nowrap">{formatDate(u.createdAt)}</dd>
                         </div>
                       </dl>
-                      <div className="mt-3">
+                      <div className="mt-3 flex flex-wrap items-start gap-2">
+                        <ClientFileButton onClick={() => setClientId(u.id)} label={u.nom || u.email || "ce compte"} />
                         <GrantFreeMonthButton userId={u.id} label={u.nom || u.email || "ce compte"} />
                       </div>
                     </li>
@@ -303,7 +337,7 @@ export default function AdminPage() {
                       <th scope="col" className="px-3 py-3 text-right">Msg. IA</th>
                       <th scope="col" className="px-3 py-3 text-right">Objectifs</th>
                       <th scope="col" className="px-3 py-3 text-left">Inscription</th>
-                      <th scope="col" className="px-6 py-3 text-right">Geste</th>
+                      <th scope="col" className="px-6 py-3 text-right">Suivi</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -317,7 +351,10 @@ export default function AdminPage() {
                         <td className="px-3 py-3 text-right text-muted-foreground">{u.objectifs}</td>
                         <td className="px-3 py-3 text-xs text-muted-foreground whitespace-nowrap">{formatDate(u.createdAt)}</td>
                         <td className="px-6 py-3 text-right align-top">
-                          <GrantFreeMonthButton userId={u.id} label={u.nom || u.email || "ce compte"} />
+                          <div className="flex justify-end items-start gap-2">
+                            <ClientFileButton onClick={() => setClientId(u.id)} label={u.nom || u.email || "ce compte"} />
+                            <GrantFreeMonthButton userId={u.id} label={u.nom || u.email || "ce compte"} />
+                          </div>
                         </td>
                       </tr>
                     ))}
