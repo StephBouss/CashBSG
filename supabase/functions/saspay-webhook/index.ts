@@ -15,6 +15,9 @@ const LOOKBACK_MS = 3 * 24 * 60 * 60 * 1000;
 const MAX_PER_EVENT = 25;
 
 Deno.serve(async (req) => {
+  // Vérification de joignabilité par SasPay à la création du webhook :
+  // réponse neutre, rien n'est lu ni traité.
+  if (req.method === "GET" || req.method === "HEAD") return json({ ok: true }, 200);
   if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
 
   const secret = Deno.env.get("SASPAY_WEBHOOK_SECRET");
