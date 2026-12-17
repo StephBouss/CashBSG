@@ -5,13 +5,35 @@ import { useAdminDashboard, type AdminUserRow } from "@/hooks/useAdminDashboard"
 import { AdminDetailModal } from "@/components/admin/AdminDetailModal";
 import { AdminAccountsDetail, type AccountsDetailMode } from "@/components/admin/AdminAccountsDetail";
 import { AdminGoalsDetail } from "@/components/admin/AdminGoalsDetail";
+import { AdminBreakdownDetail, type BreakdownMode } from "@/components/admin/AdminBreakdownDetail";
 import { AdminUpgradeRequests } from "@/components/admin/AdminUpgradeRequests";
 import { GrantFreeMonthButton } from "@/components/admin/GrantFreeMonthButton";
 import { AdminAiCosts } from "@/components/admin/AdminAiCosts";
 import { AdminBetaFeedback } from "@/components/admin/AdminBetaFeedback";
 import { PLAN_LABELS } from "@/lib/plan";
 
-type ActiveModal = AccountsDetailMode | "objectifs" | null;
+type ActiveModal = AccountsDetailMode | BreakdownMode | "objectifs" | null;
+
+const BREAKDOWN_MODALS: Record<BreakdownMode, { icon: string; color: string; title: string; subtitle: string }> = {
+  devise: { icon: "globe", color: "var(--color-secondary)", title: "Répartition par devise", subtitle: "Comptes, activité et montants du mois pour chaque devise" },
+  offre: { icon: "shield", color: "#7C3AED", title: "Répartition par offre", subtitle: "Comptes, activité et usage pour chaque offre" },
+  inscrits: { icon: "users", color: "var(--color-primary)", title: "Inscriptions", subtitle: "Rythme des inscriptions et détail de chaque compte" },
+};
+const isBreakdown = (m: ActiveModal): m is BreakdownMode => m === "devise" || m === "offre" || m === "inscrits";
+
+/** Carte statistique cliquable : ouvre le détail correspondant. */
+function StatCardButton({ onClick, label, children }: { onClick: () => void; label: string; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} className="text-left h-full group">
+      <GlassCard className="p-6 h-full transition-transform group-hover:-translate-y-0.5 group-hover:shadow-md cursor-pointer">
+        {children}
+        <p className="mt-4 text-xs font-medium flex items-center gap-1" style={{ color: "var(--accent-text)" }}>
+          Voir le détail <Icon i="chevron-right" size={12} />
+        </p>
+      </GlassCard>
+    </button>
+  );
+}
 
 const monthLabel = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date());
 
@@ -137,7 +159,13 @@ export default function AdminPage() {
             ))}
           </div>
 
-          {activeModal && activeModal !== "objectifs" && (
+          {isBreakdown(activeModal) && (
+            <AdminDetailModal {...BREAKDOWN_MODALS[activeModal]} onClose={() => setActiveModal(null)}>
+              <AdminBreakdownDetail users={data.users} mode={activeModal} />
+            </AdminDetailModal>
+          )}
+
+          {activeModal && activeModal !== "objectifs" && !isBreakdown(activeModal) && (
             <AdminDetailModal
               icon={
                 activeModal === "comptes"
@@ -307,7 +335,7 @@ export default function AdminPage() {
 
           {/* Bottom row */}
           <div id="statistiques" className="grid grid-cols-1 lg:grid-cols-4 gap-5">
-            <GlassCard className="p-6">
+            <StatCardButton onClick={() => setActiveModal("devise")} label="Voir le détail par devise">
               <div className="flex items-center gap-2 mb-4">
                 <Icon i="globe" size={16} style={{ color: "var(--color-secondary)" }} />
                 <p className="text-sm font-semibold text-foreground">Répartition par devise</p>
@@ -332,9 +360,9 @@ export default function AdminPage() {
                   })
                 )}
               </div>
-            </GlassCard>
+            </StatCardButton>
 
-            <GlassCard className="p-6">
+            <StatCardButton onClick={() => setActiveModal("offre")} label="Voir le détail par offre">
               <div className="flex items-center gap-2 mb-4">
                 <Icon i="shield" size={16} style={{ color: "#7C3AED" }} />
                 <p className="text-sm font-semibold text-foreground">Répartition par offre</p>
@@ -359,9 +387,9 @@ export default function AdminPage() {
                   })
                 )}
               </div>
-            </GlassCard>
+            </StatCardButton>
 
-            <GlassCard className="p-6">
+            <StatCardButton onClick={() => setActiveModal("inscrits")} label="Voir toutes les inscriptions">
               <div className="flex items-center gap-2 mb-4">
                 <Icon i="users" size={16} style={{ color: "var(--color-primary)" }} />
                 <p className="text-sm font-semibold text-foreground">Derniers inscrits</p>
@@ -386,9 +414,9 @@ export default function AdminPage() {
                   ))
                 )}
               </div>
-            </GlassCard>
+            </StatCardButton>
 
-            <GlassCard className="p-6">
+            <StatCardButton onClick={() => setActiveModal("objectifs")} label="Voir le détail des objectifs">
               <div className="flex items-center gap-2 mb-4">
                 <Icon i="target" size={16} style={{ color: "#EC4899" }} />
                 <p className="text-sm font-semibold text-foreground">Objectifs financiers</p>
@@ -413,7 +441,7 @@ export default function AdminPage() {
                   />
                 </div>
               </div>
-            </GlassCard>
+            </StatCardButton>
           </div>
         </>
       )}
