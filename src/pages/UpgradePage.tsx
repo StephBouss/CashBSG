@@ -162,7 +162,7 @@ export default function UpgradePage() {
           <Icon i="alert-triangle" size={18} style={{ color: "#B91C1C", flexShrink: 0 }} />
           <p className="text-sm text-foreground">
             <strong>Mode test admin</strong> : pendant la phase de test, seuls les admins voient cette page. Le
-            paiement est réel, et la formule achetée remplace votre accès actuel pour la durée payée.
+            paiement est réel, et la formule achetée remplace votre accès actuel pour la durée payée. Si un montant de test est activé, c’est ce montant qui s’affiche sur la page SasPay.
           </p>
         </GlassCard>
       )}

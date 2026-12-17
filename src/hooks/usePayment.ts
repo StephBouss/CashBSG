@@ -93,7 +93,7 @@ export function useUsedOfferPayments(enabled: boolean) {
         .from("payments")
         .select("id", { count: "exact", head: true })
         .eq("status", "paid")
-        .not("offer_code", "is", null);
+        .like("offer_code", "beta%");
       if (error) throw error;
       return count ?? 0;
     },
