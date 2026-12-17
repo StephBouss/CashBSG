@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { formatBetaDate, isBetaTester, useBetaTest } from "@/hooks/useBetaTest";
 import { effectivePlan, formatFcfa } from "@/lib/plan";
-import { ADMIN_TEST_AMOUNT_XAF, useStartCheckout } from "@/hooks/usePayment";
+import { TEST_PAYMENT_PATH, usePaymentTest } from "@/hooks/usePayment";
 
 function readDismissed(key: string): boolean {
   try {
@@ -33,8 +33,10 @@ export function BetaBanner() {
   const { user } = useAuth();
   const { data: profile } = useProfile();
   const { data: beta } = useBetaTest();
-  // Offre test SasPay (admins seulement, pendant la phase de test) : à retirer après le test.
-  const checkout = useStartCheckout();
+  // Paiement de test SasPay (admins, ou tous si « public ») : à retirer après le test.
+  const { data: paymentTest } = usePaymentTest();
+  const showPaymentTest =
+    !!paymentTest?.enabled && paymentTest.amountXaf > 0 && (paymentTest.public || !!profile?.isAdmin);
 
   const mode = !beta
     ? null
@@ -76,22 +78,12 @@ export function BetaBanner() {
             <Link to="/app/avis" className="underline font-semibold">
               Donner mon avis
             </Link>
-            {profile?.isAdmin && (
+            {showPaymentTest && paymentTest && (
               <>
                 {" · "}
-                <button
-                  type="button"
-                  onClick={() => checkout.mutate({ plan: "essentiel", period: "monthly" })}
-                  disabled={checkout.isPending}
-                  className="underline font-semibold disabled:opacity-60"
-                >
-                  {checkout.isPending ? "Redirection vers le paiement…" : `Tester le paiement (${formatFcfa(ADMIN_TEST_AMOUNT_XAF)})`}
-                </button>
-                {checkout.isError && (
-                  <span role="alert" className="block text-xs" style={{ color: "var(--color-danger)" }}>
-                    {checkout.error.message}
-                  </span>
-                )}
+                <Link to={TEST_PAYMENT_PATH} className="underline font-semibold">
+                  Tester le paiement ({formatFcfa(paymentTest.amountXaf)})
+                </Link>
               </>
             )}
           </>
