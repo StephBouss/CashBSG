@@ -12,7 +12,9 @@
 -- - Frais : mode ADD_ON, le client paie les frais SasPay en plus du prix.
 -- - Remise testeurs : sur les `offer_months` premiers paiements mensuels
 --   effectués pendant la validité de l'offre (décision du 17/12/2026).
--- - Rien n'est en vente pendant la phase de test.
+-- - Rien n'est en vente pendant la phase de test, sauf pour les comptes admin
+--   (test réel du parcours, décision du 17/12/2026) : un admin peut alors
+--   acheter n'importe quelle formule en vente, même inférieure à son accès.
 --
 -- Rollback :
 --   drop function if exists public.mark_payment_paid(uuid, text, numeric, numeric, text);
@@ -262,23 +264,25 @@ declare
   v_pct integer;
   v_used integer;
   v_row public.payments;
+  v_admin boolean;
 begin
   if p_period not in ('monthly', 'yearly') then
     raise exception 'Période de facturation invalide.' using errcode = '22023';
   end if;
 
-  if public.beta_test_active() then
+  select * into v_profile from public.profiles where id = p_user_id;
+  if not found then
+    raise exception 'Profil introuvable.';
+  end if;
+  v_admin := coalesce(v_profile.is_admin, false);
+
+  if public.beta_test_active() and not v_admin then
     raise exception 'Aucune formule n''est en vente pendant la phase de test.' using errcode = 'P0001';
   end if;
 
   select * into v_entry from public.plan_catalog where plan = p_plan;
   if not found or not v_entry.commercialisable or v_entry.price_monthly_xaf <= 0 then
     raise exception 'Cette formule n''est pas disponible.' using errcode = '22023';
-  end if;
-
-  select * into v_profile from public.profiles where id = p_user_id;
-  if not found then
-    raise exception 'Profil introuvable.';
   end if;
 
   -- Même règle stricte que effectivePlan() côté front.
@@ -292,7 +296,7 @@ begin
   v_rank_wanted := case p_plan when 'essentiel' then 1 when 'pro' then 2 when 'duo' then 3 else 0 end;
   -- Montée en gamme ou renouvellement de la même formule ; pas de descente
   -- tant que la formule actuelle court.
-  if v_rank_wanted < v_rank_current or (v_rank_wanted = v_rank_current and p_plan <> v_current) then
+  if not v_admin and (v_rank_wanted < v_rank_current or (v_rank_wanted = v_rank_current and p_plan <> v_current)) then
     raise exception 'Cette formule est inférieure à votre formule actuelle.' using errcode = '22023';
   end if;
 

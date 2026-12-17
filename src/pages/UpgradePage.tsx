@@ -74,8 +74,11 @@ export default function UpgradePage() {
 
   if (!profile || !beta) return null;
 
-  // Phase de test : rien n'est en vente, la page présente le test à la place des formules.
-  if (beta.active) return <BetaTestNotice beta={beta} />;
+  // Phase de test : rien n'est en vente, la page présente le test à la place
+  // des formules. Exception : les admins peuvent payer, pour tester le
+  // parcours réel (même règle que prepare_payment côté serveur).
+  const adminTest = beta.active && profile.isAdmin;
+  if (beta.active && !adminTest) return <BetaTestNotice beta={beta} />;
 
   // Offre de fin de test (-30 % sur Essentiel et Pro) pour les comptes créés
   // pendant le test, sur leurs `offerMonths` premiers paiements mensuels.
@@ -89,7 +92,7 @@ export default function UpgradePage() {
   // Une offre non commercialisable (Business) reste en base mais n'est jamais proposée.
   const displayed = UPGRADE_DISPLAY_ORDER.filter((plan) => {
     const entry = findPlanEntry(catalog, plan);
-    return entry?.commercialisable && (available.has(plan) || plan === currentPlan);
+    return entry?.commercialisable && (adminTest || available.has(plan) || plan === currentPlan);
   });
 
   const proEntry = findPlanEntry(catalog, "pro");
@@ -150,6 +153,16 @@ export default function UpgradePage() {
           <p className="text-sm text-foreground">
             <strong>Tarif fondateur</strong> : les {founderOffer!.totalSlots} premiers abonnés gardent leur prix à vie.
             Plus que <strong>{founderOffer!.remainingSlots}</strong> places.
+          </p>
+        </GlassCard>
+      )}
+
+      {adminTest && (
+        <GlassCard className="mb-6 flex items-center gap-3 p-4" role="note" style={{ borderColor: "rgba(185,28,28,0.4)" }}>
+          <Icon i="alert-triangle" size={18} style={{ color: "#B91C1C", flexShrink: 0 }} />
+          <p className="text-sm text-foreground">
+            <strong>Mode test admin</strong> : pendant la phase de test, seuls les admins voient cette page. Le
+            paiement est réel, et la formule achetée remplace votre accès actuel pour la durée payée.
           </p>
         </GlassCard>
       )}
