@@ -27,7 +27,7 @@ export default function BetaFeedbackPage() {
         <div className="text-center mb-8">
           <span
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-4"
-            style={{ background: "rgba(245,158,11,0.15)", border: "1px solid rgba(217,119,6,0.35)", color: "#B45309" }}
+            style={{ background: "rgba(16,185,129,0.15)", border: "1px solid rgba(4,120,87,0.35)", color: "#047857" }}
           >
             Phase de test{endDate && ` · jusqu'au ${endDate}`}
           </span>

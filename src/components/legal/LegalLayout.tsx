@@ -159,7 +159,7 @@ export function LegalLayout({ title, updatedAt, icon = "file-text", intro, highl
         />
         <div
           className="absolute top-[38rem] -left-32 h-96 w-96 rounded-full opacity-30 blur-3xl"
-          style={{ background: "radial-gradient(circle, rgba(245,158,11,0.45), transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, rgba(16,185,129,0.45), transparent 70%)" }}
         />
       </div>
 
@@ -190,7 +190,7 @@ export function LegalLayout({ title, updatedAt, icon = "file-text", intro, highl
           }}
         >
           <div aria-hidden className="absolute -right-16 -top-20 h-64 w-64 rounded-full" style={{ background: "rgba(255,255,255,0.07)" }} />
-          <div aria-hidden className="absolute right-24 -bottom-24 h-56 w-56 rounded-full" style={{ background: "rgba(245,158,11,0.18)", filter: "blur(8px)" }} />
+          <div aria-hidden className="absolute right-24 -bottom-24 h-56 w-56 rounded-full" style={{ background: "rgba(16,185,129,0.18)", filter: "blur(8px)" }} />
           <div aria-hidden className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(#fff 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
 
           <div className="relative flex flex-col gap-4 max-w-2xl">
@@ -279,7 +279,7 @@ export function LegalLayout({ title, updatedAt, icon = "file-text", intro, highl
             {/* Contact */}
             <section
               className="rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center gap-4 justify-between"
-              style={{ ...glassCard, background: "linear-gradient(135deg, rgba(4,120,87,0.10), rgba(245,158,11,0.10))" }}
+              style={{ ...glassCard, background: "linear-gradient(135deg, rgba(4,120,87,0.10), rgba(16,185,129,0.10))" }}
             >
               <div className="flex items-start gap-3">
                 <span

@@ -308,7 +308,7 @@ export function ReportsDashboard() {
               </div>
             )}
             {categoryTotals[0] && (
-              <div className="p-2.5 rounded" style={{ background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.2)" }}>
+              <div className="p-2.5 rounded" style={{ background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.2)" }}>
                 <p className="font-medium text-foreground">Dépense principale</p>
                 <p className="text-muted-foreground text-xs mt-1">
                   {categoryTotals[0].nom} ({formatMontant(categoryTotals[0].montant, devise)})

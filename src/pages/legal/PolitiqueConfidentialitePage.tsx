@@ -53,7 +53,11 @@ export default function PolitiqueConfidentialitePage() {
             Données financières que vous saisissez : revenus, dépenses, catégories, objectifs, comptes
             d&apos;épargne et d&apos;investissement, et leurs mouvements.
           </li>
-          <li>Abonnement : formule, date d&apos;expiration, demandes de changement de formule.</li>
+          <li>
+            Abonnement et paiements : formule, date d&apos;expiration, demandes de changement de formule, et pour
+            chaque paiement en ligne la formule, la durée, le montant, le statut, les dates et les références de
+            transaction fournies par SasPay.
+          </li>
           <li>
             Historique de vos échanges avec l&apos;assistant IA, vos Bilans Iwadu mensuels, et un journal
             d&apos;utilisation de l&apos;IA (date et type de chaque demande, volume de texte traité, coût) qui sert à
@@ -91,7 +95,8 @@ export default function PolitiqueConfidentialitePage() {
         </p>
         <p>
           Iwadu Cash ne vous demande ni pièce d&apos;identité, ni coordonnées bancaires, ni données sensibles au
-          sens de la loi.
+          sens de la loi. Lors d&apos;un paiement, votre numéro Mobile Money est saisi sur la page de paiement de
+          SasPay : Iwadu Cash ne le conserve pas.
         </p>
       </LegalSection>
 
@@ -129,6 +134,14 @@ export default function PolitiqueConfidentialitePage() {
           d&apos;épargne). Ni votre nom, ni votre email, ni votre identifiant, ni le libellé de vos transactions ne
           lui sont transmis.
         </p>
+        <p>
+          <strong>Ce que reçoit le service de paiement (SasPay).</strong> Il n&apos;intervient que lorsque vous
+          payez une formule. Lui sont transmis : votre nom (ou, à défaut, la partie de votre email située avant
+          « @ »), votre email, votre pays, le montant et la formule payée, et une référence interne du paiement.
+          Aucune de vos données financières saisies dans Iwadu Cash ne lui est transmise. Le paiement lui-même
+          (numéro Mobile Money, validation) se fait sur la page de SasPay, selon sa propre politique de
+          confidentialité.
+        </p>
       </LegalSection>
 
       <LegalSection title="5. Transferts hors du Gabon">
@@ -155,6 +168,8 @@ export default function PolitiqueConfidentialitePage() {
               de demandes d&apos;autorisation en cours.
             </>
           )}{" "}
+          Lors d&apos;un paiement, les données transmises à SasPay sont traitées par Payix LLC, société enregistrée
+          au Bénin et aux États-Unis.
           L&apos;assistant IA est facultatif : le transfert vers la Chine n&apos;a lieu qu&apos;avec votre consentement
           exprès (article 173 de la même loi).
           Sans cet accord, aucune donnée n&apos;est envoyée à DeepSeek.

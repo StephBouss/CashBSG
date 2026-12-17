@@ -125,7 +125,7 @@ export function AdminBetaFeedback() {
                   <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: "rgba(0,0,0,0.05)" }}>
                     {r.source === "app" ? "Application" : "Page publique"}
                   </span>
-                  {r.rating != null && <span className="text-xs" style={{ color: "#D97706" }}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>}
+                  {r.rating != null && <span className="text-xs" style={{ color: "#047857" }}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>}
                   {r.nps != null && <span className="text-xs text-muted-foreground">Recommandation {r.nps}/10</span>}
                 </div>
                 <p className="text-foreground whitespace-pre-wrap">{r.impressions}</p>

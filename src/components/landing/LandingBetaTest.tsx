@@ -24,17 +24,17 @@ export function LandingBetaTest({ beta }: { beta: BetaTest }) {
     >
       <div
         className="absolute pointer-events-none animate-blob"
-        style={{ top: "-100px", left: "50%", transform: "translateX(-50%)", width: "560px", height: "560px", borderRadius: "50%", background: "radial-gradient(circle, rgba(245,158,11,0.16) 0%, transparent 70%)" }}
+        style={{ top: "-100px", left: "50%", transform: "translateX(-50%)", width: "560px", height: "560px", borderRadius: "50%", background: "radial-gradient(circle, rgba(16,185,129,0.16) 0%, transparent 70%)" }}
       />
       <Reveal>
         <div className="text-center mb-12 relative z-10 max-w-2xl mx-auto">
           <div
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-5"
-            style={{ background: "rgba(245,158,11,0.18)", border: "1px solid rgba(245,158,11,0.4)", color: "#FBBF24" }}
+            style={{ background: "rgba(16,185,129,0.18)", border: "1px solid rgba(16,185,129,0.4)", color: "#34D399" }}
           >
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping" style={{ background: "#FBBF24" }} />
-              <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: "#FBBF24" }} />
+              <span className="absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping" style={{ background: "#34D399" }} />
+              <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: "#34D399" }} />
             </span>
             Phase de test
           </div>
@@ -43,7 +43,7 @@ export function LandingBetaTest({ beta }: { beta: BetaTest }) {
             {endDate && (
               <>
                 <br />
-                <span style={{ color: "#FBBF24" }}>jusqu&apos;au {endDate}</span>
+                <span style={{ color: "#34D399" }}>jusqu&apos;au {endDate}</span>
               </>
             )}
           </h2>
@@ -58,7 +58,7 @@ export function LandingBetaTest({ beta }: { beta: BetaTest }) {
         <div
           className="relative z-10 max-w-3xl mx-auto rounded-3xl p-8 md:p-10 grid gap-8 md:grid-cols-2"
           style={{
-            background: "linear-gradient(135deg, rgba(16,185,129,0.14), rgba(245,158,11,0.10))",
+            background: "linear-gradient(135deg, rgba(16,185,129,0.14), rgba(16,185,129,0.10))",
             border: "1px solid rgba(255,255,255,0.14)",
             boxShadow: "0 24px 64px rgba(0,0,0,0.28)",
           }}
@@ -72,7 +72,7 @@ export function LandingBetaTest({ beta }: { beta: BetaTest }) {
             ))}
             {beta.aiWeeklyLimit != null && (
               <li className="flex items-start gap-3 text-sm" style={{ color: "rgba(255,255,255,0.88)" }}>
-                <Icon i="bot" size={16} style={{ color: "#FBBF24", flexShrink: 0, marginTop: "2px" }} />
+                <Icon i="bot" size={16} style={{ color: "#34D399", flexShrink: 0, marginTop: "2px" }} />
                 <span>
                   Conseiller IA Iwadu : <strong>{beta.aiWeeklyLimit} questions par semaine</strong>
                 </span>
@@ -97,7 +97,7 @@ export function LandingBetaTest({ beta }: { beta: BetaTest }) {
             <Link
               to="/avis"
               className="text-center px-6 py-3.5 rounded-xl text-sm font-semibold transition-transform duration-200 hover:scale-105 active:scale-95"
-              style={{ color: "#FBBF24", border: "1.5px solid rgba(251,191,36,0.6)" }}
+              style={{ color: "#34D399", border: "1.5px solid rgba(52,211,153,0.6)" }}
             >
               Donner mon avis
             </Link>
