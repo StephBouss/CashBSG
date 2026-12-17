@@ -54,7 +54,7 @@ export function TrackerSummary({ expenses, categories }: TrackerSummaryProps) {
         </GlassCard>
         <GlassCard className="p-4">
           <p className="text-xs text-muted-foreground">Total général</p>
-          <p className="text-xl font-semibold font-headings mt-1 text-danger">{formatMontant(totalGeneral, devise)}</p>
+          <p className="text-xl font-semibold font-headings mt-1 text-foreground">{formatMontant(totalGeneral, devise)}</p>
         </GlassCard>
       </div>
 
