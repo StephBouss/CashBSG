@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { buttonClass, buttonStyle } from "@/lib/ui/button";
 import { PLAN_LABELS } from "@/lib/plan";
 import { CONFIRM_MAX_ATTEMPTS, usePaymentConfirmation } from "@/hooks/usePayment";
+import { PaymentSuccessDialog } from "@/components/payment/PaymentSuccessDialog";
 
 const dateFormatter = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
@@ -92,6 +93,9 @@ export default function PaymentReturnPage() {
           )}
         </div>
       </GlassCard>
+      {data?.status === "paid" && (
+        <PaymentSuccessDialog planLabel={PLAN_LABELS[data.plan] ?? data.plan} expiresAt={data.expiresAt} />
+      )}
     </div>
   );
 }

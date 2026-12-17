@@ -27,7 +27,7 @@ export function useProfile() {
     queryFn: async (): Promise<Profile> => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, nom, devise, langue, theme, pays, is_admin, plan, plan_expires_at, founder_price_locked, whatsapp, ai_consent_at")
+        .select("id, nom, devise, langue, theme, pays, is_admin, plan, plan_expires_at, founder_price_locked, whatsapp, ai_consent_at, plan_chosen_at")
         .eq("id", user!.id)
         .single();
 
@@ -46,6 +46,7 @@ export function useProfile() {
         founderPriceLocked: data.founder_price_locked ?? false,
         whatsapp: data.whatsapp,
         aiConsentAt: data.ai_consent_at ?? null,
+        planChosenAt: data.plan_chosen_at ?? null,
       };
     },
   });
@@ -103,6 +104,23 @@ export function useSetAiConsent() {
   return useMutation({
     mutationFn: async (consent: boolean) => {
       const { error } = await supabase.rpc("set_ai_consent", { p_consent: consent });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["profile", user?.id] }),
+  });
+}
+
+/** Choix de la formule Gratuite à l'inscription : le compte entre dans l'app. */
+export function useChooseFreePlan() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ plan_chosen_at: new Date().toISOString() })
+        .eq("id", user!.id);
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["profile", user?.id] }),

@@ -67,11 +67,12 @@ const duo = entry({ ...pro, plan: "duo", householdEnabled: true, accountsInclude
 describe("ordre et options des formules", () => {
   it("Business n'est plus proposé à la vente", () => {
     expect(PLAN_ORDER).not.toContain("business");
-    expect(UPGRADE_DISPLAY_ORDER).toEqual(["duo", "pro", "essentiel", "free"]);
+    expect(UPGRADE_DISPLAY_ORDER).toEqual(["duo", "pro", "essentiel", "start", "free"]);
   });
 
   it("upgradeOptions renvoie les formules supérieures en vente", () => {
-    expect(upgradeOptions("free")).toEqual(["essentiel", "pro", "duo"]);
+    expect(upgradeOptions("free")).toEqual(["start", "essentiel", "pro", "duo"]);
+    expect(upgradeOptions("start")).toEqual(["essentiel", "pro", "duo"]);
     expect(upgradeOptions("essentiel")).toEqual(["pro", "duo"]);
     expect(upgradeOptions("pro")).toEqual(["duo"]);
     expect(upgradeOptions("duo")).toEqual([]);

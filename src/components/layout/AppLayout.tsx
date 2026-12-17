@@ -11,6 +11,8 @@ import { AddTransactionModal } from "@/components/dashboard/AddTransactionModal"
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useClaimPendingReferral } from "@/hooks/useGrowth";
+import { useBetaTest } from "@/hooks/useBetaTest";
+import { CHOOSE_PLAN_PATH } from "@/lib/plan";
 
 // Données recalculées après un ajout depuis le bouton « + » mobile.
 const AFTER_ADD_KEYS = ["incomes", "expenses", "financial-summary", "monthly-trend", "overdue-expenses", "onboarding-counts"];
@@ -22,6 +24,7 @@ export function AppLayout() {
   const location = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const { data: beta, isLoading: betaLoading } = useBetaTest();
   // Lien de parrainage mémorisé à l'inscription : transmis une fois connecté.
   useClaimPendingReferral();
 
@@ -31,6 +34,13 @@ export function AppLayout() {
   // envoyé vers /admin (après connexion, via un lien direct, etc.).
   if (profileLoading) return null;
   if (profile?.isAdmin) return <Navigate to="/admin" replace />;
+  // Nouveau compte : choix de la formule avant d'entrer dans l'app (sauf
+  // pendant la phase de test, où Pro est offert). Le retour de paiement reste
+  // accessible, puisqu'un paiement réussi vaut choix.
+  if (betaLoading) return null;
+  if (profile && !profile.planChosenAt && !beta?.active && location.pathname !== "/app/paiement/retour") {
+    return <Navigate to={CHOOSE_PLAN_PATH} replace />;
+  }
 
   return (
     <div className="relative isolate flex min-h-screen">

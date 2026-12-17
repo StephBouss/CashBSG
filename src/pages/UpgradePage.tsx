@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { useProfile } from "@/hooks/useProfile";
+import { Link, useNavigate } from "react-router-dom";
+import { useChooseFreePlan, useProfile } from "@/hooks/useProfile";
 import { useFounderOffer } from "@/hooks/useUpgradeRequest";
 import { ADMIN_TEST_AMOUNT_XAF, useStartCheckout, useUsedOfferPayments, type BillingPeriod } from "@/hooks/usePayment";
 import { findPlanEntry, usePlanCatalog } from "@/hooks/usePlanCatalog";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Icon } from "@/components/ui/Icon";
-import { effectivePlan, formatFcfa, PLAN_LABELS, planFeatureList, UPGRADE_DISPLAY_ORDER, upgradeOptions } from "@/lib/plan";
+import { effectivePlan, formatFcfa, PLAN_LABELS, PLAN_ORDER, planFeatureList, UPGRADE_DISPLAY_ORDER, upgradeOptions } from "@/lib/plan";
 import type { Plan } from "@/types/budget";
 import { useAuth } from "@/hooks/useAuth";
 import { discountedPrice, formatBetaDate, isBetaTester, toBetaTest, useBetaTest, type BetaTest } from "@/hooks/useBetaTest";
@@ -59,8 +59,15 @@ function BetaTestNotice({ beta }: { beta: BetaTest }) {
 // et masquable côté front par VITE_FOUNDER_PRICING=false.
 const FOUNDER_UI_ENABLED = import.meta.env.VITE_FOUNDER_PRICING !== "false";
 
-export default function UpgradePage() {
+/**
+ * `onboarding` : écran de choix juste après l'inscription (page /bienvenue).
+ * Toutes les formules en vente, de Gratuit à Pro ; Gratuit ouvre l'app,
+ * une formule payante part vers SasPay.
+ */
+export default function UpgradePage({ onboarding = false }: { onboarding?: boolean }) {
   const { data: profile } = useProfile();
+  const navigate = useNavigate();
+  const chooseFree = useChooseFreePlan();
   const { data: catalog, isLoading: loadingCatalog, isError: catalogError } = usePlanCatalog();
   const { data: founderOffer } = useFounderOffer();
   const checkout = useStartCheckout();
@@ -78,7 +85,7 @@ export default function UpgradePage() {
   // des formules. Exception : les admins peuvent payer, pour tester le
   // parcours réel (même règle que prepare_payment côté serveur).
   const adminTest = beta.active && profile.isAdmin;
-  if (beta.active && !adminTest) return <BetaTestNotice beta={beta} />;
+  if (beta.active && !adminTest && !onboarding) return <BetaTestNotice beta={beta} />;
 
   // Offre de fin de test (-30 % sur Essentiel et Pro) pour les comptes créés
   // pendant le test, sur leurs `offerMonths` premiers paiements mensuels.
@@ -90,16 +97,21 @@ export default function UpgradePage() {
   const currentPlan = effectivePlan(profile.plan, profile.planExpiresAt);
   const available = new Set(upgradeOptions(currentPlan));
   // Une offre non commercialisable (Business) reste en base mais n'est jamais proposée.
-  const displayed = UPGRADE_DISPLAY_ORDER.filter((plan) => {
-    const entry = findPlanEntry(catalog, plan);
-    return entry?.commercialisable && (adminTest || available.has(plan) || plan === currentPlan);
-  });
+  const displayed = onboarding
+    ? PLAN_ORDER.filter((plan) => findPlanEntry(catalog, plan)?.commercialisable)
+    : UPGRADE_DISPLAY_ORDER.filter((plan) => {
+        const entry = findPlanEntry(catalog, plan);
+        return entry?.commercialisable && (adminTest || available.has(plan) || plan === currentPlan);
+      });
 
   const proEntry = findPlanEntry(catalog, "pro");
   const showFounder =
     FOUNDER_UI_ENABLED && !!founderOffer?.enabled && founderOffer.remainingSlots > 0 && !profile.founderPriceLocked;
 
-  const pay = (plan: Plan) => checkout.mutate({ plan, period });
+  // Formule sans prix annuel (Start) : toujours payée au mois.
+  const monthlyOnly = (plan: Plan) => (findPlanEntry(catalog, plan)?.priceAnnualXaf ?? 0) <= 0;
+  const pay = (plan: Plan) => checkout.mutate({ plan, period: monthlyOnly(plan) ? "monthly" : period });
+  const startFree = () => chooseFree.mutate(undefined, { onSuccess: () => navigate("/app", { replace: true }) });
 
   return (
     <div className="flex flex-col min-w-0 max-w-5xl">
@@ -108,12 +120,25 @@ export default function UpgradePage() {
           <div className="mb-3">
             <Pill>
               <Icon i="rocket" size={12} />
-              Formule actuelle : {PLAN_LABELS[currentPlan]}
+              {onboarding ? "Bienvenue sur Iwadu Cash" : <>Formule actuelle : {PLAN_LABELS[currentPlan]}</>}
             </Pill>
           </div>
           <h1 className="font-headings text-2xl font-semibold leading-tight text-foreground md:text-3xl">
-            Passez à la <PageHeader.Highlight>vitesse supérieure</PageHeader.Highlight>
+            {onboarding ? (
+              <>
+                Choisissez votre <PageHeader.Highlight>formule</PageHeader.Highlight>
+              </>
+            ) : (
+              <>
+                Passez à la <PageHeader.Highlight>vitesse supérieure</PageHeader.Highlight>
+              </>
+            )}
           </h1>
+          {onboarding && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Vous pourrez changer de formule à tout moment depuis l&apos;app.
+            </p>
+          )}
         </div>
         <div
           className="inline-flex rounded-full p-1 border"
@@ -168,6 +193,13 @@ export default function UpgradePage() {
         </GlassCard>
       )}
 
+      {chooseFree.isError && (
+        <GlassCard className="mb-6 flex items-center gap-3 p-4" role="alert" style={{ borderColor: "rgba(239,68,68,0.4)" }}>
+          <Icon i="alert-triangle" size={18} style={{ color: "#EF4444" }} />
+          <p className="text-sm text-foreground">Impossible d&apos;enregistrer votre choix. Réessayez dans un instant.</p>
+        </GlassCard>
+      )}
+
       {checkout.isError && (
         <GlassCard className="mb-6 flex items-center gap-3 p-4" role="alert" style={{ borderColor: "rgba(239,68,68,0.4)" }}>
           <Icon i="alert-triangle" size={18} style={{ color: "#EF4444" }} />
@@ -190,12 +222,13 @@ export default function UpgradePage() {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {displayed.map((plan) => {
             const entry = findPlanEntry(catalog, plan)!;
-            const isCurrent = plan === currentPlan;
+            const isCurrent = !onboarding && plan === currentPlan;
             const isFree = entry.priceMonthlyXaf === 0;
             const featured = plan === "duo";
-            const fullPrice = period === "yearly" ? entry.priceAnnualXaf : entry.priceMonthlyXaf;
+            const planPeriod: BillingPeriod = monthlyOnly(plan) ? "monthly" : period;
+            const fullPrice = planPeriod === "yearly" ? entry.priceAnnualXaf : entry.priceMonthlyXaf;
             // L'offre porte sur les mensualités (3 mois) : prix réduit en mensuel uniquement.
-            const reduced = period === "monthly" ? offerPrice(plan, fullPrice) : null;
+            const reduced = planPeriod === "monthly" ? offerPrice(plan, fullPrice) : null;
             const price = reduced ?? fullPrice;
             return (
               <GlassCard
@@ -225,10 +258,13 @@ export default function UpgradePage() {
                 <p className="mt-2 font-headings font-bold text-foreground" style={{ fontSize: "26px" }}>
                   {isFree ? "Gratuit" : formatFcfa(price)}
                   {!isFree && (
-                    <span className="text-sm font-normal text-muted-foreground"> /{period === "yearly" ? "an" : "mois"}</span>
+                    <span className="text-sm font-normal text-muted-foreground"> /{planPeriod === "yearly" ? "an" : "mois"}</span>
                   )}
                 </p>
-                {!isFree && period === "yearly" && (
+                {!isFree && period === "yearly" && planPeriod === "monthly" && (
+                  <p className="text-xs text-muted-foreground">Formule mensuelle uniquement</p>
+                )}
+                {!isFree && planPeriod === "yearly" && (
                   <p className="text-xs text-muted-foreground">soit {formatFcfa(Math.round(entry.priceAnnualXaf / 12))} par mois</p>
                 )}
                 {!isFree && (
@@ -251,7 +287,17 @@ export default function UpgradePage() {
                   ))}
                 </ul>
 
-                {isFree ? (
+                {isFree && onboarding ? (
+                  <button
+                    type="button"
+                    disabled={chooseFree.isPending || checkout.isPending}
+                    onClick={startFree}
+                    className="w-full min-h-[44px] px-4 rounded-xl text-sm font-semibold transition-transform duration-200 hover:scale-[1.03] active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
+                    style={{ background: "transparent", color: "#047857", border: "1.5px solid #047857" }}
+                  >
+                    {chooseFree.isPending ? "Ouverture de votre espace…" : "Commencer gratuitement"}
+                  </button>
+                ) : isFree ? (
                   isCurrent ? (
                     <p className="text-sm text-center font-medium text-muted-foreground py-2.5">Votre formule actuelle</p>
                   ) : null
@@ -270,8 +316,10 @@ export default function UpgradePage() {
                     {checkout.isPending && checkout.variables?.plan === plan
                       ? "Redirection vers le paiement…"
                       : isCurrent
-                        ? `Prolonger d'${period === "yearly" ? "un an" : "un mois"}`
-                        : `Payer et passer à ${PLAN_LABELS[plan]}`}
+                        ? `Prolonger d'${planPeriod === "yearly" ? "un an" : "un mois"}`
+                        : onboarding
+                          ? `Choisir ${PLAN_LABELS[plan]}`
+                          : `Payer et passer à ${PLAN_LABELS[plan]}`}
                   </button>
                 )}
               </GlassCard>

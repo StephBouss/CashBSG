@@ -46,7 +46,7 @@ export interface TrackedExpense {
   createdAt: string;
 }
 
-export type Plan = "free" | "essentiel" | "pro" | "duo" | "business";
+export type Plan = "free" | "start" | "essentiel" | "pro" | "duo" | "business";
 
 export interface Profile {
   id: string;
@@ -63,6 +63,8 @@ export interface Profile {
   whatsapp: string | null;
   /** Date du consentement exprès à l'assistant IA (DeepSeek, Chine). null = pas de consentement. */
   aiConsentAt: string | null;
+  /** Date du choix de formule ; null = nouveau compte à envoyer sur la page de choix. */
+  planChosenAt: string | null;
 }
 
 export interface Goal {

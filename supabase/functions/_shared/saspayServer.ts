@@ -13,6 +13,7 @@ import {
   type PaymentState,
   type VerifiedTransaction,
 } from "./saspay.ts";
+import { buildPaymentEmail } from "./paymentEmail.ts";
 
 export const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 export const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -120,6 +121,10 @@ export async function reconcilePayment(admin: SupabaseClient, payment: PaymentRo
       p_currency: tx.currency ?? payment.currency,
     });
     if (error) throw error;
+    // L'email ne doit jamais faire échouer la confirmation du paiement.
+    await sendPaymentReceipt(admin, payment, expires as string).catch((err) =>
+      console.error(`saspay: email de confirmation non envoyé (${payment.id})`, err instanceof Error ? err.message : ""),
+    );
     return { ...payment, status: "paid", plan_expires_at: expires as string };
   }
 
@@ -132,4 +137,66 @@ export async function reconcilePayment(admin: SupabaseClient, payment: PaymentRo
     return { ...payment, status: state };
   }
   return payment;
+}
+
+/**
+ * Email de confirmation après un paiement réussi (Resend). Envoyé une seule
+ * fois : la ligne est « réservée » (receipt_email_sent_at) avant l'envoi, et
+ * libérée si Resend refuse, pour qu'un prochain passage réessaie.
+ * Secrets : RESEND_API_KEY, EMAIL_FROM (ex. « Iwadu Cash <paiement@domaine> »).
+ * Sans eux, rien n'est envoyé (le paiement reste confirmé).
+ */
+async function sendPaymentReceipt(admin: SupabaseClient, payment: PaymentRow, expiresAt: string | null) {
+  const apiKey = Deno.env.get("RESEND_API_KEY");
+  const from = Deno.env.get("EMAIL_FROM");
+  if (!apiKey || !from) {
+    console.warn("saspay: RESEND_API_KEY ou EMAIL_FROM manquant, email de confirmation ignoré");
+    return;
+  }
+
+  const { data: claimed } = await admin
+    .from("payments")
+    .update({ receipt_email_sent_at: new Date().toISOString() })
+    .eq("id", payment.id)
+    .is("receipt_email_sent_at", null)
+    .select("id")
+    .maybeSingle();
+  if (!claimed) return; // déjà envoyé (ou en cours) par un autre passage
+
+  const release = () =>
+    admin.from("payments").update({ receipt_email_sent_at: null }).eq("id", payment.id);
+
+  const { data: userData } = await admin.auth.admin.getUserById(payment.user_id);
+  const email = userData?.user?.email;
+  if (!email) {
+    await release();
+    return;
+  }
+  const [{ data: profile }, { data: entry }] = await Promise.all([
+    admin.from("profiles").select("nom").eq("id", payment.user_id).maybeSingle(),
+    admin.from("plan_catalog").select("label").eq("plan", payment.plan).maybeSingle(),
+  ]);
+
+  const appUrl = (Deno.env.get("APP_URL") ?? "").replace(/\/+$/, "");
+  const message = buildPaymentEmail({
+    planLabel: (entry?.label as string | undefined) ?? payment.plan,
+    amountXaf: payment.amount_xaf,
+    expiresAt,
+    appUrl,
+    name: ((profile?.nom as string | null) ?? "").trim() || null,
+  });
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": `payment-receipt-${payment.id}`,
+    },
+    body: JSON.stringify({ from, to: [email], subject: message.subject, html: message.html, text: message.text }),
+  });
+  if (!res.ok) {
+    await release();
+    throw new Error(`Resend a refusé l'envoi (${res.status})`);
+  }
 }
