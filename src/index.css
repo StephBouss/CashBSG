@@ -72,9 +72,9 @@
   --highlight-strong-to: color-mix(in srgb, var(--color-primary) 14%, rgba(var(--glass-r), var(--glass-g), var(--glass-b), 0.65));
   --highlight-border: color-mix(in srgb, var(--color-primary) 38%, transparent);
   --highlight-shadow: color-mix(in srgb, var(--color-primary) 18%, transparent);
-  /* Texte d'accent orange (mot clé d'un titre, montant « à venir ») :
-     #C2410C >= 4.6:1 sur les fonds clairs et le verre. */
-  --accent-text: #c2410c;
+  /* Texte d'accent (mot clé d'un titre, montant « à venir ») : dérivé de la
+     couleur du thème, assombri pour rester >= 4.5:1 sur les fonds clairs. */
+  --accent-text: color-mix(in srgb, var(--color-primary-dark) 85%, #000);
 }
 
 /* Vert nuit */
@@ -167,12 +167,12 @@
   --color-text-secondary: rgba(240, 236, 250, 0.55);
 }
 
-/* Thèmes sombres : accent orange éclairci (#FB923C >= 6.8:1 sur le fond) ;
+/* Thèmes sombres : accent = couleur du thème (claire, lisible sur le fond) ;
    boutons pleins assombris pour garder le texte blanc lisible (>= 4.5:1). */
 [data-theme="vert-nuit"],
 [data-theme="gris-nuit"],
 [data-theme="violet-nuit"] {
-  --accent-text: #fb923c;
+  --accent-text: var(--color-primary);
   --primary-gradient: linear-gradient(
     135deg,
     color-mix(in srgb, var(--color-primary-dark) 65%, #000),
