@@ -25,6 +25,12 @@ async function edgeError(error: unknown, fallback: string): Promise<Error> {
  * Démarre un paiement SasPay et redirige vers la page de paiement hébergée.
  * Le prix est calculé côté serveur : seuls la formule et la période partent.
  */
+/**
+ * Montant de l'offre test réservée aux admins (app_settings.payment_test, migration
+ * 20261217100000). Garder aligné avec le serveur ; à retirer après le test.
+ */
+export const ADMIN_TEST_AMOUNT_XAF = 200;
+
 export function useStartCheckout() {
   return useMutation({
     mutationFn: async ({ plan, period }: { plan: Plan; period: BillingPeriod }) => {
