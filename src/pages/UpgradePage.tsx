@@ -59,6 +59,12 @@ function BetaTestNotice({ beta }: { beta: BetaTest }) {
 // et masquable côté front par VITE_FOUNDER_PRICING=false.
 const FOUNDER_UI_ENABLED = import.meta.env.VITE_FOUNDER_PRICING !== "false";
 
+// Offre de test temporaire, visible des seuls admins pendant la phase de test.
+// Le montant réellement facturé vient de app_settings.payment_test côté
+// serveur (migration 20261217100000) : garder les deux valeurs alignées, et
+// retirer cette carte quand le réglage est coupé.
+const ADMIN_TEST_AMOUNT_XAF = 200;
+
 export default function UpgradePage() {
   const { data: profile } = useProfile();
   const { data: catalog, isLoading: loadingCatalog, isError: catalogError } = usePlanCatalog();
@@ -162,7 +168,8 @@ export default function UpgradePage() {
           <Icon i="alert-triangle" size={18} style={{ color: "#B91C1C", flexShrink: 0 }} />
           <p className="text-sm text-foreground">
             <strong>Mode test admin</strong> : pendant la phase de test, seuls les admins voient cette page. Le
-            paiement est réel, et la formule achetée remplace votre accès actuel pour la durée payée. Si un montant de test est activé, c’est ce montant qui s’affiche sur la page SasPay.
+            paiement est réel, et la formule achetée remplace votre accès actuel pour la durée payée. Tant que le montant
+            de test est actif, tout paiement admin est facturé {formatFcfa(ADMIN_TEST_AMOUNT_XAF)}, quelle que soit la carte.
           </p>
         </GlassCard>
       )}
@@ -276,6 +283,35 @@ export default function UpgradePage() {
               </GlassCard>
             );
           })}
+          {adminTest && (
+            <GlassCard className="p-6 flex flex-col" style={{ border: "2px dashed #047857" }}>
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-headings font-semibold text-foreground" style={{ fontSize: "18px" }}>
+                  Offre test
+                </p>
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#047857", color: "#fff" }}>
+                  Admin
+                </span>
+              </div>
+              <p className="mt-2 font-headings font-bold text-foreground" style={{ fontSize: "26px" }}>
+                {formatFcfa(ADMIN_TEST_AMOUNT_XAF)}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">+ frais de paiement Mobile Money</p>
+              <p className="text-sm text-foreground my-5 flex-1">
+                Paiement réel de petit montant pour vérifier tout le parcours : page SasPay, retour dans l&apos;app,
+                activation d&apos;Essentiel pour un mois.
+              </p>
+              <button
+                type="button"
+                disabled={checkout.isPending}
+                onClick={() => checkout.mutate({ plan: "essentiel", period: "monthly" })}
+                className="w-full min-h-[44px] px-4 rounded-xl text-sm font-semibold transition-transform duration-200 hover:scale-[1.03] active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
+                style={{ background: "#047857", color: "#fff" }}
+              >
+                {checkout.isPending ? "Redirection vers le paiement…" : `Payer ${formatFcfa(ADMIN_TEST_AMOUNT_XAF)}`}
+              </button>
+            </GlassCard>
+          )}
         </div>
       )}
 
