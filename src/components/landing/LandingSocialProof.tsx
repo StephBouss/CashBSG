@@ -270,7 +270,7 @@ export function LandingSocialProof() {
                               style={{ color: plan.featured ? "rgba(255,255,255,0.55)" : undefined }}
                             >
                               <span className={plan.featured ? "" : "text-muted-foreground"}>
-                                + frais de paiement Mobile Money ou carte
+                                + frais de paiement Mobile Money
                               </span>
                             </p>
                           </>

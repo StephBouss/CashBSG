@@ -218,7 +218,7 @@ export default function UpgradePage() {
                   <p className="text-xs text-muted-foreground">soit {formatFcfa(Math.round(entry.priceAnnualXaf / 12))} par mois</p>
                 )}
                 {!isFree && (
-                  <p className="text-xs text-muted-foreground mt-1">+ frais de paiement Mobile Money ou carte</p>
+                  <p className="text-xs text-muted-foreground mt-1">+ frais de paiement Mobile Money</p>
                 )}
 
                 {featured && proEntry && (
@@ -301,7 +301,7 @@ export default function UpgradePage() {
       </div>
 
       <p className="text-xs text-muted-foreground mt-6">
-        Paiement sécurisé par SasPay, en Mobile Money ou par carte : vous êtes redirigé vers sa page de paiement,
+        Paiement sécurisé par SasPay, en Mobile Money : vous êtes redirigé vers sa page de paiement,
         puis ramené ici. Les frais de paiement s&apos;ajoutent au prix de la formule. Votre formule est activée dès
         que le paiement est confirmé, pour la durée payée ; il n&apos;y a pas de renouvellement automatique.
       </p>

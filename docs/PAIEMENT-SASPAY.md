@@ -1,6 +1,6 @@
 # Paiement en ligne SasPay
 
-Encaissement uniquement (checkout hébergé SasPay : Mobile Money ou carte).
+Encaissement uniquement (checkout hébergé SasPay : Mobile Money).
 Aucun décaissement (payout) n'est utilisé.
 
 ## Fonctionnement
