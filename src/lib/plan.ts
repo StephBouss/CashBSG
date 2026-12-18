@@ -3,7 +3,6 @@ import type { PlanCatalogEntry, ReportsLevel } from "@/hooks/usePlanCatalog";
 
 export const PLAN_LABELS: Record<Plan, string> = {
   free: "Gratuit",
-  start: "Start",
   essentiel: "Essentiel",
   pro: "Pro",
   duo: "Duo",
@@ -14,13 +13,13 @@ export const PLAN_LABELS: Record<Plan, string> = {
 export const CHOOSE_PLAN_PATH = "/bienvenue";
 
 /** Ordre croissant des formules en vente (Business est retiré de la vente). */
-export const PLAN_ORDER: Plan[] = ["free", "start", "essentiel", "pro", "duo"];
+export const PLAN_ORDER: Plan[] = ["free", "essentiel", "pro", "duo"];
 
 /**
  * Ordre d'affichage sur la page Mise à niveau : la plus chère d'abord
  * (ancrage de prix), puis décroissant.
  */
-export const UPGRADE_DISPLAY_ORDER: Plan[] = ["duo", "pro", "essentiel", "start", "free"];
+export const UPGRADE_DISPLAY_ORDER: Plan[] = ["duo", "pro", "essentiel", "free"];
 
 /** Rang d'un plan (Business, retiré de la vente, est rangé au niveau de Pro). */
 function rank(plan: Plan): number {

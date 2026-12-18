@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useChooseFreePlan, useProfile } from "@/hooks/useProfile";
 import { useFounderOffer } from "@/hooks/useUpgradeRequest";
-import { ADMIN_TEST_AMOUNT_XAF, useStartCheckout, useUsedOfferPayments, type BillingPeriod } from "@/hooks/usePayment";
+import { useStartCheckout, useUsedOfferPayments, type BillingPeriod } from "@/hooks/usePayment";
 import { findPlanEntry, usePlanCatalog } from "@/hooks/usePlanCatalog";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Icon } from "@/components/ui/Icon";
@@ -82,10 +82,8 @@ export default function UpgradePage({ onboarding = false }: { onboarding?: boole
   if (!profile || !beta) return null;
 
   // Phase de test : rien n'est en vente, la page présente le test à la place
-  // des formules. Exception : les admins peuvent payer, pour tester le
-  // parcours réel (même règle que prepare_payment côté serveur).
-  const adminTest = beta.active && profile.isAdmin;
-  if (beta.active && !adminTest && !onboarding) return <BetaTestNotice beta={beta} />;
+  // des formules (admins compris).
+  if (beta.active && !onboarding) return <BetaTestNotice beta={beta} />;
 
   // Offre de fin de test (-30 % sur Essentiel et Pro) pour les comptes créés
   // pendant le test, sur leurs `offerMonths` premiers paiements mensuels.
@@ -101,14 +99,14 @@ export default function UpgradePage({ onboarding = false }: { onboarding?: boole
     ? PLAN_ORDER.filter((plan) => findPlanEntry(catalog, plan)?.commercialisable)
     : UPGRADE_DISPLAY_ORDER.filter((plan) => {
         const entry = findPlanEntry(catalog, plan);
-        return entry?.commercialisable && (adminTest || available.has(plan) || plan === currentPlan);
+        return entry?.commercialisable && (available.has(plan) || plan === currentPlan);
       });
 
   const proEntry = findPlanEntry(catalog, "pro");
   const showFounder =
     FOUNDER_UI_ENABLED && !!founderOffer?.enabled && founderOffer.remainingSlots > 0 && !profile.founderPriceLocked;
 
-  // Formule sans prix annuel (Start) : toujours payée au mois.
+  // Formule sans prix annuel : toujours payée au mois.
   const monthlyOnly = (plan: Plan) => (findPlanEntry(catalog, plan)?.priceAnnualXaf ?? 0) <= 0;
   const pay = (plan: Plan) => checkout.mutate({ plan, period: monthlyOnly(plan) ? "monthly" : period });
   const startFree = () => chooseFree.mutate(undefined, { onSuccess: () => navigate("/app", { replace: true }) });
@@ -178,17 +176,6 @@ export default function UpgradePage({ onboarding = false }: { onboarding?: boole
           <p className="text-sm text-foreground">
             <strong>Tarif fondateur</strong> : les {founderOffer!.totalSlots} premiers abonnés gardent leur prix à vie.
             Plus que <strong>{founderOffer!.remainingSlots}</strong> places.
-          </p>
-        </GlassCard>
-      )}
-
-      {adminTest && (
-        <GlassCard className="mb-6 flex items-center gap-3 p-4" role="note" style={{ borderColor: "rgba(185,28,28,0.4)" }}>
-          <Icon i="alert-triangle" size={18} style={{ color: "#B91C1C", flexShrink: 0 }} />
-          <p className="text-sm text-foreground">
-            <strong>Mode test admin</strong> : pendant la phase de test, seuls les admins voient cette page. Le
-            paiement est réel, et la formule achetée remplace votre accès actuel pour la durée payée. Tant que le montant
-            de test est actif, tout paiement admin est facturé {formatFcfa(ADMIN_TEST_AMOUNT_XAF)}, quelle que soit la carte.
           </p>
         </GlassCard>
       )}
@@ -325,35 +312,6 @@ export default function UpgradePage({ onboarding = false }: { onboarding?: boole
               </GlassCard>
             );
           })}
-          {adminTest && (
-            <GlassCard className="p-6 flex flex-col" style={{ border: "2px dashed #047857" }}>
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-headings font-semibold text-foreground" style={{ fontSize: "18px" }}>
-                  Offre test
-                </p>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#047857", color: "#fff" }}>
-                  Admin
-                </span>
-              </div>
-              <p className="mt-2 font-headings font-bold text-foreground" style={{ fontSize: "26px" }}>
-                {formatFcfa(ADMIN_TEST_AMOUNT_XAF)}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">+ frais de paiement Mobile Money</p>
-              <p className="text-sm text-foreground my-5 flex-1">
-                Paiement réel de petit montant pour vérifier tout le parcours : page SasPay, retour dans l&apos;app,
-                activation d&apos;Essentiel pour un mois.
-              </p>
-              <button
-                type="button"
-                disabled={checkout.isPending}
-                onClick={() => checkout.mutate({ plan: "essentiel", period: "monthly" })}
-                className="w-full min-h-[44px] px-4 rounded-xl text-sm font-semibold transition-transform duration-200 hover:scale-[1.03] active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
-                style={{ background: "#047857", color: "#fff" }}
-              >
-                {checkout.isPending ? "Redirection vers le paiement…" : `Payer ${formatFcfa(ADMIN_TEST_AMOUNT_XAF)}`}
-              </button>
-            </GlassCard>
-          )}
         </div>
       )}
 

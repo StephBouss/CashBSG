@@ -2,8 +2,6 @@ import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/landing/Reveal";
 import { formatBetaDate, type BetaTest } from "@/hooks/useBetaTest";
-import { TEST_PAYMENT_PATH, usePaymentTest } from "@/hooks/usePayment";
-import { formatFcfa } from "@/lib/plan";
 
 const unlocked = [
   "Revenus, dépenses et tracker illimités",
@@ -18,9 +16,6 @@ const unlocked = [
  */
 export function LandingBetaTest({ beta }: { beta: BetaTest }) {
   const endDate = formatBetaDate(beta.endsAt);
-  // Paiement de test ouvert à quelques testeurs (app_settings.payment_test.public) : temporaire.
-  const { data: paymentTest } = usePaymentTest();
-  const showPaymentTest = !!paymentTest?.enabled && paymentTest.public && paymentTest.amountXaf > 0;
   return (
     <div
       id="test"
@@ -106,15 +101,6 @@ export function LandingBetaTest({ beta }: { beta: BetaTest }) {
             >
               Donner mon avis
             </Link>
-            {showPaymentTest && (
-              <Link
-                to={`/login?next=${encodeURIComponent(TEST_PAYMENT_PATH)}`}
-                className="text-center px-6 py-3.5 rounded-xl text-sm font-semibold text-white transition-transform duration-200 hover:scale-105 active:scale-95"
-                style={{ border: "1.5px dashed rgba(52,211,153,0.7)", background: "rgba(16,185,129,0.12)" }}
-              >
-                Tester le paiement ({formatFcfa(paymentTest.amountXaf)})
-              </Link>
-            )}
           </div>
         </div>
       </Reveal>

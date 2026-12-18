@@ -25,31 +25,6 @@ async function edgeError(error: unknown, fallback: string): Promise<Error> {
  * Démarre un paiement SasPay et redirige vers la page de paiement hébergée.
  * Le prix est calculé côté serveur : seuls la formule et la période partent.
  */
-/**
- * Montant de l'offre test (app_settings.payment_test, migrations 20261217100000
- * et 20261217110000). Garder aligné avec le serveur ; à retirer après le test.
- */
-export const ADMIN_TEST_AMOUNT_XAF = 200;
-
-/** Page de l'app qui lance le paiement de test (ouverte aux testeurs si « public »). */
-export const TEST_PAYMENT_PATH = "/app/test-paiement";
-
-export type PaymentTest = { enabled: boolean; amountXaf: number; public: boolean };
-
-/** Réglage du paiement de test, lisible sans connexion (get_payment_test). */
-export function usePaymentTest() {
-  return useQuery({
-    queryKey: ["payment-test"],
-    staleTime: 60_000,
-    queryFn: async (): Promise<PaymentTest> => {
-      const { data, error } = await supabase.rpc("get_payment_test");
-      if (error) throw error;
-      const row = (data ?? {}) as { enabled?: boolean; amount_xaf?: number; public?: boolean };
-      return { enabled: !!row.enabled, amountXaf: row.amount_xaf ?? 0, public: !!row.public };
-    },
-  });
-}
-
 export function useStartCheckout() {
   return useMutation({
     mutationFn: async ({ plan, period }: { plan: Plan; period: BillingPeriod }) => {
