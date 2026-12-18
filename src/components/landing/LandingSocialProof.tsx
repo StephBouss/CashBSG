@@ -33,7 +33,6 @@ const faqs = [
 // fonctionnalités que la page Mise à niveau, aucune valeur en dur ici.
 const LANDING_SUBTITLES: Partial<Record<PlanKey, string>> = {
   free: "Pour découvrir Iwadu Cash",
-  start: "Pour démarrer à petit prix",
   essentiel: "Pour reprendre le contrôle de son budget",
   pro: "Tout Iwadu Cash, pour une personne",
   duo: "Le budget à deux, chacun ses données",

@@ -4,8 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { formatBetaDate, isBetaTester, useBetaTest } from "@/hooks/useBetaTest";
-import { effectivePlan, formatFcfa } from "@/lib/plan";
-import { TEST_PAYMENT_PATH, usePaymentTest } from "@/hooks/usePayment";
+import { effectivePlan } from "@/lib/plan";
 
 function readDismissed(key: string): boolean {
   try {
@@ -33,10 +32,6 @@ export function BetaBanner() {
   const { user } = useAuth();
   const { data: profile } = useProfile();
   const { data: beta } = useBetaTest();
-  // Paiement de test SasPay (admins, ou tous si « public ») : à retirer après le test.
-  const { data: paymentTest } = usePaymentTest();
-  const showPaymentTest =
-    !!paymentTest?.enabled && paymentTest.amountXaf > 0 && (paymentTest.public || !!profile?.isAdmin);
 
   const mode = !beta
     ? null
@@ -78,14 +73,6 @@ export function BetaBanner() {
             <Link to="/app/avis" className="underline font-semibold">
               Donner mon avis
             </Link>
-            {showPaymentTest && paymentTest && (
-              <>
-                {" · "}
-                <Link to={TEST_PAYMENT_PATH} className="underline font-semibold">
-                  Tester le paiement ({formatFcfa(paymentTest.amountXaf)})
-                </Link>
-              </>
-            )}
           </>
         ) : (
           <>

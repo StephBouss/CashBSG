@@ -6,7 +6,7 @@
 import { toDecimalAmount } from "../_shared/saspay.ts";
 import { adminClient, callerUser, corsHeaders, json, saspay, SaspayError } from "../_shared/saspayServer.ts";
 
-const PLANS = new Set(["start", "essentiel", "pro", "duo"]);
+const PLANS = new Set(["essentiel", "pro", "duo"]);
 const PERIODS = new Set(["monthly", "yearly"]);
 // Une session non payée expire : le prix d'une session ne reste pas figé.
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000;

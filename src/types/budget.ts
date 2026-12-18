@@ -46,7 +46,7 @@ export interface TrackedExpense {
   createdAt: string;
 }
 
-export type Plan = "free" | "start" | "essentiel" | "pro" | "duo" | "business";
+export type Plan = "free" | "essentiel" | "pro" | "duo" | "business";
 
 export interface Profile {
   id: string;
