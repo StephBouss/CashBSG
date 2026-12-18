@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { useBetaTest } from "@/hooks/useBetaTest";
 import logoFull from "@/assets/logo-full.svg";
+import logoFullDark from "@/assets/logo-full-dark.svg";
 
 /** Bouton « Test » : pastille ambre avec point animé, distincte des autres liens. */
 function TestNavButton({ onClick, block = false }: { onClick?: () => void; block?: boolean }) {
@@ -14,7 +15,7 @@ function TestNavButton({ onClick, block = false }: { onClick?: () => void; block
       style={{
         background: "linear-gradient(135deg, rgba(16,185,129,0.18), rgba(52,211,153,0.28))",
         border: "1px solid rgba(4,120,87,0.45)",
-        color: "#047857",
+        color: "var(--lp-accent-deep)",
         boxShadow: "0 0 16px rgba(16,185,129,0.25)",
       }}
     >
@@ -72,16 +73,17 @@ export function LandingNav() {
         style={
           scrolled || open
             ? {
-                background: "rgba(238,240,245,0.88)",
+                background: "rgba(var(--lp-nav-rgb), 0.88)",
                 backdropFilter: "blur(20px)",
-                boxShadow: "0 4px 24px rgba(120,120,180,0.10)",
-                borderBottom: "1px solid rgba(255,255,255,0.6)",
+                boxShadow: "0 4px 24px rgba(var(--lp-shadow-rgb), 0.10)",
+                borderBottom: "1px solid rgba(var(--lp-edge-rgb), calc(0.6 * var(--lp-edge-k)))",
               }
             : { background: "transparent" }
         }
       >
         <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-          <img src={logoFull} alt="Iwadu Cash" className="h-10 md:h-12" />
+          <img src={logoFull} alt="Iwadu Cash" className="lp-logo-light h-10 md:h-12" />
+          <img src={logoFullDark} alt="Iwadu Cash" className="lp-logo-dark h-10 md:h-12" />
         </Link>
 
         <div className="hidden lg:flex items-center gap-7">
@@ -99,10 +101,10 @@ export function LandingNav() {
                 <div
                   className="absolute left-1/2 top-full mt-3 w-64 -translate-x-1/2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 p-4 rounded-2xl z-10 pointer-events-none"
                   style={{
-                    background: "rgba(255,255,255,0.98)",
+                    background: "rgba(var(--lp-surface-rgb), 0.98)",
                     backdropFilter: "blur(40px)",
-                    border: "1px solid rgba(255,255,255,0.9)",
-                    boxShadow: "0 8px 32px rgba(120,120,180,0.15)",
+                    border: "1px solid rgba(var(--lp-edge-rgb), calc(0.9 * var(--lp-edge-k)))",
+                    boxShadow: "0 8px 32px rgba(var(--lp-shadow-rgb), 0.15)",
                   }}
                 >
                   <p className="text-xs leading-relaxed text-foreground" style={{ opacity: 0.8 }}>
@@ -137,7 +139,7 @@ export function LandingNav() {
           aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
           onClick={() => setOpen((v) => !v)}
           className="flex lg:hidden items-center justify-center w-10 h-10 rounded-lg"
-          style={{ background: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,255,255,0.8)" }}
+          style={{ background: "rgba(var(--lp-surface-rgb), 0.6)", border: "1px solid rgba(var(--lp-edge-rgb), calc(0.8 * var(--lp-edge-k)))" }}
         >
           <Icon i={open ? "x" : "menu"} size={18} />
         </button>
@@ -148,9 +150,9 @@ export function LandingNav() {
         className="lg:hidden overflow-hidden transition-all duration-300"
         style={{
           maxHeight: open ? "480px" : "0px",
-          background: "rgba(238,240,245,0.96)",
+          background: "rgba(var(--lp-nav-rgb), 0.96)",
           backdropFilter: "blur(20px)",
-          borderBottom: open ? "1px solid rgba(255,255,255,0.6)" : "none",
+          borderBottom: open ? "1px solid rgba(var(--lp-surface-rgb), 0.6)" : "none",
         }}
       >
         <div className="flex flex-col px-6 py-5 gap-1">
@@ -161,7 +163,7 @@ export function LandingNav() {
               href={link.href}
               onClick={() => setOpen(false)}
               className="text-sm font-medium text-foreground py-3 border-b"
-              style={{ opacity: 0.75, borderColor: "rgba(0,0,0,0.06)" }}
+              style={{ opacity: 0.75, borderColor: "rgba(var(--lp-line-rgb), 0.06)" }}
             >
               {link.label}
             </a>
@@ -171,7 +173,7 @@ export function LandingNav() {
               to="/login"
               onClick={() => setOpen(false)}
               className="text-center text-sm font-medium text-foreground py-3 rounded-xl"
-              style={{ background: "rgba(255,255,255,0.7)", border: "1px solid rgba(255,255,255,0.85)" }}
+              style={{ background: "rgba(var(--lp-surface-rgb), 0.7)", border: "1px solid rgba(var(--lp-edge-rgb), calc(0.85 * var(--lp-edge-k)))" }}
             >
               Connexion
             </Link>
