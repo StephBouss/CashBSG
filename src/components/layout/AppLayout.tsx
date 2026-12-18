@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Sidebar } from "@/components/layout/Sidebar";
@@ -7,14 +7,21 @@ import { BetaBanner } from "@/components/layout/BetaBanner";
 import { AppBackdrop } from "@/components/layout/AppBackdrop";
 import { BottomTabBar } from "@/components/layout/BottomTabBar";
 import { MoreSheet } from "@/components/layout/MoreSheet";
-import { AddTransactionModal } from "@/components/dashboard/AddTransactionModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useClaimPendingReferral } from "@/hooks/useGrowth";
 import { useBetaTest } from "@/hooks/useBetaTest";
 import { CHOOSE_PLAN_PATH } from "@/lib/plan";
 import { missingProfileFields } from "@/lib/profileIdentity";
-import { CompleteProfileModal } from "@/components/onboarding/CompleteProfileModal";
+
+// Fenêtres chargées à l'ouverture seulement : elles embarquent les formulaires
+// (react-hook-form, zod) et n'ont pas à alourdir le fichier principal.
+const AddTransactionModal = lazy(() =>
+  import("@/components/dashboard/AddTransactionModal").then((m) => ({ default: m.AddTransactionModal })),
+);
+const CompleteProfileModal = lazy(() =>
+  import("@/components/onboarding/CompleteProfileModal").then((m) => ({ default: m.CompleteProfileModal })),
+);
 
 // Données recalculées après un ajout depuis le bouton « + » mobile.
 const AFTER_ADD_KEYS = ["incomes", "expenses", "financial-summary", "monthly-trend", "overdue-expenses", "onboarding-counts"];
@@ -67,15 +74,17 @@ export function AppLayout() {
       </div>
       <BottomTabBar onAdd={() => setAddOpen(true)} onMore={() => setMoreOpen(true)} />
       <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} />
-      {needsProfile && profile && <CompleteProfileModal profile={profile} />}
-      {addOpen && (
-        <AddTransactionModal
-          onClose={() => setAddOpen(false)}
-          onCreated={() =>
-            queryClient.invalidateQueries({ predicate: (q) => AFTER_ADD_KEYS.includes(String(q.queryKey[0])) })
-          }
-        />
-      )}
+      <Suspense fallback={null}>
+        {needsProfile && profile && <CompleteProfileModal profile={profile} />}
+        {addOpen && (
+          <AddTransactionModal
+            onClose={() => setAddOpen(false)}
+            onCreated={() =>
+              queryClient.invalidateQueries({ predicate: (q) => AFTER_ADD_KEYS.includes(String(q.queryKey[0])) })
+            }
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

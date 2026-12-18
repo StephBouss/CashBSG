@@ -12,7 +12,7 @@ import { createExpense } from "@/hooks/useExpenses";
 import { createIncome } from "@/hooks/useIncomes";
 import { createRecurringTransaction, RECURRING_QUERY_KEY } from "@/hooks/useRecurringTransactions";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
-import { isRecurrenceFrequence, monthEnd } from "@/lib/recurrence";
+import { earliestRecurrenceStart, isRecurrenceFrequence, monthEnd } from "@/lib/recurrence";
 
 const schema = z
   .object({
@@ -26,7 +26,15 @@ const schema = z
     moisFin: z.string().optional(),
   })
   .superRefine((values, ctx) => {
-    if (values.mode !== "recurrent" || values.sansFin) return;
+    if (values.mode !== "recurrent") return;
+    if (values.date && values.date < earliestRecurrenceStart(new Date().toISOString().slice(0, 10))) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["date"],
+        message: "Une opération récurrente ne peut pas commencer plus d'un an en arrière",
+      });
+    }
+    if (values.sansFin) return;
     if (!values.moisFin) {
       ctx.addIssue({ code: "custom", path: ["moisFin"], message: "Choisissez le dernier mois ou « Sans date de fin »" });
     } else if (values.date && monthEnd(values.moisFin) < values.date) {

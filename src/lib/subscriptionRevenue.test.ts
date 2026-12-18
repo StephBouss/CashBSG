@@ -97,6 +97,18 @@ describe("computeSubscriptionRevenue", () => {
     expect(r.subscribers).toBe(0);
   });
 
+  it("ignore les paiements d'un compte supprimé", () => {
+    const r = computeSubscriptionRevenue(
+      [pay({ user_id: null }), pay({ user_id: null, plan: "essentiel", amount_xaf: 1500 }), pay({ user_id: "a" })],
+      new Set(),
+      ORDER,
+      NOW,
+    );
+    expect(r.subscribers).toBe(1);
+    expect(r.mrr).toBe(3000);
+    expect(r.subscriptions[0].userId).toBe("a");
+  });
+
   it("renvoie des zéros sans abonnement", () => {
     const r = computeSubscriptionRevenue([], new Set(), ORDER, NOW);
     expect(r).toMatchObject({ mrr: 0, arr: 0, subscribers: 0, arpa: null, byPlan: [], subscriptions: [] });
