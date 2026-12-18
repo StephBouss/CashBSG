@@ -5,7 +5,6 @@ import {
   CreditCard,
   Gauge,
   Hourglass,
-  Mail,
   RefreshCw,
   Repeat,
   UserPlus,
@@ -13,21 +12,15 @@ import {
   Wallet,
 } from "lucide-react";
 import { formatMontant } from "@/lib/formatters";
-import { PLAN_LABELS } from "@/lib/plan";
-import type { Plan } from "@/types/budget";
-import { TARGET_CONVERSION, TARGET_RENEWAL } from "@/lib/adminTargets";
 import {
-  cohortConversionRate,
   pilotageAlerts,
   pilotageErrorMessage,
   sparkWindow,
   conversionRate,
   formatMonthLong,
-  formatRate,
   formatUpdatedAgo,
   librevilleMonth,
   missingReceipts,
-  monthlyGoals,
   paymentSuccessRate,
   rateVariation,
   renewalRate,
@@ -40,18 +33,10 @@ import { useAdminBusinessKpis, useAdminExpiringSubscriptions, useAdminKpiSeries 
 import { AdminRevenueChart } from "@/components/admin/AdminRevenueChart";
 import { AdminExpiringList } from "./AdminExpiringList";
 import AdminUsageSection from "./AdminUsageSection";
-import {
-  AnimatedNumber,
-  Dash,
-  IconBadge,
-  InfoTip,
-  KpiCard,
-  PilotageCard,
-  SubLine,
-  TargetBar,
-  VariationBadge,
-} from "./PilotageUi";
-import { STATUS_STYLE, tint } from "./pilotageStyle";
+import { AdminDetailModal } from "@/components/admin/AdminDetailModal";
+import { AnimatedNumber, CompactKpiCard, IconBadge, InfoTip, PilotageCard, VariationBadge } from "./PilotageUi";
+import { PilotageKpiDetail } from "./AdminPilotageDetails";
+import { KPI_DETAIL_META, STATUS_STYLE, tint, type PilotageKpiKey } from "./pilotageStyle";
 
 // Tableau de pilotage : 6 indicateurs business du mois, courbe des 12
 // derniers mois, liste des formules à relancer (lot 1) et section « Usage et
@@ -60,10 +45,11 @@ import { STATUS_STYLE, tint } from "./pilotageStyle";
 
 type Period = "current" | "previous";
 
-const PLAN_ORDER = ["start", "essentiel", "pro", "duo"];
-
 const fmtInt = (v: number) => v.toLocaleString("fr-FR");
 const fmtXaf = (v: number) => formatMontant(Math.round(v));
+
+/** Alertes qui ouvrent directement le détail d'une carte. */
+const ALERT_KPI: Record<string, PilotageKpiKey> = { "kpi-paiements": "payments", "pilotage-kpis": "revenue" };
 
 function scrollToId(id: string) {
   const el = document.getElementById(id);
@@ -82,7 +68,7 @@ function useNow(intervalMs = 30_000) {
 }
 
 // ---------------------------------------------------------------------------
-// Les 6 cartes
+// Les 6 cartes (compactes, détail au clic)
 // ---------------------------------------------------------------------------
 
 function KpiGrid({
@@ -91,231 +77,109 @@ function KpiGrid({
   series,
   expiringCount,
   previousLabel,
+  onOpen,
 }: {
   cur: MonthKpis;
   prev: MonthKpis;
   series: KpiSeriesPoint[] | undefined;
   expiringCount: number;
   previousLabel: string;
+  onOpen: (kpi: PilotageKpiKey) => void;
 }) {
   const month = cur.month.slice(0, 7);
-  const goals = monthlyGoals(month);
 
-  // 3 — Renouvellement
   const renewal = renewalRate(cur);
-  const renewalPrev = renewalRate(prev);
-  // 5 — Conversion
   const conv = conversionRate(cur);
-  const convPrev = conversionRate(prev);
-  const cohortRate = cohortConversionRate(cur);
-  // 6 — Paiements
   const success = paymentSuccessRate(cur);
-  const successPrev = paymentSuccessRate(prev);
   const missing = missingReceipts(cur);
   const p = cur.payments;
-  const settled = p.paid + p.failed + p.expired + p.cancelled + p.pending;
-
-  const plans = PLAN_ORDER.map((plan) => cur.subscribers.by_plan.find((b) => b.plan === plan) ?? { plan, paid: 0, offered: 0 }).filter(
-    (b) => b.paid > 0 || (b.offered ?? 0) > 0,
-  );
+  const offered = cur.subscribers.offered ?? 0;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
-      {/* 1 — Chiffre d'affaires */}
-      <KpiCard
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+      <CompactKpiCard
         highlight
         Icon={Wallet}
         color="var(--color-primary)"
         label="Chiffre d'affaires du mois"
-        definition="Somme encaissée (net des frais Mobile Money) sur les paiements réussis du mois, hors paiements de test et comptes admin."
         value={<AnimatedNumber value={cur.revenue.amount} format={fmtXaf} />}
         sparkValues={sparkWindow(series, month, (s) => s.revenue)}
-        footer={
+        note={
           <>
-            <VariationBadge variation={variation(cur.revenue.amount, prev.revenue.amount)} previousLabel={previousLabel} />
-            <TargetBar value={cur.revenue.amount} target={goals?.revenueXaf ?? null} formatTarget={fmtXaf} />
+            {cur.revenue.payments} paiement{cur.revenue.payments > 1 ? "s" : ""} · MRR{" "}
+            <span className="font-semibold text-foreground">{fmtXaf(cur.subscribers.mrr)}</span>
           </>
         }
-      >
-        <SubLine>
-          {cur.revenue.payments} paiement{cur.revenue.payments > 1 ? "s" : ""} · revenu mensuel récurrent{" "}
-          <span className="font-semibold text-foreground">{fmtXaf(cur.subscribers.mrr)}</span>
-          {cur.subscribers.offered != null && cur.subscribers.offered > 0 && (
-            <> · dont {cur.subscribers.offered} offert{cur.subscribers.offered > 1 ? "s" : ""} hors revenu</>
-          )}
-        </SubLine>
-      </KpiCard>
+        variation={<VariationBadge variation={variation(cur.revenue.amount, prev.revenue.amount)} previousLabel={previousLabel} />}
+        onOpen={() => onOpen("revenue")}
+      />
 
-      {/* 2 — Abonnés payants */}
-      <KpiCard
+      <CompactKpiCard
         Icon={Users}
         color="var(--color-secondary)"
         label="Abonnés payants actifs"
-        definition="Comptes dont le dernier paiement réussi couvre encore la date du jour (ou la fin du mois pour un mois passé). Les formules offertes sont comptées à part."
         value={<AnimatedNumber value={cur.subscribers.paid} format={fmtInt} />}
         sparkValues={sparkWindow(series, month, (s) => s.paid_subscribers)}
-        footer={
-          <>
-            <VariationBadge variation={variation(cur.subscribers.paid, prev.subscribers.paid)} previousLabel={previousLabel} />
-            <TargetBar value={cur.subscribers.paid} target={goals?.activeSubscribers ?? null} formatTarget={fmtInt} />
-          </>
-        }
-      >
-        {cur.subscribers.offered != null && <SubLine>+ {cur.subscribers.offered} formule{cur.subscribers.offered > 1 ? "s" : ""} offerte{cur.subscribers.offered > 1 ? "s" : ""}</SubLine>}
-        {plans.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5" aria-label="Répartition par formule">
-            {plans.map((b) => (
-              <li
-                key={b.plan}
-                className="text-xs px-2 py-1 rounded-md text-foreground"
-                style={{ background: tint("var(--color-secondary)", 10), border: `1px solid ${tint("var(--color-secondary)", 22)}` }}
-              >
-                <span className="font-semibold">{PLAN_LABELS[b.plan as Plan] ?? b.plan}</span> {b.paid} payé{b.paid > 1 ? "s" : ""}
-                {b.offered != null && b.offered > 0 && <span className="text-muted-foreground"> · {b.offered} offert{b.offered > 1 ? "s" : ""}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </KpiCard>
+        note={offered > 0 ? `+ ${offered} formule${offered > 1 ? "s" : ""} offerte${offered > 1 ? "s" : ""}` : undefined}
+        variation={<VariationBadge variation={variation(cur.subscribers.paid, prev.subscribers.paid)} previousLabel={previousLabel} />}
+        onOpen={() => onOpen("subscribers")}
+      />
 
-      {/* 3 — Renouvellement */}
-      <KpiCard
+      <CompactKpiCard
         Icon={Repeat}
         color="#0EA5E9"
         label="Taux de renouvellement"
-        definition="Part des formules arrivées à échéance ce mois qui ont été renouvelées par un nouveau paiement entre 7 jours avant et 7 jours après l'échéance."
-        value={
-          renewal == null ? (
-            <Dash note="Pas encore assez d'échéances (5 minimum) pour un taux fiable." />
-          ) : (
-            <AnimatedNumber value={Math.round(renewal * 100)} format={(v) => `${v} %`} />
-          )
-        }
+        value={renewal == null ? "—" : <AnimatedNumber value={Math.round(renewal * 100)} format={(v) => `${v} %`} />}
         sparkValues={sparkWindow(series, month, (s) => (s.renewal_base >= 5 ? s.renewed / s.renewal_base : null))}
-        footer={
-          <>
-            <VariationBadge variation={rateVariation(renewal, renewalPrev)} previousLabel={previousLabel} />
-            <TargetBar value={renewal} target={goals ? TARGET_RENEWAL : null} formatTarget={(t) => formatRate(t)} />
-          </>
-        }
-      >
-        <SubLine>
-          {cur.renewal.renewed} renouvelée{cur.renewal.renewed > 1 ? "s" : ""} sur {cur.renewal.base} échéance{cur.renewal.base > 1 ? "s" : ""}
-          {cur.renewal.pending > 0 && <> · {cur.renewal.pending} encore dans le délai de 7 jours</>}
-        </SubLine>
-      </KpiCard>
+        note={`${cur.renewal.renewed} renouvelée${cur.renewal.renewed > 1 ? "s" : ""} sur ${cur.renewal.base} échéance${cur.renewal.base > 1 ? "s" : ""}`}
+        variation={<VariationBadge variation={rateVariation(renewal, renewalRate(prev))} previousLabel={previousLabel} />}
+        onOpen={() => onOpen("renewal")}
+      />
 
-      {/* 4 — À relancer */}
-      <KpiCard
+      <CompactKpiCard
         Icon={Hourglass}
         color="#F59E0B"
         label="Formules à relancer"
-        definition="Formules (payées ou offertes) qui arrivent à échéance dans les 7 prochains jours : à relancer par WhatsApp avant expiration."
         value={<AnimatedNumber value={expiringCount} format={(v) => `${fmtInt(v)} à relancer`} />}
-      >
-        <SubLine>Échéance dans les 7 prochains jours, toutes formules confondues.</SubLine>
-        <button
-          type="button"
-          onClick={() => scrollToId("pilotage-relances")}
-          className="self-start min-h-10 px-4 rounded-lg text-sm font-semibold text-white"
-          style={{ background: "var(--primary-gradient)" }}
-        >
-          Voir la liste
-        </button>
-      </KpiCard>
+        note="Échéance dans les 7 prochains jours"
+        noteTone={expiringCount > 0 ? "warn" : undefined}
+        onOpen={() => onOpen("expiring")}
+      />
 
-      {/* 5 — Conversion */}
-      <KpiCard
+      <CompactKpiCard
         Icon={UserPlus}
         color="#A855F7"
         label="Conversion en payant"
-        definition="Nouveaux abonnés payants du mois divisés par les inscrits du mois. La cohorte du mois précédent mesure qui a payé dans les 30 jours suivant son inscription."
         value={
           conv == null ? (
-            <Dash note="Aucune inscription sur la période." />
+            "—"
           ) : (
             <AnimatedNumber value={Math.round(conv * 1000)} format={(v) => `${(v / 10).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`} />
           )
         }
         sparkValues={sparkWindow(series, month, (s) => (s.signups > 0 ? s.new_paid / s.signups : null))}
-        footer={
-          <>
-            <VariationBadge variation={rateVariation(conv, convPrev)} previousLabel={previousLabel} />
-            <TargetBar value={conv} target={goals ? TARGET_CONVERSION : null} formatTarget={(t) => formatRate(t)} />
-          </>
-        }
-      >
-        <SubLine>
-          {cur.conversion.new_paid} nouveau{cur.conversion.new_paid > 1 ? "x" : ""} payant{cur.conversion.new_paid > 1 ? "s" : ""} pour {cur.conversion.signups} inscrit
-          {cur.conversion.signups > 1 ? "s" : ""}
-        </SubLine>
-        <SubLine>
-          Cohorte {formatMonthLong(cur.conversion.cohort.month.slice(0, 7))} :{" "}
-          {cohortRate == null ? "—" : <span className="font-semibold text-foreground">{formatRate(cohortRate)}</span>} ({cur.conversion.cohort.converted}/
-          {cur.conversion.cohort.signups} en 30 jours{cur.conversion.cohort.complete ? "" : ", en cours"})
-        </SubLine>
-      </KpiCard>
+        note={`${cur.conversion.new_paid} payant${cur.conversion.new_paid > 1 ? "s" : ""} pour ${cur.conversion.signups} inscrit${cur.conversion.signups > 1 ? "s" : ""}`}
+        variation={<VariationBadge variation={rateVariation(conv, conversionRate(prev))} previousLabel={previousLabel} />}
+        onOpen={() => onOpen("conversion")}
+      />
 
-      {/* 6 — Santé des paiements */}
-      <KpiCard
+      <CompactKpiCard
         id="kpi-paiements"
         Icon={CreditCard}
         color="#EC4899"
         label="Santé des paiements"
-        definition="Taux de réussite des paiements lancés ce mois (réussis ÷ paiements terminés, hors attente) et part des reçus envoyés par email."
-        value={
-          success == null ? (
-            <Dash note="Aucun paiement terminé ce mois-ci." />
-          ) : (
-            <AnimatedNumber value={Math.round(success * 100)} format={(v) => `${v} % réussis`} />
-          )
+        value={success == null ? "—" : <AnimatedNumber value={Math.round(success * 100)} format={(v) => `${v} % réussis`} />}
+        note={
+          missing > 0
+            ? `${missing} reçu${missing > 1 ? "s" : ""} non envoyé${missing > 1 ? "s" : ""} sur ${p.paid}`
+            : p.pending_stale > 0
+              ? `${p.pending_stale} paiement${p.pending_stale > 1 ? "s" : ""} en attente depuis plus de 2 h`
+              : `${p.paid} réussi${p.paid > 1 ? "s" : ""} sur ${p.created} lancé${p.created > 1 ? "s" : ""}`
         }
-        footer={<VariationBadge variation={rateVariation(success, successPrev)} previousLabel={previousLabel} />}
-      >
-        <PaymentsBar payments={p} total={settled} />
-        {p.pending_stale > 0 && (
-          <p className="text-xs inline-flex items-start gap-1.5" style={{ color: "var(--status-warn-text)" }}>
-            <AlertTriangle size={13} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
-            {p.pending_stale} paiement{p.pending_stale > 1 ? "s" : ""} en attente depuis plus de 2 h
-          </p>
-        )}
-        {missing > 0 ? (
-          <p className="text-xs inline-flex items-start gap-1.5 font-medium" style={{ color: "var(--status-bad-text)" }}>
-            <Mail size={13} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
-            Alerte : {missing} reçu{missing > 1 ? "s" : ""} non envoyé{missing > 1 ? "s" : ""} sur {p.paid} (vérifier RESEND_API_KEY et EMAIL_FROM)
-          </p>
-        ) : (
-          p.paid > 0 && <SubLine>Reçus envoyés : {p.receipts_sent}/{p.paid}</SubLine>
-        )}
-      </KpiCard>
-    </div>
-  );
-}
-
-function PaymentsBar({ payments: p, total }: { payments: MonthKpis["payments"]; total: number }) {
-  const segments = [
-    { key: "paid", label: "Réussis", value: p.paid, color: "var(--status-good)" },
-    { key: "failed", label: "Échoués", value: p.failed, color: "var(--status-bad)" },
-    { key: "expired", label: "Expirés ou annulés", value: p.expired + p.cancelled, color: "var(--color-muted-foreground)" },
-    { key: "pending", label: "En attente", value: p.pending, color: "var(--status-warn)" },
-  ];
-  return (
-    <div>
-      <div className="flex h-2.5 rounded-full overflow-hidden" style={{ background: "var(--divider)" }} role="img" aria-label={`${p.created} paiements lancés : ${segments.map((s) => `${s.value} ${s.label.toLowerCase()}`).join(", ")}`}>
-        {total > 0 &&
-          segments.map((s) =>
-            s.value > 0 ? <div key={s.key} style={{ width: `${(s.value / total) * 100}%`, background: s.color }} /> : null,
-          )}
-      </div>
-      <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-muted-foreground" aria-hidden="true">
-        {segments.map((s) => (
-          <li key={s.key} className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: s.color }} />
-            {s.label} <span className="font-semibold text-foreground tabular-nums">{s.value}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-1 text-xs text-muted-foreground">{p.created} paiement{p.created > 1 ? "s" : ""} lancé{p.created > 1 ? "s" : ""} ce mois</p>
+        noteTone={missing > 0 ? "bad" : p.pending_stale > 0 ? "warn" : undefined}
+        variation={<VariationBadge variation={rateVariation(success, paymentSuccessRate(prev))} previousLabel={previousLabel} />}
+        onOpen={() => onOpen("payments")}
+      />
     </div>
   );
 }
@@ -326,9 +190,9 @@ function PaymentsBar({ payments: p, total }: { payments: MonthKpis["payments"]; 
 
 function Skeleton() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4" aria-busy="true" aria-label="Chargement des indicateurs">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3" aria-busy="true" aria-label="Chargement des indicateurs">
       {Array.from({ length: 6 }).map((_, i) => (
-        <PilotageCard key={i} className="p-5 h-44 motion-safe:animate-pulse">
+        <PilotageCard key={i} className="p-4 h-32 motion-safe:animate-pulse">
           <div className="h-4 w-1/2 rounded" style={{ background: "var(--divider)" }} />
           <div className="mt-4 h-7 w-2/3 rounded" style={{ background: "var(--divider)" }} />
           <div className="mt-6 h-2 w-full rounded" style={{ background: "var(--divider)" }} />
@@ -340,6 +204,7 @@ function Skeleton() {
 
 export default function AdminPilotage({ onOpenClient }: { onOpenClient: (id: string) => void }) {
   const [period, setPeriod] = useState<Period>("current");
+  const [openKpi, setOpenKpi] = useState<PilotageKpiKey | null>(null);
   const thisMonth = librevilleMonth();
   const month = period === "current" ? thisMonth : shiftMonth(thisMonth, -1);
   const previousLabel = formatMonthLong(shiftMonth(month, -1));
@@ -417,7 +282,11 @@ export default function AdminPilotage({ onOpenClient }: { onOpenClient: (id: str
               <li key={a.key}>
                 <button
                   type="button"
-                  onClick={() => scrollToId(a.target)}
+                  onClick={() => {
+                    const kpi = ALERT_KPI[a.target];
+                    if (kpi && kpis.data) setOpenKpi(kpi);
+                    else scrollToId(a.target);
+                  }}
                   className="min-h-10 inline-flex items-center gap-1.5 px-3 rounded-full text-xs font-semibold"
                   style={{ background: tint(style.fill, 14), border: `1px solid ${tint(style.fill, 32)}`, color: style.text }}
                 >
@@ -448,9 +317,31 @@ export default function AdminPilotage({ onOpenClient }: { onOpenClient: (id: str
             series={series.data}
             expiringCount={expiringCount}
             previousLabel={previousLabel}
+            onOpen={setOpenKpi}
           />
         )}
       </div>
+
+      {openKpi && kpis.data && (
+        <AdminDetailModal
+          {...KPI_DETAIL_META[openKpi]}
+          subtitle={formatMonthLong(month).replace(/^./, (c) => c.toUpperCase())}
+          onClose={() => setOpenKpi(null)}
+        >
+          <PilotageKpiDetail
+            kpi={openKpi}
+            cur={kpis.data.current}
+            prev={kpis.data.previous}
+            series={series.data}
+            previousLabel={previousLabel}
+            expiring={{ rows: expiring.data, isLoading: expiring.isLoading, error: pilotageErrorMessage(expiring.error) }}
+            onOpenClient={(id) => {
+              setOpenKpi(null);
+              onOpenClient(id);
+            }}
+          />
+        </AdminDetailModal>
+      )}
 
       {/* C — Courbe 12 mois */}
       {!error && (

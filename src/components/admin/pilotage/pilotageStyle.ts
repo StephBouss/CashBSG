@@ -25,3 +25,15 @@ export function useMounted(): boolean {
   }, []);
   return mounted;
 }
+
+/** Les 6 cartes du pilotage qui ouvrent une fenêtre de détail. */
+export type PilotageKpiKey = "revenue" | "subscribers" | "renewal" | "expiring" | "conversion" | "payments";
+
+export const KPI_DETAIL_META: Record<PilotageKpiKey, { icon: string; color: string; title: string }> = {
+  revenue: { icon: "dollar-sign", color: "#059669", title: "Chiffre d'affaires du mois" },
+  subscribers: { icon: "users", color: "#3B82F6", title: "Abonnés payants actifs" },
+  renewal: { icon: "repeat", color: "#0EA5E9", title: "Taux de renouvellement" },
+  expiring: { icon: "calendar-clock", color: "#F59E0B", title: "Formules à relancer" },
+  conversion: { icon: "trending-up", color: "#A855F7", title: "Conversion en payant" },
+  payments: { icon: "credit-card", color: "#EC4899", title: "Santé des paiements" },
+};
