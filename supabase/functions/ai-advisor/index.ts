@@ -409,7 +409,10 @@ async function handleQuestion({ supabase, admin, userId, devise, message, json }
     const n = await completeUsage(admin, usageId!, usage);
     usageId = null;
 
-    const { error: insertError } = await supabase.from("ai_messages").insert([
+    // Écrit avec la clé serveur : les utilisateurs n'ont plus le droit
+    // d'insérer dans ai_messages (sinon de faux messages « assistant »
+    // reviendraient dans l'historique envoyé à l'IA).
+    const { error: insertError } = await admin.from("ai_messages").insert([
       { user_id: userId, role: "user", content: message },
       { user_id: userId, role: "assistant", content: reply, tokens_used: n.promptTokens + n.completionTokens },
     ]);

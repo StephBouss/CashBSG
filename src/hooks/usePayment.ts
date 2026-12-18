@@ -11,6 +11,16 @@ interface ConfirmResult {
   expiresAt: string | null;
 }
 
+/** N'accepte qu'une adresse de paiement en https (jamais javascript:, data:, http:). */
+export function isSafeCheckoutUrl(url: unknown): url is string {
+  if (typeof url !== "string") return false;
+  try {
+    return new URL(url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 /** Message d'erreur renvoyé par une fonction Edge (corps JSON { error }). */
 async function edgeError(error: unknown, fallback: string): Promise<Error> {
   const context = (error as { context?: Response })?.context;
@@ -30,7 +40,7 @@ export function useStartCheckout() {
     mutationFn: async ({ plan, period }: { plan: Plan; period: BillingPeriod }) => {
       const { data, error } = await supabase.functions.invoke("saspay-checkout", { body: { plan, period } });
       if (error) throw await edgeError(error, "Le paiement n'a pas pu démarrer. Réessayez dans un instant.");
-      if (!data?.checkoutUrl) throw new Error("Le paiement n'a pas pu démarrer. Réessayez dans un instant.");
+      if (!isSafeCheckoutUrl(data?.checkoutUrl)) throw new Error("Le paiement n'a pas pu démarrer. Réessayez dans un instant.");
       return data as { paymentId: string; checkoutUrl: string };
     },
     onSuccess: ({ checkoutUrl }) => {
