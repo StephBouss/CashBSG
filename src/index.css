@@ -254,7 +254,7 @@
   --lp-nav-rgb: 25, 15, 46;
 }
 
-/* Logo de la page d'accueil : variante au texte clair en thème sombre */
+/* Logo (accueil, connexion, inscription) : variante au texte clair en thème sombre */
 .lp-logo-dark { display: none; }
 [data-theme="vert-nuit"] .lp-logo-light,
 [data-theme="gris-nuit"] .lp-logo-light,
