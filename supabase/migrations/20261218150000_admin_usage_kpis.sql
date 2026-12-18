@@ -12,7 +12,7 @@
 -- Exclus partout : comptes admin (profiles.is_admin), paiements de test
 -- (via _kpi_payments du lot 1), lignes supprimées (deleted_at).
 --
--- Dépend du lot 1 (20261218090000_admin_business_kpis) : _kpi_payments, _kpi_users.
+-- Dépend du lot 1 (20261218140000_admin_business_kpis) : _kpi_payments, _kpi_users.
 --
 -- Fonction publique (admin seulement, refus 42501 sinon) :
 --   admin_usage_kpis(p_month date) -> jsonb (mois demandé + mois précédent + cohortes)
