@@ -10,7 +10,8 @@
 // Les mois offerts (sans paiement) ne génèrent pas de chiffre d'affaires.
 
 export interface PaidPaymentRow {
-  user_id: string;
+  /** null : compte supprimé, le paiement est conservé comme pièce comptable. */
+  user_id: string | null;
   plan: string;
   billing_period: "monthly" | "yearly";
   months: number;
@@ -73,17 +74,18 @@ export function computeSubscriptionRevenue(
   // Dernier paiement payé de chaque client (hors tests, hors admins).
   const latest = new Map<string, PaidPaymentRow>();
   for (const p of payments) {
-    if (!p.paid_at || TEST_OFFER_CODES.has(p.offer_code ?? "") || adminIds.has(p.user_id)) continue;
+    // Un compte supprimé n'a plus d'abonnement en cours.
+    if (!p.user_id || !p.paid_at || TEST_OFFER_CODES.has(p.offer_code ?? "") || adminIds.has(p.user_id)) continue;
     if (new Date(p.paid_at).getTime() > nowMs) continue;
     const cur = latest.get(p.user_id);
     if (!cur || new Date(p.paid_at).getTime() > new Date(cur.paid_at as string).getTime()) latest.set(p.user_id, p);
   }
 
   const subscriptions: ActiveSubscription[] = [];
-  for (const p of latest.values()) {
+  for (const [userId, p] of latest) {
     if (!p.plan_expires_at || new Date(p.plan_expires_at).getTime() <= nowMs) continue;
     subscriptions.push({
-      userId: p.user_id,
+      userId,
       plan: p.plan,
       billingPeriod: p.billing_period,
       months: p.months,

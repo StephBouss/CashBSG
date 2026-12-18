@@ -153,6 +153,12 @@ export default function PolitiqueConfidentialitePage() {
           (numéro Mobile Money, validation) se fait sur la page de SasPay, selon sa propre politique de
           confidentialité.
         </p>
+        <p>
+          <strong>Ce que reçoit le service d&apos;envoi d&apos;emails (Resend).</strong> Il n&apos;intervient que
+          lorsqu&apos;un email vous est envoyé, par exemple la confirmation d&apos;un paiement. Lui sont transmis :
+          votre email, votre nom, et le contenu du message (formule, montant, date de fin d&apos;accès). Aucune de
+          vos données financières saisies dans Iwadu Cash ne lui est transmise.
+        </p>
       </LegalSection>
 
       <LegalSection title="5. Transferts hors du Gabon">
@@ -174,7 +180,7 @@ export default function PolitiqueConfidentialitePage() {
           ) : (
             <>
               Le traitement est en cours de déclaration auprès de l&apos;APDPVP, et les transferts vers
-              l&apos;Irlande et Singapour (Supabase), les États-Unis (Vercel, Google) et la Chine (DeepSeek) font
+              l&apos;Irlande et Singapour (Supabase), les États-Unis (Vercel, Google, Resend) et la Chine (DeepSeek) font
               l&apos;objet
               de demandes d&apos;autorisation en cours.
             </>
@@ -202,9 +208,15 @@ export default function PolitiqueConfidentialitePage() {
           <li>Rapports d&apos;erreur techniques : 30 jours, puis suppression automatique.</li>
           <li>Avis de la phase de test : 12 mois à compter de leur envoi.</li>
           <li>
-            À la suppression de votre compte : effacement définitif de votre compte et de toutes les données
-            associées. Seule une trace minimale de la suppression (date, identifiant technique) est conservée pour
-            preuve.
+            Paiements en ligne : 10 ans, durée de conservation des pièces comptables (Acte uniforme OHADA relatif
+            au droit comptable). Ils sont conservés même après la suppression de votre compte, mais détachés de
+            celui-ci : formule, durée, montant, statut, dates et références de transaction SasPay, sans votre nom
+            ni votre email.
+          </li>
+          <li>
+            À la suppression de votre compte : effacement définitif de votre compte et de toutes les autres
+            données associées. Seule une trace minimale de la suppression (date, identifiant technique) est
+            conservée pour preuve.
           </li>
         </ul>
       </LegalSection>

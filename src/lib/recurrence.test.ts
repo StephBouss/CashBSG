@@ -4,6 +4,7 @@ import {
   addMonthsClamped,
   countOccurrences,
   describeRecurrence,
+  earliestRecurrenceStart,
   isRecurrenceFrequence,
   listOccurrences,
   monthEnd,
@@ -11,6 +12,14 @@ import {
   recurrenceState,
   toMonthValue,
 } from "./recurrence";
+
+describe("earliestRecurrenceStart", () => {
+  it("remonte d'un an au plus", () => {
+    expect(earliestRecurrenceStart("2026-12-18")).toBe("2025-12-18");
+    expect(earliestRecurrenceStart("2028-02-29")).toBe("2027-02-28");
+    expect(earliestRecurrenceStart("2027-01-01")).toBe("2026-01-01");
+  });
+});
 
 describe("addMonthsClamped", () => {
   it("garde le même jour quand il existe", () => {

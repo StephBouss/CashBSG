@@ -134,6 +134,17 @@ export const LEGAL_PROCESSORS: LegalProcessor[] = [
     privacyUrl: "https://saspay.me/confidentialite",
     website: "https://saspay.me",
   },
+  {
+    key: "resend",
+    entity: "Plus Five Five, Inc. (Resend)",
+    brand: "Resend",
+    address: "2261 Market Street #5039, San Francisco, CA 94114, États-Unis",
+    dataLocation: "États-Unis",
+    role: "Envoi des emails transactionnels (confirmation de paiement)",
+    when: "Uniquement lorsqu'un email vous est envoyé, par exemple après un paiement.",
+    privacyUrl: "https://resend.com/legal/privacy-policy",
+    website: "https://resend.com",
+  },
 ];
 
 export const legalProcessor = (key: string): LegalProcessor => {

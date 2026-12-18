@@ -52,6 +52,18 @@ export function addMonthsClamped(iso: string, months: number): string {
   return toIso(ny, nm, Math.min(d, daysInMonth(ny, nm)));
 }
 
+/**
+ * Une récurrence ne peut pas commencer plus de 12 mois en arrière : sinon un
+ * modèle quotidien daté de 1990 créerait des milliers d'occurrences passées.
+ * La même limite est appliquée par la base (trigger sur recurring_transactions).
+ */
+export const RECURRENCE_MAX_BACKDATE_MONTHS = 12;
+
+/** Plus ancienne date de début acceptée pour une récurrence créée le jour `today`. */
+export function earliestRecurrenceStart(today: string): string {
+  return addMonthsClamped(today, -RECURRENCE_MAX_BACKDATE_MONTHS);
+}
+
 export function addDays(iso: string, days: number): string {
   const { y, m, d } = parseIso(iso);
   const date = new Date(Date.UTC(y, m - 1, d + days));
