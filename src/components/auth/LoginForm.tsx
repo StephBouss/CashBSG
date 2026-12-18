@@ -11,6 +11,7 @@ import { GoogleIcon } from "@/components/ui/GoogleIcon";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 import logoFull from "@/assets/logo-full.svg";
+import logoFullDark from "@/assets/logo-full-dark.svg";
 
 const loginSchema = z.object({
   email: z.string().email("Email invalide"),
@@ -47,7 +48,8 @@ export function LoginForm() {
   return (
     <GlassCard className="w-full max-w-sm">
       <Link to="/" className="mb-6 flex justify-center">
-        <img src={logoFull} alt="Iwadu Cash" className="h-14" />
+        <img src={logoFull} alt="Iwadu Cash" className="lp-logo-light h-14" />
+        <img src={logoFullDark} alt="Iwadu Cash" className="lp-logo-dark h-14" />
       </Link>
       <h1 className="mb-6 text-center text-2xl font-bold text-foreground">Bienvenue</h1>
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">

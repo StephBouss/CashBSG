@@ -15,6 +15,7 @@ import { PhoneField } from "@/components/forms/PhoneField";
 import { ERROR_CLASS, FIELD_CLASS, LABEL_CLASS } from "@/components/forms/fieldStyles";
 import { DEFAULT_COUNTRY, phoneOf, profileIdentitySchema, type ProfileIdentityValues } from "@/lib/profileIdentity";
 import logoFull from "@/assets/logo-full.svg";
+import logoFullDark from "@/assets/logo-full-dark.svg";
 
 const accessSchema = z
   .object({
@@ -163,7 +164,8 @@ export function SignupForm() {
   return (
     <GlassCard className="w-full max-w-md">
       <Link to="/" className="mb-5 flex justify-center">
-        <img src={logoFull} alt="Iwadu Cash" className="h-14" />
+        <img src={logoFull} alt="Iwadu Cash" className="lp-logo-light h-14" />
+        <img src={logoFullDark} alt="Iwadu Cash" className="lp-logo-dark h-14" />
       </Link>
       <h1 className="mb-5 text-center text-2xl font-bold text-foreground">Créer un compte</h1>
 
