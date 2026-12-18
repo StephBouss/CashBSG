@@ -309,7 +309,9 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    return new Response(JSON.stringify({ error: (err as Error).message }), {
+    // Le détail technique va dans les logs, jamais au client.
+    console.error("admin-dashboard:", err);
+    return new Response(JSON.stringify({ error: "Le tableau de bord n'a pas pu être chargé. Réessayez dans un instant." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
