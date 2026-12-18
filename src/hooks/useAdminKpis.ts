@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import type { BusinessKpis, ExpiringSubscription, KpiSeriesPoint } from "@/lib/adminKpis";
 import { monthToDate } from "@/lib/adminKpis";
+import type { UsageKpis } from "@/lib/adminUsageKpis";
 
 const STALE_TIME = 5 * 60 * 1000;
 
@@ -40,6 +41,19 @@ export function useAdminExpiringSubscriptions(days = 7) {
       const { data, error } = await supabase.rpc("admin_expiring_subscriptions", { p_days: days });
       if (error) throw error;
       return (data ?? []) as ExpiringSubscription[];
+    },
+  });
+}
+
+/** Lot 2 : usage et croissance du mois demandé, du mois précédent et cohortes de rétention. */
+export function useAdminUsageKpis(month: string) {
+  return useQuery({
+    queryKey: ["admin-kpis", "usage", month],
+    staleTime: STALE_TIME,
+    queryFn: async (): Promise<UsageKpis> => {
+      const { data, error } = await supabase.rpc("admin_usage_kpis", { p_month: monthToDate(month) });
+      if (error) throw error;
+      return data as UsageKpis;
     },
   });
 }
