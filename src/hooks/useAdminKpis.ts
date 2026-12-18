@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import type { BusinessKpis, ExpiringSubscription, KpiSeriesPoint } from "@/lib/adminKpis";
 import { monthToDate } from "@/lib/adminKpis";
 import type { UsageKpis } from "@/lib/adminUsageKpis";
+import type { PaidPaymentRow } from "@/lib/subscriptionRevenue";
 
 const STALE_TIME = 5 * 60 * 1000;
 
@@ -54,6 +55,27 @@ export function useAdminUsageKpis(month: string) {
       const { data, error } = await supabase.rpc("admin_usage_kpis", { p_month: monthToDate(month) });
       if (error) throw error;
       return data as UsageKpis;
+    },
+  });
+}
+
+/**
+ * Paiements payés, pour le chiffre d'affaires des abonnements (MRR par
+ * formule). Lecture directe autorisée aux admins par la policy
+ * payments_select_admin ; le calcul est fait par computeSubscriptionRevenue.
+ */
+export function useAdminPaidPayments() {
+  return useQuery({
+    queryKey: ["admin-kpis", "paid-payments"],
+    staleTime: STALE_TIME,
+    queryFn: async (): Promise<PaidPaymentRow[]> => {
+      const { data, error } = await supabase
+        .from("payments")
+        .select("user_id, plan, billing_period, months, amount_xaf, offer_code, plan_expires_at, paid_at")
+        .eq("status", "paid")
+        .order("paid_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as PaidPaymentRow[];
     },
   });
 }
