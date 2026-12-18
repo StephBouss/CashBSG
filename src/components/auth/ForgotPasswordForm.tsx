@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { translateAuthError } from "@/lib/authErrors";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
@@ -26,7 +27,7 @@ export function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) {
   const onSubmit = async (values: FormValues) => {
     const { error } = await resetPasswordForEmail(values.email);
     if (error) {
-      setError("root", { message: error.message });
+      setError("root", { message: translateAuthError(error) });
     }
   };
 
