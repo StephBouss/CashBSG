@@ -88,16 +88,16 @@ export function LoginForm() {
         Continuer avec Google
       </button>
       <p className="mt-2 text-center text-xs text-muted-foreground">
-        Sans compte Iwadu Cash, « Continuer avec Google » en crée un : vous confirmez avoir au moins 18 ans et
-        accepter les{" "}
+        Sans compte Iwadu Cash, « Continuer avec Google » en crée un : vous confirmerez avoir au moins 18 ans et
+        accepterez les{" "}
         <Link to="/cgu" className="underline">
           CGU
         </Link>{" "}
         et la{" "}
         <Link to="/confidentialite" className="underline">
           politique de confidentialité
-        </Link>
-        .
+        </Link>{" "}
+        à l&apos;étape suivante.
       </p>
       <p className="mt-4 text-center text-sm text-muted-foreground">
         Pas de compte ? <Link to={`/signup${search}`} className="text-primary">Créer un compte</Link>

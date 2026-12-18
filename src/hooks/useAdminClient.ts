@@ -12,6 +12,9 @@ import type { AdminPlan } from "@/hooks/useAdminDashboard";
 export interface AdminClientProfile {
   id: string;
   nom: string | null;
+  prenom: string | null;
+  nom_famille: string | null;
+  terms_accepted_at: string | null;
   email: string | null;
   pays: string | null;
   devise: string;
@@ -62,7 +65,8 @@ export interface AdminClientData {
 }
 
 export interface AdminClientUpdate {
-  nom: string;
+  prenom: string;
+  nomFamille: string;
   pays: string;
   devise: string;
   whatsapp: string;
@@ -101,7 +105,8 @@ export function useUpdateAdminClient(userId: string) {
     mutationFn: async (input: AdminClientUpdate) => {
       const { error } = await supabase.rpc("admin_update_client", {
         p_user_id: userId,
-        p_nom: input.nom,
+        p_prenom: input.prenom,
+        p_nom_famille: input.nomFamille,
         p_pays: input.pays,
         p_devise: input.devise,
         p_whatsapp: input.whatsapp,

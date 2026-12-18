@@ -7,11 +7,24 @@ interface AuthContextValue {
   user: Session["user"] | null;
   loading: boolean;
   signInWithPassword: (email: string, password: string) => ReturnType<typeof supabase.auth.signInWithPassword>;
-  signUpWithPassword: (email: string, password: string) => ReturnType<typeof supabase.auth.signUp>;
+  signUpWithPassword: (email: string, password: string, identity: SignupIdentity) => ReturnType<typeof supabase.auth.signUp>;
   signInWithGoogle: () => ReturnType<typeof supabase.auth.signInWithOAuth>;
   signOut: () => ReturnType<typeof supabase.auth.signOut>;
   resetPasswordForEmail: (email: string) => ReturnType<typeof supabase.auth.resetPasswordForEmail>;
   updatePassword: (password: string) => ReturnType<typeof supabase.auth.updateUser>;
+}
+
+/**
+ * Identité envoyée à l'inscription (options.data). Ces métadonnées sont
+ * modifiables par l'utilisateur : handle_new_user() les revalide toutes et
+ * n'en tire aucun droit.
+ */
+export interface SignupIdentity {
+  prenom: string;
+  nom: string;
+  pays: string;
+  /** Numéro international (« +241… »). */
+  whatsapp: string;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -38,11 +51,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user: session?.user ?? null,
     loading,
     signInWithPassword: (email, password) => supabase.auth.signInWithPassword({ email, password }),
-    signUpWithPassword: (email, password) =>
+    signUpWithPassword: (email, password, identity) =>
       supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: `${window.location.origin}/login` },
+        options: {
+          emailRedirectTo: `${window.location.origin}/login`,
+          data: { ...identity, terms_accepted: true },
+        },
       }),
     signInWithGoogle: () =>
       supabase.auth.signInWithOAuth({

@@ -51,6 +51,11 @@ export type Plan = "free" | "essentiel" | "pro" | "duo" | "business";
 export interface Profile {
   id: string;
   nom: string | null;
+  /** Prénom et nom de famille ; `nom` (affichage) est recalculé par la base dès que les deux sont remplis. */
+  prenom: string | null;
+  nomFamille: string | null;
+  /** Date d'acceptation des CGU et de la politique de confidentialité. */
+  termsAcceptedAt: string | null;
   devise: string;
   langue: string;
   theme: string;

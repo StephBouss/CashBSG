@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { ReferralSection } from "@/components/growth/ReferralSection";
 import { useAuth } from "@/hooks/useAuth";
-import { useProfile, updateProfileName, updateProfileWhatsapp, useUpdateProfilePreferences, useSetAiConsent } from "@/hooks/useProfile";
+import { useProfile, useUpdateProfilePreferences, useSetAiConsent } from "@/hooks/useProfile";
+import { ProfileIdentityForm } from "@/components/settings/ProfileIdentityForm";
+import { countryByCode, formatPhoneForDisplay } from "@/lib/profileIdentity";
 import { useTheme, THEMES } from "@/hooks/useTheme";
 import { deleteAccount } from "@/hooks/useDeleteAccount";
 import { exportMyDataJson, exportMyTransactionsCsv } from "@/lib/dataExport";
 import { findPlanEntry, usePlanCatalog } from "@/hooks/usePlanCatalog";
 import { canExport, effectivePlan } from "@/lib/plan";
-import { LANGUAGES, COUNTRIES, CURRENCIES } from "@/lib/preferences";
-import type { CountryOption, CurrencyOption, LanguageOption } from "@/lib/preferences";
+import { LANGUAGES, CURRENCIES } from "@/lib/preferences";
+import type { CurrencyOption, LanguageOption } from "@/lib/preferences";
 import { PageHeader } from "@/components/ui/PageHeader";
 
 function SettingsSection({ title, children }: { title: string; children: React.ReactNode }) {
@@ -29,6 +30,15 @@ function SettingsSection({ title, children }: { title: string; children: React.R
       <div className="space-y-3">{children}</div>
     </div>
   );
+}
+
+/** « Awa Diop · 🇬🇦 Gabon · +241 07 71 23 45 6 » */
+function identitySummary(profile: { prenom: string | null; nomFamille: string | null; nom: string | null; pays: string | null; whatsapp: string | null } | undefined) {
+  if (!profile) return "";
+  const name = [profile.prenom, profile.nomFamille].filter(Boolean).join(" ") || profile.nom;
+  const country = countryByCode(profile.pays);
+  const parts = [name || "Ajoutez votre prénom et votre nom", country ? `${country.flag} ${country.label}` : null, formatPhoneForDisplay(profile.whatsapp) || null];
+  return parts.filter(Boolean).join(" · ");
 }
 
 function SettingsRow({
@@ -248,7 +258,6 @@ export default function SettingsPage() {
   const { user, signOut, resetPasswordForEmail } = useAuth();
   const { data: profile } = useProfile();
   const setAiConsent = useSetAiConsent();
-  const queryClient = useQueryClient();
   const updatePreferences = useUpdateProfilePreferences();
   const navigate = useNavigate();
 
@@ -268,51 +277,12 @@ export default function SettingsPage() {
     }
   };
 
-  const [editingName, setEditingName] = useState(false);
-  const [nameInput, setNameInput] = useState(profile?.nom ?? "");
-  const [savingName, setSavingName] = useState(false);
-  const [editingWhatsapp, setEditingWhatsapp] = useState(false);
-  const [whatsappInput, setWhatsappInput] = useState(profile?.whatsapp ?? "");
-  const [savingWhatsapp, setSavingWhatsapp] = useState(false);
+  const [editingIdentity, setEditingIdentity] = useState(false);
   const [resetSent, setResetSent] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteEmailInput, setDeleteEmailInput] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  const startEditName = () => {
-    setNameInput(profile?.nom ?? "");
-    setEditingName(true);
-  };
-
-  const saveName = async () => {
-    if (!user) return;
-    setSavingName(true);
-    try {
-      await updateProfileName(user.id, nameInput.trim());
-      await queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
-      setEditingName(false);
-    } finally {
-      setSavingName(false);
-    }
-  };
-
-  const startEditWhatsapp = () => {
-    setWhatsappInput(profile?.whatsapp ?? "");
-    setEditingWhatsapp(true);
-  };
-
-  const saveWhatsapp = async () => {
-    if (!user) return;
-    setSavingWhatsapp(true);
-    try {
-      await updateProfileWhatsapp(user.id, whatsappInput.trim());
-      await queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
-      setEditingWhatsapp(false);
-    } finally {
-      setSavingWhatsapp(false);
-    }
-  };
 
   const sendPasswordReset = async () => {
     if (!user?.email) return;
@@ -356,87 +326,14 @@ export default function SettingsPage() {
       <div className="space-y-4">
         {/* Compte */}
         <SettingsSection title="Compte">
-          {editingName ? (
-            <div
-              className="p-4 rounded-lg border flex flex-col gap-3"
-              style={{ borderColor: "rgba(16,185,129,0.15)", background: "rgba(16,185,129,0.02)" }}
-            >
-              <label htmlFor="settings-nom" className="text-xs font-semibold text-foreground">Nom complet</label>
-              <input
-                id="settings-nom"
-                value={nameInput}
-                onChange={(e) => setNameInput(e.target.value)}
-                placeholder="Votre nom"
-                className="px-4 py-2.5 rounded-lg text-sm bg-white/70 border border-black/10 text-foreground outline-none"
-              />
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={saveName}
-                  disabled={savingName}
-                  className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-60"
-                  style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))" }}
-                >
-                  {savingName ? "…" : "Valider"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditingName(false)}
-                  className="flex-1 py-2.5 rounded-lg text-sm font-medium"
-                  style={{ background: "rgba(0,0,0,0.06)", color: "var(--color-ink)" }}
-                >
-                  Annuler
-                </button>
-              </div>
-            </div>
+          {editingIdentity && profile ? (
+            <ProfileIdentityForm profile={profile} onDone={() => setEditingIdentity(false)} />
           ) : (
             <SettingsRow
               icon="user"
               label="Profil"
-              desc={profile?.nom ? `Nom actuel : ${profile.nom}` : "Ajoutez votre nom complet"}
-              onClick={startEditName}
-            />
-          )}
-
-          {editingWhatsapp ? (
-            <div
-              className="p-4 rounded-lg border flex flex-col gap-3"
-              style={{ borderColor: "rgba(16,185,129,0.15)", background: "rgba(16,185,129,0.02)" }}
-            >
-              <label htmlFor="settings-whatsapp" className="text-xs font-semibold text-foreground">Numéro WhatsApp (facultatif)</label>
-              <input
-                id="settings-whatsapp"
-                value={whatsappInput}
-                onChange={(e) => setWhatsappInput(e.target.value)}
-                placeholder="Ex : +221 77 123 45 67"
-                className="px-4 py-2.5 rounded-lg text-sm bg-white/70 border border-black/10 text-foreground outline-none"
-              />
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={saveWhatsapp}
-                  disabled={savingWhatsapp}
-                  className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-60"
-                  style={{ background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))" }}
-                >
-                  {savingWhatsapp ? "…" : "Valider"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditingWhatsapp(false)}
-                  className="flex-1 py-2.5 rounded-lg text-sm font-medium"
-                  style={{ background: "rgba(0,0,0,0.06)", color: "var(--color-ink)" }}
-                >
-                  Annuler
-                </button>
-              </div>
-            </div>
-          ) : (
-            <SettingsRow
-              icon="smartphone"
-              label="WhatsApp"
-              desc={profile?.whatsapp ? profile.whatsapp : "Ajoutez votre numéro (facultatif)"}
-              onClick={startEditWhatsapp}
+              desc={identitySummary(profile)}
+              onClick={() => setEditingIdentity(true)}
             />
           )}
 
@@ -470,15 +367,6 @@ export default function SettingsPage() {
             options={LANGUAGES}
             value={profile?.langue ?? "fr"}
             onValidate={(langue) => updatePreferences({ langue })}
-          />
-
-          <PreferenceSelect<CountryOption>
-            icon="map-pin"
-            label="Pays d'utilisation"
-            desc={profile?.pays ? "Compte associé à ce pays" : "Non renseigné"}
-            options={COUNTRIES}
-            value={profile?.pays ?? "SN"}
-            onValidate={(pays) => updatePreferences({ pays })}
           />
 
           <PreferenceSelect<CurrencyOption>

@@ -13,6 +13,8 @@ import { useProfile } from "@/hooks/useProfile";
 import { useClaimPendingReferral } from "@/hooks/useGrowth";
 import { useBetaTest } from "@/hooks/useBetaTest";
 import { CHOOSE_PLAN_PATH } from "@/lib/plan";
+import { missingProfileFields } from "@/lib/profileIdentity";
+import { CompleteProfileModal } from "@/components/onboarding/CompleteProfileModal";
 
 // Données recalculées après un ajout depuis le bouton « + » mobile.
 const AFTER_ADD_KEYS = ["incomes", "expenses", "financial-summary", "monthly-trend", "overdue-expenses", "onboarding-counts"];
@@ -38,7 +40,12 @@ export function AppLayout() {
   // pendant la phase de test, où Pro est offert). Le retour de paiement reste
   // accessible, puisqu'un paiement réussi vaut choix.
   if (betaLoading) return null;
-  if (profile && !profile.planChosenAt && !beta?.active && location.pathname !== "/app/paiement/retour") {
+  // Profil incomplet (compte Google, ancien compte) : la popup « Complétez
+  // votre profil » passe avant le choix de formule. Pas sur le retour de
+  // paiement, qui doit pouvoir confirmer l'achat.
+  const onPaymentReturn = location.pathname === "/app/paiement/retour";
+  const needsProfile = !!profile && missingProfileFields(profile).length > 0 && !onPaymentReturn;
+  if (profile && !needsProfile && !profile.planChosenAt && !beta?.active && !onPaymentReturn) {
     return <Navigate to={CHOOSE_PLAN_PATH} replace />;
   }
 
@@ -60,6 +67,7 @@ export function AppLayout() {
       </div>
       <BottomTabBar onAdd={() => setAddOpen(true)} onMore={() => setMoreOpen(true)} />
       <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} />
+      {needsProfile && profile && <CompleteProfileModal profile={profile} />}
       {addOpen && (
         <AddTransactionModal
           onClose={() => setAddOpen(false)}

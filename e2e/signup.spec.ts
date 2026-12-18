@@ -22,17 +22,33 @@ test.describe("Inscription", () => {
     if (created) await admin.auth.admin.deleteUser(created.id);
   });
 
-  test("crée un compte et affiche l'écran de confirmation par email", async ({ page }) => {
+  test("crée un compte en deux étapes (vous, puis accès)", async ({ page }) => {
     await page.goto("/signup");
 
-    await page.getByPlaceholder("Email").fill(email);
-    await page.getByPlaceholder("Mot de passe", { exact: true }).fill(password);
-    await page.getByPlaceholder("Confirmer le mot de passe").fill(password);
-    // Case obligatoire : 18 ans et plus, CGU et politique de confidentialité.
+    // Case obligatoire (18 ans et plus, CGU, confidentialité), au-dessus de Google.
     await page.getByRole("checkbox").check();
+
+    // Étape 1 — Vous
+    await page.locator("#signup-prenom").fill("Awa");
+    await page.locator("#signup-nom").fill("Test E2E");
+    await page.locator("#signup-pays").selectOption("GA");
+    await page.locator("#signup-telephone").fill("07 12 34 56");
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
+
+    // Étape 2 — Votre accès
+    await page.locator("#signup-email").fill(email);
+    await page.locator("#signup-password").fill(password);
+    await page.locator("#signup-confirm").fill(password);
     await page.getByRole("button", { name: "Créer mon compte" }).click();
 
-    await expect(page.getByText("Vérifiez votre boîte mail")).toBeVisible();
-    await expect(page.getByText(email)).toBeVisible();
+    // Avec confirmation par email : écran « Merci Awa ! ». Sans (réglage
+    // actuel) : session ouverte et redirection hors de /signup.
+    await expect
+      .poll(async () =>
+        new URL(page.url()).pathname.startsWith("/signup")
+          ? await page.getByText("Merci Awa !").isVisible()
+          : true,
+      )
+      .toBe(true);
   });
 });
