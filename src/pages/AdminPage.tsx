@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { formatMontant, formatDate } from "@/lib/formatters";
 import { useAdminDashboard, type AdminUserRow } from "@/hooks/useAdminDashboard";
@@ -12,6 +12,10 @@ import { AdminClientDetail } from "@/components/admin/AdminClientDetail";
 import { AdminAiCosts } from "@/components/admin/AdminAiCosts";
 import { AdminBetaFeedback } from "@/components/admin/AdminBetaFeedback";
 import { PLAN_LABELS } from "@/lib/plan";
+
+// Tableau de pilotage chargé à la demande : ses graphiques SVG et calculs ne
+// pèsent pas sur le reste de la page Admin.
+const AdminPilotage = lazy(() => import("@/components/admin/pilotage/AdminPilotage"));
 
 type ActiveModal = AccountsDetailMode | BreakdownMode | "objectifs" | null;
 
@@ -132,6 +136,25 @@ export default function AdminPage() {
         </div>
       </div>
 
+      <Suspense fallback={<p className="text-sm text-muted-foreground mb-8">Chargement du pilotage…</p>}>
+        <AdminPilotage onOpenClient={setClientId} />
+      </Suspense>
+
+      {clientId && (() => {
+        const u = data?.users.find((x) => x.id === clientId);
+        return (
+          <AdminDetailModal
+            icon="user"
+            color="var(--color-primary)"
+            title={u ? u.nom || u.email || "Fiche client" : "Fiche client"}
+            subtitle={u?.email ?? "Suivi du client"}
+            onClose={() => setClientId(null)}
+          >
+            <AdminClientDetail userId={clientId} onClose={() => setClientId(null)} />
+          </AdminDetailModal>
+        );
+      })()}
+
       {error && (
         <GlassCard className="p-6 mb-6">
           <p className="text-sm" style={{ color: "#EF4444" }}>
@@ -176,21 +199,6 @@ export default function AdminPage() {
               </button>
             ))}
           </div>
-
-          {clientId && (() => {
-            const u = data.users.find((x) => x.id === clientId);
-            return (
-              <AdminDetailModal
-                icon="user"
-                color="var(--color-primary)"
-                title={u ? u.nom || u.email || "Fiche client" : "Fiche client"}
-                subtitle={u?.email ?? "Suivi du client"}
-                onClose={() => setClientId(null)}
-              >
-                <AdminClientDetail userId={clientId} onClose={() => setClientId(null)} />
-              </AdminDetailModal>
-            );
-          })()}
 
           {isBreakdown(activeModal) && (
             <AdminDetailModal {...BREAKDOWN_MODALS[activeModal]} onClose={() => setActiveModal(null)}>
