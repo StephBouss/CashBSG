@@ -173,6 +173,13 @@
 [data-theme="gris-nuit"],
 [data-theme="violet-nuit"] {
   --accent-text: var(--color-primary);
+  /* Rouge éclairci : #ef4444 tombe à ~4,2:1 sur les surfaces sombres ;
+     #f87171 dépasse 5,5:1 (vert, gris et violet nuit). */
+  --color-danger: #f87171;
+  /* Voile posé sur l'illustration claire de GlassBackdrop : sans lui, les
+     cartes de verre sombres deviennent gris clair et le texte (erreurs
+     comprises) perd son contraste. */
+  --backdrop-dim: color-mix(in srgb, var(--color-background) 82%, transparent);
   --primary-gradient: linear-gradient(
     135deg,
     color-mix(in srgb, var(--color-primary-dark) 65%, #000),

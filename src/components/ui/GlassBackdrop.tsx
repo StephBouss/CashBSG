@@ -13,6 +13,9 @@ export function GlassBackdrop({ className = "" }: { className?: string }) {
     <div aria-hidden="true" className={`absolute inset-0 z-0 ${className}`}>
       <div className={`${layer} md:hidden`} style={{ backgroundImage: `url(${glassTall})`, backgroundPosition: "center" }} />
       <div className={`${layer} hidden md:block`} style={{ backgroundImage: `url(${glassWide})`, backgroundPosition: "right center" }} />
+      {/* Voile des thèmes sombres (transparent en clair) : garde la matière à
+          flouter tout en assombrissant l'illustration claire. */}
+      <div className="absolute inset-0 pointer-events-none" style={{ background: "var(--backdrop-dim, transparent)" }} />
     </div>
   );
 }
