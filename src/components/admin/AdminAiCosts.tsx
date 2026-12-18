@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { PLAN_LABELS } from "@/lib/plan";
 import type { AdminAiCosts as AdminAiCostsData } from "@/hooks/useAdminDashboard";
@@ -5,6 +6,9 @@ import type { Plan } from "@/types/budget";
 
 const usd = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD", maximumFractionDigits: 4 });
 const int = new Intl.NumberFormat("fr-FR");
+
+// Coût réel par utilisateur face aux objectifs du plan (pilotage, lot 2).
+const AiCostTargets = lazy(() => import("@/components/admin/pilotage/AiCostTargets"));
 
 function planLabel(plan: string) {
   return PLAN_LABELS[plan as Plan] ?? plan;
@@ -42,6 +46,10 @@ export function AdminAiCosts({ costs }: { costs: AdminAiCostsData }) {
         {costs.users} utilisateur{costs.users > 1 ? "s" : ""} ont utilisé l&apos;IA ce mois-ci. La moyenne porte sur eux
         seuls.
       </p>
+
+      <Suspense fallback={null}>
+        <AiCostTargets />
+      </Suspense>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div>

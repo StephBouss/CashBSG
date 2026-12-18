@@ -202,3 +202,64 @@ export function Sparkline({ values, color, label }: { values: (number | null)[];
     </svg>
   );
 }
+
+// ---------------------------------------------------------------------------
+// Carte KPI générique
+// ---------------------------------------------------------------------------
+
+export function KpiCard({
+  id,
+  Icon,
+  color,
+  label,
+  definition,
+  value,
+  footer,
+  children,
+  sparkValues,
+  highlight = false,
+}: {
+  id?: string;
+  Icon: LucideIcon;
+  color: string;
+  label: string;
+  definition: string;
+  value: ReactNode;
+  footer?: ReactNode;
+  children?: ReactNode;
+  sparkValues?: (number | null)[];
+  highlight?: boolean;
+}) {
+  return (
+    <PilotageCard id={id} highlight={highlight} className="p-4 sm:p-5 flex flex-col gap-3 min-w-0">
+      <div className="flex items-center gap-2.5">
+        <IconBadge Icon={Icon} color={color} />
+        <h3 className="flex-1 min-w-0 text-sm font-semibold text-foreground leading-tight">{label}</h3>
+        <InfoTip label={label} text={definition} />
+      </div>
+      <div className="text-2xl sm:text-[1.7rem] font-semibold font-headings text-foreground leading-tight tabular-nums break-words">
+        {value}
+      </div>
+      {children}
+      {footer}
+      {sparkValues && sparkValues.length > 1 && (
+        <div className="mt-auto pt-1">
+          <Sparkline values={sparkValues} color={color} label={`Évolution sur 6 mois : ${label}`} />
+        </div>
+      )}
+    </PilotageCard>
+  );
+}
+
+export function Dash({ note }: { note: string }) {
+  return (
+    <span className="flex flex-col">
+      <span aria-hidden="true">—</span>
+      <span className="text-xs font-normal font-sans text-muted-foreground mt-1">{note}</span>
+    </span>
+  );
+}
+
+export function SubLine({ children }: { children: ReactNode }) {
+  return <p className="text-xs text-muted-foreground leading-relaxed">{children}</p>;
+}

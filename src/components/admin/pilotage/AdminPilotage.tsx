@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -11,7 +11,6 @@ import {
   UserPlus,
   Users,
   Wallet,
-  type LucideIcon,
 } from "lucide-react";
 import { formatMontant } from "@/lib/formatters";
 import { PLAN_LABELS } from "@/lib/plan";
@@ -40,19 +39,23 @@ import {
 import { useAdminBusinessKpis, useAdminExpiringSubscriptions, useAdminKpiSeries } from "@/hooks/useAdminKpis";
 import { AdminRevenueChart } from "@/components/admin/AdminRevenueChart";
 import { AdminExpiringList } from "./AdminExpiringList";
+import AdminUsageSection from "./AdminUsageSection";
 import {
   AnimatedNumber,
+  Dash,
   IconBadge,
   InfoTip,
+  KpiCard,
   PilotageCard,
-  Sparkline,
+  SubLine,
   TargetBar,
   VariationBadge,
 } from "./PilotageUi";
 import { STATUS_STYLE, tint } from "./pilotageStyle";
 
-// Tableau de pilotage (lot 1) : 6 indicateurs business du mois, courbe des
-// 12 derniers mois et liste des formules à relancer. Chargé à la demande
+// Tableau de pilotage : 6 indicateurs business du mois, courbe des 12
+// derniers mois, liste des formules à relancer (lot 1) et section « Usage et
+// croissance » (lot 2). Chargé à la demande
 // (React.lazy) depuis la page Admin pour ne pas alourdir le bundle principal.
 
 type Period = "current" | "previous";
@@ -76,67 +79,6 @@ function useNow(intervalMs = 30_000) {
     return () => window.clearInterval(t);
   }, [intervalMs]);
   return now;
-}
-
-// ---------------------------------------------------------------------------
-// Carte KPI générique
-// ---------------------------------------------------------------------------
-
-function KpiCard({
-  id,
-  Icon,
-  color,
-  label,
-  definition,
-  value,
-  footer,
-  children,
-  sparkValues,
-  highlight = false,
-}: {
-  id?: string;
-  Icon: LucideIcon;
-  color: string;
-  label: string;
-  definition: string;
-  value: ReactNode;
-  footer?: ReactNode;
-  children?: ReactNode;
-  sparkValues?: (number | null)[];
-  highlight?: boolean;
-}) {
-  return (
-    <PilotageCard id={id} highlight={highlight} className="p-4 sm:p-5 flex flex-col gap-3 min-w-0">
-      <div className="flex items-center gap-2.5">
-        <IconBadge Icon={Icon} color={color} />
-        <h3 className="flex-1 min-w-0 text-sm font-semibold text-foreground leading-tight">{label}</h3>
-        <InfoTip label={label} text={definition} />
-      </div>
-      <div className="text-2xl sm:text-[1.7rem] font-semibold font-headings text-foreground leading-tight tabular-nums break-words">
-        {value}
-      </div>
-      {children}
-      {footer}
-      {sparkValues && sparkValues.length > 1 && (
-        <div className="mt-auto pt-1">
-          <Sparkline values={sparkValues} color={color} label={`Évolution sur 6 mois : ${label}`} />
-        </div>
-      )}
-    </PilotageCard>
-  );
-}
-
-function Dash({ note }: { note: string }) {
-  return (
-    <span className="flex flex-col">
-      <span aria-hidden="true">—</span>
-      <span className="text-xs font-normal font-sans text-muted-foreground mt-1">{note}</span>
-    </span>
-  );
-}
-
-function SubLine({ children }: { children: ReactNode }) {
-  return <p className="text-xs text-muted-foreground leading-relaxed">{children}</p>;
 }
 
 // ---------------------------------------------------------------------------
@@ -550,6 +492,9 @@ export default function AdminPilotage({ onOpenClient }: { onOpenClient: (id: str
           />
         </PilotageCard>
       )}
+
+      {/* E — Usage et croissance */}
+      <AdminUsageSection month={month} previousLabel={previousLabel} />
     </section>
   );
 }
