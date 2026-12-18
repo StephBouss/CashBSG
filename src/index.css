@@ -75,6 +75,16 @@
   /* Texte d'accent (mot clé d'un titre, montant « à venir ») : dérivé de la
      couleur du thème, assombri pour rester >= 4.5:1 sur les fonds clairs. */
   --accent-text: color-mix(in srgb, var(--color-primary-dark) 85%, #000);
+  /* Statuts du pilotage admin (en avance / dans la cible / en retard). Le
+     texte est mêlé à la couleur de premier plan du thème : foncé (>= 4.5:1)
+     sur les thèmes clairs, clair sur les thèmes nuit. */
+  --status-good: var(--accent-success);
+  --status-warn: var(--color-accent);
+  --status-bad: var(--color-danger);
+  --status-good-text: color-mix(in srgb, var(--accent-success) 55%, var(--color-foreground));
+  --status-warn-text: color-mix(in srgb, var(--color-accent) 50%, var(--color-foreground));
+  --status-bad-text: color-mix(in srgb, var(--color-danger) 65%, var(--color-foreground));
+  --divider: rgba(var(--ink-r), var(--ink-g), var(--ink-b), 0.08);
 }
 
 /* Page d'accueil : tokens propres (l'émeraude de la marque reste fixe quel
