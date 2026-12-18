@@ -101,7 +101,7 @@ export function LandingSocialProof() {
   return (
     <>
       {/* Comparison */}
-      <GlassSection id="comparaison" background="linear-gradient(160deg, #EAF0FA 0%, #E1EBF8 100%)">
+      <GlassSection id="comparaison" background="var(--lp-bg-sky-alt)">
         <Reveal className="text-center mb-14 relative z-10">
           <h2 className="font-headings font-semibold text-foreground" style={{ fontSize: "36px" }}>
             Pourquoi choisir Iwadu Cash ?
@@ -110,14 +110,14 @@ export function LandingSocialProof() {
 
         <div className="flex flex-col sm:flex-row gap-6 max-w-2xl mx-auto relative z-10">
           <Reveal className="flex-1">
-            <div className="rounded-2xl overflow-hidden transition-transform duration-300 hover:-translate-y-1" style={{ boxShadow: "0 8px 32px rgba(120,120,180,0.09)" }}>
+            <div className="rounded-2xl overflow-hidden transition-transform duration-300 hover:-translate-y-1" style={{ boxShadow: "0 8px 32px rgba(var(--lp-shadow-rgb), 0.09)" }}>
               <div className="px-6 py-4 text-center" style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.18)", borderRadius: "16px 16px 0 0" }}>
-                <p className="text-sm font-semibold" style={{ color: "#EF4444" }}>Sans Iwadu Cash</p>
+                <p className="text-sm font-semibold" style={{ color: "var(--lp-danger)" }}>Sans Iwadu Cash</p>
               </div>
-              <div className="p-6 flex flex-col gap-3" style={{ background: "rgba(255,255,255,0.6)", backdropFilter: "blur(32px)", border: "1px solid rgba(239,68,68,0.12)", borderTop: "none", borderRadius: "0 0 16px 16px" }}>
+              <div className="p-6 flex flex-col gap-3" style={{ background: "rgba(var(--lp-surface-rgb), 0.6)", backdropFilter: "blur(32px)", border: "1px solid rgba(239,68,68,0.12)", borderTop: "none", borderRadius: "0 0 16px 16px" }}>
                 {["Excel", "Calculs manuels", "Factures oubliées", "Vision floue", "Stress"].map((v) => (
                   <div key={v} className="flex items-center gap-3">
-                    <Icon i="x" size={14} style={{ color: "#EF4444" }} />
+                    <Icon i="x" size={14} style={{ color: "var(--lp-danger)" }} />
                     <p className="text-sm text-foreground" style={{ opacity: 0.65 }}>{v}</p>
                   </div>
                 ))}
@@ -128,12 +128,12 @@ export function LandingSocialProof() {
           <Reveal className="flex-1" delay={120}>
             <div className="rounded-2xl overflow-hidden transition-transform duration-300 hover:-translate-y-1" style={{ boxShadow: "0 8px 32px rgba(16,185,129,0.12)" }}>
               <div className="px-6 py-4 text-center" style={{ background: "rgba(16,185,129,0.15)", border: "1px solid rgba(16,185,129,0.28)", borderRadius: "16px 16px 0 0" }}>
-                <p className="text-sm font-semibold" style={{ color: "#10B981" }}>Avec Iwadu Cash ✨</p>
+                <p className="text-sm font-semibold" style={{ color: "var(--lp-accent)" }}>Avec Iwadu Cash ✨</p>
               </div>
-              <div className="p-6 flex flex-col gap-3" style={{ background: "rgba(255,255,255,0.6)", backdropFilter: "blur(32px)", border: "1px solid rgba(16,185,129,0.18)", borderTop: "none", borderRadius: "0 0 16px 16px" }}>
+              <div className="p-6 flex flex-col gap-3" style={{ background: "rgba(var(--lp-surface-rgb), 0.6)", backdropFilter: "blur(32px)", border: "1px solid rgba(16,185,129,0.18)", borderTop: "none", borderRadius: "0 0 16px 16px" }}>
                 {["Rappels automatiques", "Calculs en temps réel", "Suggestions d'épargne", "Tableau de bord clair", "Contrôle total"].map((v) => (
                   <div key={v} className="flex items-center gap-3">
-                    <Icon i="check" size={14} style={{ color: "#10B981" }} />
+                    <Icon i="check" size={14} style={{ color: "var(--lp-accent)" }} />
                     <p className="text-sm font-medium text-foreground">{v}</p>
                   </div>
                 ))}
@@ -180,7 +180,7 @@ export function LandingSocialProof() {
                   style={{
                     background: plan.featured
                       ? "linear-gradient(160deg, #0F2D22 0%, #0B1F2E 100%)"
-                      : "rgba(255,255,255,0.96)",
+                      : "rgba(var(--lp-surface-rgb), 0.96)",
                     backdropFilter: "blur(40px)",
                     border: plan.featured ? "2px solid #34D399" : "1px solid rgba(16,185,129,0.3)",
                     boxShadow: plan.featured
@@ -301,9 +301,9 @@ export function LandingSocialProof() {
       {/* Beta invite — IC-016 : pas de témoignage tant qu'aucun retour vérifiable
           et autorisé n'a été recueilli. Masquée pendant la phase de test (doublon). */}
       {showPricing && (
-      <GlassSection id="temoignages" background="linear-gradient(160deg, #FFFFFF 0%, #F5F7FB 100%)">
+      <GlassSection id="temoignages" background="var(--lp-bg-paper-alt)">
         <Reveal className="text-center relative z-10 max-w-xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-5" style={{ background: "rgba(59,130,246,0.1)", border: "1px solid rgba(59,130,246,0.22)", color: "#3B82F6" }}>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-5" style={{ background: "rgba(59,130,246,0.1)", border: "1px solid rgba(59,130,246,0.22)", color: "var(--lp-info)" }}>
             Bêta privée
           </div>
           <h2 className="font-headings font-semibold text-foreground mb-4" style={{ fontSize: "36px" }}>
@@ -319,7 +319,7 @@ export function LandingSocialProof() {
       )}
 
       {/* For Who */}
-      <GlassSection id="pour-qui" background="linear-gradient(145deg, #F1F8F4 0%, #E7F2EC 100%)">
+      <GlassSection id="pour-qui" background="var(--lp-bg-sage)">
         <Reveal className="text-center mb-14 relative z-10">
           <h2 className="font-headings font-semibold text-foreground" style={{ fontSize: "36px" }}>
             Pour qui ?
@@ -331,13 +331,13 @@ export function LandingSocialProof() {
               <div
                 className="flex items-center gap-3 px-6 py-4 rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
                 style={{
-                  background: "rgba(255,255,255,0.6)",
+                  background: "rgba(var(--lp-surface-rgb), 0.6)",
                   backdropFilter: "blur(32px)",
-                  border: "1px solid rgba(255,255,255,0.8)",
-                  boxShadow: "0 4px 16px rgba(120,120,180,0.07)",
+                  border: "1px solid rgba(var(--lp-edge-rgb), calc(0.8 * var(--lp-edge-k)))",
+                  boxShadow: "0 4px 16px rgba(var(--lp-shadow-rgb), 0.07)",
                 }}
               >
-                <Icon i={w.icon} size={18} style={{ color: "#10B981" }} />
+                <Icon i={w.icon} size={18} style={{ color: "var(--lp-accent)" }} />
                 <span className="text-sm font-medium text-foreground">{w.label}</span>
               </div>
             </Reveal>
@@ -346,7 +346,7 @@ export function LandingSocialProof() {
       </GlassSection>
 
       {/* FAQ */}
-      <GlassSection id="faq" background="linear-gradient(160deg, #EAF0FA 0%, #E1EBF8 100%)">
+      <GlassSection id="faq" background="var(--lp-bg-sky-alt)">
         <Reveal className="text-center mb-14 relative z-10">
           <h2 className="font-headings font-semibold text-foreground" style={{ fontSize: "36px" }}>
             Questions fréquentes
@@ -361,20 +361,20 @@ export function LandingSocialProof() {
               <details
                 className="group rounded-2xl transition-all duration-300 hover:-translate-y-0.5"
                 style={{
-                  background: "rgba(255,255,255,0.6)",
+                  background: "rgba(var(--lp-surface-rgb), 0.6)",
                   backdropFilter: "blur(32px)",
-                  border: "1px solid rgba(255,255,255,0.8)",
-                  boxShadow: "0 4px 16px rgba(120,120,180,0.07)",
+                  border: "1px solid rgba(var(--lp-edge-rgb), calc(0.8 * var(--lp-edge-k)))",
+                  boxShadow: "0 4px 16px rgba(var(--lp-shadow-rgb), 0.07)",
                 }}
               >
                 <summary className="flex items-center justify-between gap-4 p-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                   <span className="text-sm font-semibold text-foreground">
-                    <span style={{ color: "#10B981" }}>Q. </span>{f.q}
+                    <span style={{ color: "var(--lp-accent)" }}>Q. </span>{f.q}
                   </span>
                   <span
                     aria-hidden="true"
                     className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-lg font-semibold leading-none"
-                    style={{ background: "rgba(16,185,129,0.12)", color: "#10B981" }}
+                    style={{ background: "rgba(16,185,129,0.12)", color: "var(--lp-accent)" }}
                   >
                     <span className="group-open:hidden">+</span>
                     <span className="hidden group-open:inline">−</span>
@@ -390,7 +390,7 @@ export function LandingSocialProof() {
       {/* Final CTA */}
       <div
         className="relative overflow-hidden px-8 md:px-16 py-28 text-center"
-        style={{ background: "linear-gradient(145deg, #EEF0F5 0%, #E8EBF2 40%, #EBF0EC 100%)" }}
+        style={{ background: "var(--lp-bg-hero)" }}
       >
         <div
           className="absolute pointer-events-none animate-blob"
@@ -398,15 +398,15 @@ export function LandingSocialProof() {
         />
 
         <Reveal className="relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-6" style={{ background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.28)", color: "#10B981" }}>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-6" style={{ background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.28)", color: "var(--lp-accent)" }}>
             Commencez maintenant
           </div>
           <h2 className="font-headings font-semibold text-foreground mb-6" style={{ fontSize: "44px", lineHeight: 1.1 }}>
             Votre avenir financier
             <br />
-            <span style={{ color: "#10B981" }}>commence aujourd&apos;hui.</span>
+            <span style={{ color: "var(--lp-accent)" }}>commence aujourd&apos;hui.</span>
           </h2>
-          <p className="text-lg leading-relaxed mb-12 mx-auto" style={{ color: "rgba(10,20,40,0.58)", maxWidth: "540px" }}>
+          <p className="text-lg leading-relaxed mb-12 mx-auto" style={{ color: "rgba(var(--lp-ink-rgb), 0.58)", maxWidth: "540px" }}>
             Arrêtez de subir vos finances. Commencez à les piloter avec un système conçu pour vous aider à
             économiser, investir et atteindre vos objectifs.
           </p>
@@ -421,7 +421,7 @@ export function LandingSocialProof() {
             <Link
               to="/login"
               className="px-8 py-4 rounded-xl text-sm font-semibold text-foreground transition-transform duration-200 hover:scale-105 active:scale-95"
-              style={{ background: "rgba(255,255,255,0.65)", backdropFilter: "blur(20px)", border: "1px solid rgba(255,255,255,0.85)", boxShadow: "0 4px 16px rgba(120,120,180,0.1)" }}
+              style={{ background: "rgba(var(--lp-surface-rgb), 0.65)", backdropFilter: "blur(20px)", border: "1px solid rgba(var(--lp-edge-rgb), calc(0.85 * var(--lp-edge-k)))", boxShadow: "0 4px 16px rgba(var(--lp-shadow-rgb), 0.1)" }}
             >
               J&apos;ai déjà un compte
             </Link>
@@ -432,7 +432,7 @@ export function LandingSocialProof() {
       {/* Footer */}
       <div
         className="px-8 md:px-16 py-12"
-        style={{ background: "rgba(255,255,255,0.72)", backdropFilter: "blur(20px)", borderTop: "1px solid rgba(0,0,0,0.07)" }}
+        style={{ background: "rgba(var(--lp-surface-rgb), 0.72)", backdropFilter: "blur(20px)", borderTop: "1px solid rgba(var(--lp-line-rgb), 0.07)" }}
       >
         <div className="flex flex-col md:flex-row justify-between items-start gap-10 mb-10">
           <div>
@@ -466,7 +466,7 @@ export function LandingSocialProof() {
               },
             ].map((col) => (
               <div key={col.title}>
-                <p className="text-xs font-semibold uppercase tracking-widest mb-4" style={{ color: "#10B981" }}>{col.title}</p>
+                <p className="text-xs font-semibold uppercase tracking-widest mb-4" style={{ color: "var(--lp-accent)" }}>{col.title}</p>
                 <div className="flex flex-col gap-2">
                   {col.links.map((link) =>
                     link.href.startsWith("#") ? (
@@ -484,7 +484,7 @@ export function LandingSocialProof() {
             ))}
           </div>
         </div>
-        <div className="pt-6" style={{ borderTop: "1px solid rgba(0,0,0,0.07)" }}>
+        <div className="pt-6" style={{ borderTop: "1px solid rgba(var(--lp-line-rgb), 0.07)" }}>
           <p className="text-xs text-muted-foreground">© 2026 Iwadu Cash. Tous droits réservés.</p>
         </div>
       </div>

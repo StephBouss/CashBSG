@@ -15,7 +15,7 @@ export function LandingHero() {
   return (
     <div
       className="relative overflow-hidden"
-      style={{ background: "linear-gradient(145deg, #EEF0F5 0%, #E8EBF2 40%, #EBF0EC 100%)" }}
+      style={{ background: "var(--lp-bg-hero)" }}
     >
       <GlassBackdrop />
       {/* Voile clair sous la colonne de texte : calme les reflets du fond pour
@@ -24,12 +24,12 @@ export function LandingHero() {
       <div
         aria-hidden="true"
         className="absolute inset-0 z-0 pointer-events-none md:hidden"
-        style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 85%)" }}
+        style={{ background: "linear-gradient(180deg, rgba(var(--lp-surface-rgb), 0.72) 0%, rgba(var(--lp-surface-rgb), 0.55) 50%, rgba(var(--lp-surface-rgb), 0) 85%)" }}
       />
       <div
         aria-hidden="true"
         className="absolute inset-0 z-0 pointer-events-none hidden md:block"
-        style={{ background: "linear-gradient(90deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.55) 40%, rgba(255,255,255,0) 68%)" }}
+        style={{ background: "linear-gradient(90deg, rgba(var(--lp-surface-rgb), 0.75) 0%, rgba(var(--lp-surface-rgb), 0.55) 40%, rgba(var(--lp-surface-rgb), 0) 68%)" }}
       />
       <div
         className="absolute pointer-events-none animate-blob"
@@ -47,10 +47,10 @@ export function LandingHero() {
             <div
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium mb-8 self-start"
               style={{
-                background: "rgba(255,255,255,0.85)",
+                background: "rgba(var(--lp-surface-rgb), 0.85)",
                 backdropFilter: "blur(20px)",
                 border: "1px solid rgba(16,185,129,0.35)",
-                color: "#047857",
+                color: "var(--lp-accent-deep)",
                 boxShadow: "0 2px 12px rgba(16,185,129,0.1)",
               }}
             >
@@ -60,12 +60,12 @@ export function LandingHero() {
 
           <Reveal delay={80}>
             <h1 className="font-headings font-semibold leading-tight mb-6 text-foreground" style={{ fontSize: "48px", lineHeight: 1.1 }}>
-              Reprenez le contrôle de chaque <span style={{ color: "#059669" }}>FCFA</span> que vous gagnez.
+              Reprenez le contrôle de chaque <span style={{ color: "var(--lp-accent-strong)" }}>FCFA</span> que vous gagnez.
             </h1>
           </Reveal>
 
           <Reveal delay={160}>
-            <p className="mb-10 leading-relaxed" style={{ fontSize: "17px", color: "rgba(10,20,40,0.8)" }}>
+            <p className="mb-10 leading-relaxed" style={{ fontSize: "17px", color: "rgba(var(--lp-ink-rgb), 0.8)" }}>
               Iwadu Cash centralise vos revenus, dépenses, épargne et investissements dans une seule
               application intelligente. Suivez votre argent en temps réel et atteignez vos objectifs plus
               rapidement.
@@ -84,9 +84,9 @@ export function LandingHero() {
               <a
                 href="#fonctionnalites"
                 className="flex items-center gap-2 px-7 py-4 rounded-xl text-sm font-semibold text-foreground transition-transform duration-200 hover:scale-105 active:scale-95"
-                style={{ background: "rgba(255,255,255,0.65)", backdropFilter: "blur(20px)", border: "1px solid rgba(255,255,255,0.85)", boxShadow: "0 4px 16px rgba(120,120,180,0.1)" }}
+                style={{ background: "rgba(var(--lp-surface-rgb), 0.65)", backdropFilter: "blur(20px)", border: "1px solid rgba(var(--lp-edge-rgb), calc(0.85 * var(--lp-edge-k)))", boxShadow: "0 4px 16px rgba(var(--lp-shadow-rgb), 0.1)" }}
               >
-                <Icon i="play-circle" size={16} style={{ color: "#10B981" }} />
+                <Icon i="play-circle" size={16} style={{ color: "var(--lp-accent)" }} />
                 Voir une démo
               </a>
             </div>
@@ -95,8 +95,8 @@ export function LandingHero() {
           <Reveal delay={320}>
             <div className="flex flex-wrap items-center gap-6">
               {trustItems.map((item) => (
-                <div key={item.label} className="flex items-center gap-1.5 text-xs font-medium" style={{ color: "rgba(10,20,40,0.72)" }}>
-                  <Icon i={item.icon} size={13} style={{ color: "#059669" }} />
+                <div key={item.label} className="flex items-center gap-1.5 text-xs font-medium" style={{ color: "rgba(var(--lp-ink-rgb), 0.72)" }}>
+                  <Icon i={item.icon} size={13} style={{ color: "var(--lp-accent-strong)" }} />
                   {item.label}
                 </div>
               ))}
@@ -109,12 +109,12 @@ export function LandingHero() {
             className="rounded-2xl overflow-hidden w-full animate-hero-float"
             style={{
               maxWidth: "560px",
-              boxShadow: "0 40px 100px rgba(120,120,180,0.18), 0 8px 32px rgba(16,185,129,0.1)",
-              border: "1px solid rgba(255,255,255,0.8)",
+              boxShadow: "0 40px 100px rgba(var(--lp-shadow-rgb), 0.18), 0 8px 32px rgba(16,185,129,0.1)",
+              border: "1px solid rgba(var(--lp-edge-rgb), calc(0.8 * var(--lp-edge-k)))",
               background: "#EEF0F5",
             }}
           >
-            <div className="flex items-center gap-1.5 px-4 py-2.5" style={{ background: "rgba(255,255,255,0.7)" }}>
+            <div className="flex items-center gap-1.5 px-4 py-2.5" style={{ background: "rgba(var(--lp-surface-rgb), 0.7)" }}>
               <span className="w-2.5 h-2.5 rounded-full" style={{ background: "#EF4444" }} />
               <span className="w-2.5 h-2.5 rounded-full" style={{ background: "#F59E0B" }} />
               <span className="w-2.5 h-2.5 rounded-full" style={{ background: "#10B981" }} />

@@ -24,7 +24,7 @@ export function LandingPromise() {
       <div
         id="promesse"
         className="relative overflow-hidden px-8 md:px-16 py-24"
-        style={{ background: "linear-gradient(150deg, #E8F5EF 0%, #DDF0E6 100%)" }}
+        style={{ background: "var(--lp-bg-mint)" }}
       >
         <div
           className="absolute pointer-events-none animate-blob"
@@ -35,14 +35,14 @@ export function LandingPromise() {
           <Reveal style={{ maxWidth: "440px", flexShrink: 0 }}>
             <div
               className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-6"
-              style={{ background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.25)", color: "#10B981" }}
+              style={{ background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.25)", color: "var(--lp-accent)" }}
             >
               La promesse
             </div>
             <h2 className="font-headings font-semibold text-foreground mb-6" style={{ fontSize: "36px", lineHeight: 1.2 }}>
               Iwadu Cash transforme votre façon de gérer votre argent.
             </h2>
-            <p className="text-base mb-10 leading-relaxed" style={{ color: "rgba(10,20,40,0.58)" }}>
+            <p className="text-base mb-10 leading-relaxed" style={{ color: "rgba(var(--lp-ink-rgb), 0.58)" }}>
               En quelques minutes, vous avez une vision complète et sereine de votre situation financière.
             </p>
             <Link
@@ -60,17 +60,17 @@ export function LandingPromise() {
                 <div
                   className="p-6 rounded-2xl flex flex-col items-start gap-3 transition-all duration-300 hover:-translate-y-1"
                   style={{
-                    background: "rgba(255,255,255,0.6)",
+                    background: "rgba(var(--lp-surface-rgb), 0.6)",
                     backdropFilter: "blur(32px)",
-                    border: "1px solid rgba(255,255,255,0.8)",
-                    boxShadow: "0 8px 32px rgba(120,120,180,0.08)",
+                    border: "1px solid rgba(var(--lp-edge-rgb), calc(0.8 * var(--lp-edge-k)))",
+                    boxShadow: "0 8px 32px rgba(var(--lp-shadow-rgb), 0.08)",
                   }}
                 >
                   <div
                     className="w-10 h-10 rounded-xl flex items-center justify-center"
                     style={{ background: "linear-gradient(135deg, rgba(16,185,129,0.15), rgba(59,130,246,0.15))", border: "1px solid rgba(16,185,129,0.2)" }}
                   >
-                    <Icon i={h.icon} size={18} style={{ color: "#10B981" }} />
+                    <Icon i={h.icon} size={18} style={{ color: "var(--lp-accent)" }} />
                   </div>
                   <p className="text-sm font-semibold text-foreground">{h.label}</p>
                 </div>
@@ -84,7 +84,7 @@ export function LandingPromise() {
       <div
         id="comment-ca-marche"
         className="relative overflow-hidden px-8 md:px-16 py-24"
-        style={{ background: "linear-gradient(160deg, #EAF0FA 0%, #DFE9F7 100%)" }}
+        style={{ background: "var(--lp-bg-sky)" }}
       >
         <div
           className="absolute pointer-events-none animate-blob-slow"
@@ -94,7 +94,7 @@ export function LandingPromise() {
         <Reveal className="text-center mb-16 relative z-10">
           <div
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest mb-5"
-            style={{ background: "rgba(59,130,246,0.1)", border: "1px solid rgba(59,130,246,0.22)", color: "#3B82F6" }}
+            style={{ background: "rgba(59,130,246,0.1)", border: "1px solid rgba(59,130,246,0.22)", color: "var(--lp-info)" }}
           >
             Simple à utiliser
           </div>
@@ -117,7 +117,7 @@ export function LandingPromise() {
                 <div style={{ flex: 1, height: "1px", background: i === steps.length - 1 ? "transparent" : "rgba(16,185,129,0.25)" }} />
               </div>
               <h3 className="text-sm font-semibold text-foreground mb-2">{s.title}</h3>
-              <p className="text-xs leading-relaxed" style={{ color: "rgba(10,20,40,0.5)" }}>{s.desc}</p>
+              <p className="text-xs leading-relaxed" style={{ color: "rgba(var(--lp-ink-rgb), 0.5)" }}>{s.desc}</p>
             </Reveal>
           ))}
         </div>

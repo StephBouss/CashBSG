@@ -77,6 +77,33 @@
   --accent-text: color-mix(in srgb, var(--color-primary-dark) 85%, #000);
 }
 
+/* Page d'accueil : tokens propres (l'émeraude de la marque reste fixe quel
+   que soit le thème). Valeurs claires = rendu historique de la landing ; les
+   thèmes sombres les surchargent plus bas. Les triplets s'utilisent dans
+   rgba(var(--lp-…-rgb), alpha) pour garder les opacités d'origine. */
+:root {
+  --lp-surface-rgb: 255, 255, 255;
+  --lp-edge-rgb: 255, 255, 255;
+  --lp-edge-k: 1;
+  --lp-ink-rgb: 10, 20, 40;
+  --lp-shadow-rgb: 120, 120, 180;
+  --lp-line-rgb: 0, 0, 0;
+  --lp-nav-rgb: 238, 240, 245;
+  --lp-accent: #10b981;
+  --lp-accent-strong: #059669;
+  --lp-accent-deep: #047857;
+  --lp-danger: #ef4444;
+  --lp-info: #3b82f6;
+  --lp-bg-hero: linear-gradient(145deg, #eef0f5 0%, #e8ebf2 40%, #ebf0ec 100%);
+  --lp-bg-pain: linear-gradient(160deg, #fbeeee 0%, #f5e4e4 100%);
+  --lp-bg-mint: linear-gradient(150deg, #e8f5ef 0%, #ddf0e6 100%);
+  --lp-bg-sage: linear-gradient(145deg, #f1f8f4 0%, #e7f2ec 100%);
+  --lp-bg-sky: linear-gradient(160deg, #eaf0fa 0%, #dfe9f7 100%);
+  --lp-bg-sky-alt: linear-gradient(160deg, #eaf0fa 0%, #e1ebf8 100%);
+  --lp-bg-paper: linear-gradient(160deg, #ffffff 0%, #f6f8fb 100%);
+  --lp-bg-paper-alt: linear-gradient(160deg, #ffffff 0%, #f5f7fb 100%);
+}
+
 /* Vert nuit */
 [data-theme="vert-nuit"] {
   --page-gradient: linear-gradient(145deg, #0b1f1a 0%, #0e2620 45%, #0a1d17 100%);
@@ -186,6 +213,55 @@
     color-mix(in srgb, var(--color-primary-dark) 50%, #000)
   );
 }
+
+
+
+/* Page d'accueil en thème sombre : verre plus clair que le fond pour que
+   les cartes se détachent, bordures blanches très légères, ombres noires,
+   verts éclaircis (#047857 / #059669 illisibles sur fond nuit), et sections
+   teintées à partir du fond du thème pour garder leur alternance. */
+[data-theme="vert-nuit"],
+[data-theme="gris-nuit"],
+[data-theme="violet-nuit"] {
+  --lp-edge-k: 0.14;
+  --lp-ink-rgb: var(--ink-r), var(--ink-g), var(--ink-b);
+  --lp-shadow-rgb: 0, 0, 0;
+  --lp-line-rgb: 255, 255, 255;
+  --lp-accent: #34d399;
+  --lp-accent-strong: #34d399;
+  --lp-accent-deep: #6ee7b7;
+  --lp-danger: #f87171;
+  --lp-info: #60a5fa;
+  --lp-bg-hero: var(--page-gradient);
+  --lp-bg-pain: linear-gradient(160deg, color-mix(in srgb, #ef4444 11%, var(--color-background)) 0%, color-mix(in srgb, #ef4444 7%, var(--color-background)) 100%);
+  --lp-bg-mint: linear-gradient(160deg, color-mix(in srgb, #10b981 12%, var(--color-background)) 0%, color-mix(in srgb, #10b981 8%, var(--color-background)) 100%);
+  --lp-bg-sage: linear-gradient(160deg, color-mix(in srgb, #10b981 7%, var(--color-background)) 0%, color-mix(in srgb, #10b981 4%, var(--color-background)) 100%);
+  --lp-bg-sky: linear-gradient(160deg, color-mix(in srgb, #3b82f6 12%, var(--color-background)) 0%, color-mix(in srgb, #3b82f6 8%, var(--color-background)) 100%);
+  --lp-bg-sky-alt: linear-gradient(160deg, color-mix(in srgb, #3b82f6 12%, var(--color-background)) 0%, color-mix(in srgb, #3b82f6 8%, var(--color-background)) 100%);
+  --lp-bg-paper: linear-gradient(160deg, color-mix(in srgb, #ffffff 3%, var(--color-background)) 0%, color-mix(in srgb, #ffffff 1%, var(--color-background)) 100%);
+  --lp-bg-paper-alt: linear-gradient(160deg, color-mix(in srgb, #ffffff 3%, var(--color-background)) 0%, color-mix(in srgb, #ffffff 1%, var(--color-background)) 100%);
+}
+[data-theme="vert-nuit"] {
+  --lp-surface-rgb: 28, 56, 47;
+  --lp-nav-rgb: 14, 38, 32;
+}
+[data-theme="gris-nuit"] {
+  --lp-surface-rgb: 42, 44, 52;
+  --lp-nav-rgb: 28, 29, 34;
+}
+[data-theme="violet-nuit"] {
+  --lp-surface-rgb: 48, 38, 76;
+  --lp-nav-rgb: 25, 15, 46;
+}
+
+/* Logo de la page d'accueil : variante au texte clair en thème sombre */
+.lp-logo-dark { display: none; }
+[data-theme="vert-nuit"] .lp-logo-light,
+[data-theme="gris-nuit"] .lp-logo-light,
+[data-theme="violet-nuit"] .lp-logo-light { display: none; }
+[data-theme="vert-nuit"] .lp-logo-dark,
+[data-theme="gris-nuit"] .lp-logo-dark,
+[data-theme="violet-nuit"] .lp-logo-dark { display: block; }
 
 @layer base {
   html {
