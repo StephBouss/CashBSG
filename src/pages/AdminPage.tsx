@@ -12,12 +12,20 @@ import { AdminClientDetail } from "@/components/admin/AdminClientDetail";
 import { AdminAiCosts } from "@/components/admin/AdminAiCosts";
 import { AdminBetaFeedback } from "@/components/admin/AdminBetaFeedback";
 import { PLAN_LABELS } from "@/lib/plan";
+import {
+  REVENUE_COLOR,
+  SubscriptionRevenueCard,
+  SubscriptionRevenueDetail,
+} from "@/components/admin/AdminSubscriptionRevenue";
+import { useSubscriptionRevenue } from "@/hooks/useSubscriptionRevenue";
 
 // Tableau de pilotage chargé à la demande : ses graphiques SVG et calculs ne
 // pèsent pas sur le reste de la page Admin.
 const AdminPilotage = lazy(() => import("@/components/admin/pilotage/AdminPilotage"));
 
-type ActiveModal = AccountsDetailMode | BreakdownMode | "objectifs" | null;
+type ActiveModal = AccountsDetailMode | BreakdownMode | "objectifs" | "abonnements" | null;
+
+const NO_USERS: AdminUserRow[] = [];
 
 const BREAKDOWN_MODALS: Record<BreakdownMode, { icon: string; color: string; title: string; subtitle: string }> = {
   devise: { icon: "globe", color: "var(--color-secondary)", title: "Répartition par devise", subtitle: "Comptes, activité et montants du mois pour chaque devise" },
@@ -111,6 +119,7 @@ export default function AdminPage() {
   const { data, isLoading, error } = useAdminDashboard();
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [clientId, setClientId] = useState<string | null>(null);
+  const subscriptionRevenue = useSubscriptionRevenue(data?.users ?? NO_USERS);
 
   return (
     <div>
@@ -168,7 +177,17 @@ export default function AdminPage() {
       {data && (
         <>
           {/* KPIs */}
-          <div id="vue-ensemble" className="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4 mb-6">
+          <div id="vue-ensemble" className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <button
+              type="button"
+              onClick={() => setActiveModal("abonnements")}
+              aria-label="Voir le détail du chiffre d'affaires des abonnements"
+              className="text-left col-span-2"
+            >
+              <GlassCard className="p-4 h-full transition-transform hover:-translate-y-0.5 hover:shadow-md cursor-pointer">
+                <SubscriptionRevenueCard {...subscriptionRevenue} />
+              </GlassCard>
+            </button>
             {[
               { icon: "users", label: "Comptes totaux", value: `${data.kpis.totalComptes}`, color: "var(--color-secondary)", modal: "comptes" as const },
               { icon: "trending-up", label: "Revenus agrégés (mois)", value: formatMontant(data.kpis.totalRevenusMois), color: "var(--color-primary)", modal: "revenus" as const },
@@ -200,13 +219,31 @@ export default function AdminPage() {
             ))}
           </div>
 
+          {activeModal === "abonnements" && (
+            <AdminDetailModal
+              icon="repeat"
+              color={REVENUE_COLOR}
+              title="Chiffre d'affaires des abonnements"
+              subtitle="MRR, ARR et détail par formule en cours"
+              onClose={() => setActiveModal(null)}
+            >
+              {subscriptionRevenue.revenue ? (
+                <SubscriptionRevenueDetail revenue={subscriptionRevenue.revenue} users={data.users} />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {subscriptionRevenue.error ? "Impossible de charger les paiements." : "Chargement…"}
+                </p>
+              )}
+            </AdminDetailModal>
+          )}
+
           {isBreakdown(activeModal) && (
             <AdminDetailModal {...BREAKDOWN_MODALS[activeModal]} onClose={() => setActiveModal(null)}>
               <AdminBreakdownDetail users={data.users} mode={activeModal} />
             </AdminDetailModal>
           )}
 
-          {activeModal && activeModal !== "objectifs" && !isBreakdown(activeModal) && (
+          {activeModal && activeModal !== "objectifs" && activeModal !== "abonnements" && !isBreakdown(activeModal) && (
             <AdminDetailModal
               icon={
                 activeModal === "comptes"

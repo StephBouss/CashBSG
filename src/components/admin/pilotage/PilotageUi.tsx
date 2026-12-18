@@ -1,5 +1,5 @@
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight, Info, Minus, type LucideIcon } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Info, Minus, type LucideIcon } from "lucide-react";
 import { useCountUp } from "@/hooks/useCountUp";
 import { TARGET_STATUS_LABELS, targetProgress, targetsStartLabel, type Variation } from "@/lib/adminKpis";
 import { STATUS_STYLE, tint, useMounted } from "./pilotageStyle";
@@ -248,6 +248,73 @@ export function KpiCard({
         </div>
       )}
     </PilotageCard>
+  );
+}
+
+/**
+ * Carte KPI compacte et cliquable : icône, libellé, valeur, une ligne de
+ * contexte et la variation. Le détail (définition, objectif, historique)
+ * s'ouvre dans une fenêtre au clic.
+ */
+export function CompactKpiCard({
+  id,
+  Icon,
+  color,
+  label,
+  value,
+  note,
+  noteTone,
+  variation,
+  sparkValues,
+  highlight = false,
+  onOpen,
+}: {
+  id?: string;
+  Icon: LucideIcon;
+  color: string;
+  label: string;
+  value: ReactNode;
+  note?: ReactNode;
+  noteTone?: "bad" | "warn";
+  variation?: ReactNode;
+  sparkValues?: (number | null)[];
+  highlight?: boolean;
+  onOpen: () => void;
+}) {
+  const noteColor = noteTone === "bad" ? "var(--status-bad-text)" : noteTone === "warn" ? "var(--status-warn-text)" : undefined;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`Voir le détail : ${label}`}
+      className="group text-left w-full h-full rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <PilotageCard
+        id={id}
+        highlight={highlight}
+        className="h-full p-4 flex flex-col gap-2 min-w-0 motion-safe:transition-transform motion-safe:duration-150 group-hover:-translate-y-0.5"
+      >
+        <div className="flex items-center gap-2.5">
+          <IconBadge Icon={Icon} color={color} />
+          <h3 className="flex-1 min-w-0 text-sm font-semibold text-foreground leading-tight">{label}</h3>
+          <ChevronRight size={16} className="text-muted-foreground group-hover:text-foreground flex-shrink-0" aria-hidden="true" />
+        </div>
+        <div className="flex items-end justify-between gap-3">
+          <div className="text-2xl font-semibold font-headings text-foreground leading-tight tabular-nums break-words min-w-0">{value}</div>
+          {sparkValues && sparkValues.length > 1 && (
+            <div className="w-20 flex-shrink-0">
+              <Sparkline values={sparkValues} color={color} label={`Évolution sur 6 mois : ${label}`} />
+            </div>
+          )}
+        </div>
+        {note && (
+          <p className={`text-xs leading-snug ${noteColor ? "font-medium" : "text-muted-foreground"}`} style={noteColor ? { color: noteColor } : undefined}>
+            {note}
+          </p>
+        )}
+        {variation && <div className="mt-auto">{variation}</div>}
+      </PilotageCard>
+    </button>
   );
 }
 
