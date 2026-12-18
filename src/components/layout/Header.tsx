@@ -65,7 +65,7 @@ export function Header({ onOpenMenu, showNotifications = true }: HeaderProps) {
         {/* Greeting */}
         <div className="min-w-0">
           <h2 className="text-base md:text-xl font-headings font-semibold text-foreground truncate">
-            {salutation} {firstName(profile?.nom, user?.email)} <span>👋</span>
+            {salutation} {firstName(profile?.prenom || profile?.nom, user?.email)} <span>👋</span>
           </h2>
           <p className="hidden sm:block text-sm text-muted-foreground mt-0.5 truncate">
             {capitalize(formattedDate)} · {formattedTime}

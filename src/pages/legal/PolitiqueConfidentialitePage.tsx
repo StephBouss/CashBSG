@@ -5,7 +5,7 @@ import {
   LEGAL_CONTACT_EMAIL,
   LEGAL_ENTITY,
   LEGAL_PROCESSORS,
-  LEGAL_UPDATED_AT,
+  PRIVACY_UPDATED_AT,
 } from "@/lib/legal";
 
 // Chaque point reprend un engagement détaillé plus bas dans la politique.
@@ -23,7 +23,7 @@ export default function PolitiqueConfidentialitePage() {
   return (
     <LegalLayout
       title="Politique de confidentialité"
-      updatedAt={LEGAL_UPDATED_AT}
+      updatedAt={PRIVACY_UPDATED_AT}
       icon="shield"
       intro="Ce que nous collectons, pourquoi, avec qui, et comment vous gardez la main sur vos données."
       highlights={HIGHLIGHTS}
@@ -45,9 +45,12 @@ export default function PolitiqueConfidentialitePage() {
       <LegalSection title="2. Données collectées">
         <ul className="list-disc list-inside flex flex-col gap-1">
           <li>
-            Données de compte : adresse email, mot de passe (stocké uniquement sous forme chiffrée), nom (saisi ou
-            transmis par Google en cas de connexion avec Google), numéro WhatsApp si vous le renseignez,
-            préférences (langue, devise, pays, fuseau horaire, thème).
+            Données de compte : adresse email, mot de passe (stocké uniquement sous forme chiffrée), prénom et nom
+            (saisis, ou transmis par Google en cas de connexion avec Google, puis modifiables), pays, numéro de
+            téléphone (WhatsApp de préférence), date et heure d&apos;acceptation des CGU et de la présente
+            politique, préférences (langue, devise, fuseau horaire, thème). En cas de connexion avec Google, la
+            photo de profil Google peut s&apos;afficher dans l&apos;application ; elle n&apos;est pas enregistrée
+            par Iwadu Cash.
           </li>
           <li>
             Données financières que vous saisissez : revenus, dépenses, catégories, objectifs, comptes
@@ -106,6 +109,14 @@ export default function PolitiqueConfidentialitePage() {
           de budget, rapports, rappels, assistant IA, gestion de votre formule), à en assurer la sécurité et à en
           corriger les anomalies. Elles ne sont ni vendues, ni louées, ni utilisées à des fins publicitaires ou de
           profilage commercial.
+        </p>
+        <p>
+          <strong>Prénom, nom, pays et téléphone.</strong> Votre prénom personnalise l&apos;application, votre pays
+          adapte l&apos;indicatif téléphonique et l&apos;affichage local, et votre numéro de téléphone sert
+          uniquement à vous envoyer des rappels d&apos;échéance et à vous assister lorsque vous nous sollicitez. Ce
+          numéro n&apos;est jamais partagé avec des tiers, jamais vendu et jamais utilisé à des fins publicitaires.
+          La date d&apos;acceptation des CGU est conservée comme preuve de votre accord. Ces informations sont
+          modifiables à tout moment dans « Paramètres » et supprimées avec votre compte.
         </p>
         <p>
           L&apos;assistant IA repose sur votre consentement exprès : il ne fonctionne qu&apos;après que vous avez coché

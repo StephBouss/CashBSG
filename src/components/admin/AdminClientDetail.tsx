@@ -14,6 +14,7 @@ import { accountAge, auditLabel, daysUntil, fromDateInput, toDateInput } from "@
 import { formatDate, formatDateTime, formatMontant } from "@/lib/formatters";
 import { PLAN_LABELS, PLAN_ORDER } from "@/lib/plan";
 import { COUNTRIES, CURRENCIES } from "@/lib/preferences";
+import { formatPhoneForDisplay, orderedCountries } from "@/lib/profileIdentity";
 
 const BORDER = "rgba(16,185,129,0.3)";
 const FIELD = "w-full rounded-lg border px-3 py-2 text-sm bg-transparent text-foreground";
@@ -102,7 +103,8 @@ function PlanSummary({ data }: { data: AdminClientData }) {
 function EditForm({ data, onDone }: { data: AdminClientData; onDone: () => void }) {
   const { profile } = data;
   const update = useUpdateAdminClient(profile.id);
-  const [nom, setNom] = useState(profile.nom ?? "");
+  const [prenom, setPrenom] = useState(profile.prenom ?? "");
+  const [nomFamille, setNomFamille] = useState(profile.nom_famille ?? "");
   const [pays, setPays] = useState(profile.pays ?? "");
   const [devise, setDevise] = useState(profile.devise);
   const [whatsapp, setWhatsapp] = useState(profile.whatsapp ?? "");
@@ -117,7 +119,7 @@ function EditForm({ data, onDone }: { data: AdminClientData; onDone: () => void 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     update.mutate(
-      { nom, pays, devise, whatsapp, plan, planExpiresAt: plan === "free" ? null : fromDateInput(expiry) },
+      { prenom, nomFamille, pays, devise, whatsapp, plan, planExpiresAt: plan === "free" ? null : fromDateInput(expiry) },
       { onSuccess: onDone },
     );
   };
@@ -125,18 +127,22 @@ function EditForm({ data, onDone }: { data: AdminClientData; onDone: () => void 
   return (
     <form onSubmit={submit} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <label className="text-xs text-muted-foreground">
-        Nom
-        <input value={nom} onChange={(e) => setNom(e.target.value)} maxLength={100} className={FIELD} style={{ borderColor: BORDER }} />
+        Prénom
+        <input value={prenom} onChange={(e) => setPrenom(e.target.value)} maxLength={60} autoComplete="off" className={FIELD} style={{ borderColor: BORDER }} />
       </label>
       <label className="text-xs text-muted-foreground">
-        WhatsApp (usage interne)
-        <input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} maxLength={30} inputMode="tel" className={FIELD} style={{ borderColor: BORDER }} />
+        Nom
+        <input value={nomFamille} onChange={(e) => setNomFamille(e.target.value)} maxLength={60} autoComplete="off" className={FIELD} style={{ borderColor: BORDER }} />
+      </label>
+      <label className="text-xs text-muted-foreground">
+        Téléphone (format international, ex. +241…)
+        <input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} maxLength={30} type="tel" inputMode="tel" className={FIELD} style={{ borderColor: BORDER }} />
       </label>
       <label className="text-xs text-muted-foreground">
         Pays
         <select value={pays} onChange={(e) => setPays(e.target.value)} className={FIELD} style={{ borderColor: BORDER }}>
           <option value="">Non renseigné</option>
-          {COUNTRIES.map((c) => (
+          {orderedCountries().map((c) => (
             <option key={c.code} value={c.code}>{c.flag} {c.label}</option>
           ))}
           {pays && !COUNTRIES.some((c) => c.code === pays) && <option value={pays}>{pays}</option>}
@@ -321,7 +327,8 @@ export function AdminClientDetail({ userId, onClose }: { userId: string; onClose
         ) : (
           <>
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Info label="Nom">{profile.nom || "Sans nom"}</Info>
+              <Info label="Prénom">{profile.prenom || "—"}</Info>
+              <Info label="Nom">{profile.nom_famille || (profile.prenom ? "—" : profile.nom || "Sans nom")}</Info>
               <Info label="Email">
                 {profile.email ?? "—"}
                 <span className="block text-xs text-muted-foreground">
@@ -330,7 +337,26 @@ export function AdminClientDetail({ userId, onClose }: { userId: string; onClose
               </Info>
               <Info label="Pays">{countryLabel(profile.pays)}</Info>
               <Info label="Devise">{profile.devise}</Info>
-              <Info label="WhatsApp (usage interne)">{profile.whatsapp || "—"}</Info>
+              <Info label="Téléphone (usage interne)">
+                {profile.whatsapp ? (
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="tabular-nums">{formatPhoneForDisplay(profile.whatsapp)}</span>
+                    <a
+                      href={`https://wa.me/${profile.whatsapp.replace(/[^0-9]/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-white"
+                      style={{ background: "#25D366" }}
+                    >
+                      <Icon i="message-circle" size={12} />
+                      WhatsApp
+                    </a>
+                  </span>
+                ) : (
+                  "—"
+                )}
+              </Info>
+              <Info label="CGU acceptées">{profile.terms_accepted_at ? formatDateTime(profile.terms_accepted_at) : "Pas encore"}</Info>
               <Info label="Parrainage">
                 {data.referral.referred_by ? `Parrainé par ${data.referral.referred_by}` : "Inscription directe"}
                 <span className="block text-xs text-muted-foreground">{data.referral.referrals} filleul(s)</span>

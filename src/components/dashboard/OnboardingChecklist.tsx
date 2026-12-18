@@ -49,7 +49,6 @@ export function OnboardingChecklist() {
     { key: "nom", label: "Ajoutez votre nom", done: status.hasName, to: "/app/parametres" },
     { key: "revenu", label: "Ajoutez un revenu", done: status.hasIncome, to: "/app/revenus" },
     { key: "depense", label: "Ajoutez une dépense", done: status.hasExpense, to: "/app/depenses" },
-    { key: "whatsapp", label: "Numéro WhatsApp", done: status.hasWhatsapp, to: "/app/parametres", optional: true },
   ];
 
   const pct = Math.round((status.requiredDone / status.requiredTotal) * 100);

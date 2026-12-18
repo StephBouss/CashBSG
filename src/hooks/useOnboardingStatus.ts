@@ -7,13 +7,12 @@ import { LIVE_QUERY_OPTIONS } from "@/lib/queryConfig";
 
 export interface OnboardingStatus {
   hasName: boolean;
-  hasWhatsapp: boolean;
   hasIncome: boolean;
   hasExpense: boolean;
   requiredDone: number;
   requiredTotal: number;
-  /** Conditionne le déblocage d'Iwadu : nom + un revenu + une dépense. Le
-   * numéro WhatsApp reste facultatif et n'entre pas dans ce calcul. */
+  /** Conditionne le déblocage d'Iwadu : prénom + un revenu + une dépense.
+   * Le téléphone est demandé par la popup « Complétez votre profil ». */
   isComplete: boolean;
   loading: boolean;
 }
@@ -59,15 +58,13 @@ export function useOnboardingStatus(): OnboardingStatus {
     };
   }, [user, queryClient, instanceId]);
 
-  const hasName = !!profile?.nom?.trim();
-  const hasWhatsapp = !!profile?.whatsapp?.trim();
+  const hasName = !!profile?.prenom?.trim();
   const hasIncome = (query.data?.incomeCount ?? 0) > 0;
   const hasExpense = (query.data?.expenseCount ?? 0) > 0;
   const requiredDone = [hasName, hasIncome, hasExpense].filter(Boolean).length;
 
   return {
     hasName,
-    hasWhatsapp,
     hasIncome,
     hasExpense,
     requiredDone,

@@ -4,6 +4,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useBetaTest } from "@/hooks/useBetaTest";
 import { useProfile } from "@/hooks/useProfile";
 import UpgradePage from "@/pages/UpgradePage";
+import { CompleteProfileModal } from "@/components/onboarding/CompleteProfileModal";
+import { missingProfileFields } from "@/lib/profileIdentity";
 import logoFull from "@/assets/logo-full.svg";
 
 /**
@@ -30,6 +32,8 @@ export default function ChoosePlanPage() {
         <img src={logoFull} alt="Iwadu Cash" className="mb-8 h-12 self-start" />
         <UpgradePage onboarding />
       </div>
+      {/* Profil incomplet : la popup passe avant le choix de formule. */}
+      {missingProfileFields(profile).length > 0 && <CompleteProfileModal profile={profile} />}
     </div>
   );
 }

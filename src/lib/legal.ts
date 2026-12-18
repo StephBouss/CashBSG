@@ -50,6 +50,8 @@ export const APDPVP_STATUS = {
 };
 
 export const LEGAL_UPDATED_AT = "17 décembre 2026";
+/** Politique de confidentialité : prénom, nom, pays, téléphone et date d'acceptation des CGU (18/12/2026). */
+export const PRIVACY_UPDATED_AT = "18 décembre 2026";
 
 /**
  * Prestataires techniques (sous-traitants). Identités relevées le 7 décembre
