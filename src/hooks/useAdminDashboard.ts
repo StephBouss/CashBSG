@@ -12,6 +12,8 @@ export interface AdminUserRow {
   nom: string | null;
   email: string | null;
   pays: string | null;
+  /** Téléphone (format international) ; absent tant que la fonction admin-dashboard n'est pas à jour. */
+  whatsapp?: string | null;
   devise: string;
   plan: AdminPlan;
   isAdmin: boolean;

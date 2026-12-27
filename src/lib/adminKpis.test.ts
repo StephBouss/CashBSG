@@ -19,6 +19,7 @@ import {
   sparkWindow,
   paymentSuccessRate,
   rateVariation,
+  personalizeMessage,
   relanceMessage,
   renewalRate,
   safeRate,
@@ -179,6 +180,12 @@ describe("relances", () => {
     expect(whatsappLink("00241 74 82 60 61", "a")).toBe("https://wa.me/24174826061?text=a");
     expect(whatsappLink("123", "a")).toBeNull();
     expect(whatsappLink(null, "a")).toBeNull();
+  });
+  it("personnalise le message libre par le prénom", () => {
+    expect(personalizeMessage("Bonjour {prénom}, ici Iwadu. ", "Awa Ndong")).toBe("Bonjour Awa, ici Iwadu.");
+    expect(personalizeMessage("Bonjour {prénom}, ici Iwadu.", null)).toBe("Bonjour, ici Iwadu.");
+    expect(personalizeMessage("{prénom} ! Merci {prénom}", "Bio")).toBe("Bio ! Merci Bio");
+    expect(personalizeMessage("Message sans repère", "Awa")).toBe("Message sans repère");
   });
 });
 
