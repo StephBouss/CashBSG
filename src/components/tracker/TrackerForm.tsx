@@ -14,7 +14,7 @@ import { buttonStyle } from "@/lib/ui/button";
 const schema = z.object({
   nom: z.string().min(1, "Le nom de la dépense est requis"),
   categoryId: z.string().min(1, "La catégorie est requise"),
-  montant: z.coerce.number().positive("Le coût doit être positif"),
+  montant: z.coerce.number({ error: "Saisissez un coût." }).positive("Le coût doit être positif"),
 });
 
 // z.coerce : l'entrée du formulaire (texte saisi) diffère de la sortie validée.
@@ -111,7 +111,7 @@ export function TrackerForm({ categories, onCreated, limitReached, limit }: Trac
               id="tracker-category"
               {...register("categoryId")}
               defaultValue=""
-              className="flex-1 bg-transparent outline-none text-foreground min-w-0"
+              className="appearance-none cursor-pointer flex-1 bg-transparent outline-none text-foreground min-w-0"
             >
               <option value="" disabled>
                 Sélectionner

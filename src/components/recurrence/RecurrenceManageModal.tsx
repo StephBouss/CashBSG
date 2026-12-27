@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/ui/Icon";
@@ -100,7 +101,7 @@ export function RecurrenceManageModal({ template, categories, onClose, onChanged
     }
   };
 
-  return (
+  return createPortal(
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- fond de fermeture au clic, équivalent clavier via Échap (useEscapeKey) et le bouton "x"
     <div
       className="fixed inset-0 flex items-center justify-center z-50 p-4"
@@ -322,6 +323,7 @@ export function RecurrenceManageModal({ template, categories, onClose, onChanged
           </p>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

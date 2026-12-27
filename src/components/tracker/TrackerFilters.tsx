@@ -51,7 +51,7 @@ export function TrackerFilters({
         <select
           value={categoryFilter}
           onChange={(e) => onCategoryFilterChange(e.target.value)}
-          className="flex-1 bg-transparent outline-none text-foreground min-w-0"
+          className="appearance-none cursor-pointer flex-1 bg-transparent outline-none text-foreground min-w-0"
         >
           <option value="">Toutes catégories</option>
           {depenseCategories.map((c) => (

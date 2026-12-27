@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { AmountInput } from "@/components/ui/AmountInput";
@@ -62,7 +63,7 @@ export function ContributeToGoalModal({ goal, reconcile, onClose, onCreated }: C
     }
   };
 
-  return (
+  return createPortal(
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- fond de fermeture au clic, équivalent clavier via Échap (useEscapeKey) et le bouton "x" ci-dessous
     <div
       className="fixed inset-0 flex items-center justify-center z-50 p-4"
@@ -70,7 +71,10 @@ export function ContributeToGoalModal({ goal, reconcile, onClose, onCreated }: C
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className="w-full max-w-sm p-6 rounded-lg relative"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="contribute-goal-title"
+        className="w-full max-w-sm p-6 rounded-lg relative max-h-[calc(100dvh-2rem)] overflow-y-auto"
         style={{
           background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.95)",
           backdropFilter: "blur(40px)",
@@ -88,7 +92,7 @@ export function ContributeToGoalModal({ goal, reconcile, onClose, onCreated }: C
           <Icon i="x" size={16} />
         </button>
 
-        <h2 className="text-xl font-headings font-semibold text-foreground mb-1">
+        <h2 id="contribute-goal-title" className="text-xl font-headings font-semibold text-foreground mb-1">
           {reconcile ? "Rattacher à un compte" : "Contribuer à l'objectif"}
         </h2>
         <p className="text-sm text-muted-foreground mb-6">{goal.label}</p>
@@ -113,7 +117,7 @@ export function ContributeToGoalModal({ goal, reconcile, onClose, onCreated }: C
               className="flex-1 py-2 px-4 rounded-lg font-medium text-sm"
               style={{
                 background: sens === "retrait" ? "rgba(239,68,68,0.08)" : "rgba(0,0,0,0.04)",
-                color: sens === "retrait" ? "#7F1D1D" : "var(--color-ink)",
+                color: sens === "retrait" ? "var(--status-bad-text)" : "var(--color-ink)",
                 border: sens === "retrait" ? "1px solid rgba(239,68,68,0.2)" : "1px solid transparent",
               }}
             >
@@ -195,6 +199,7 @@ export function ContributeToGoalModal({ goal, reconcile, onClose, onCreated }: C
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

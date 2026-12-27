@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { AmountInput } from "@/components/ui/AmountInput";
@@ -75,14 +76,17 @@ export function NewSavingsAccountModal({ type, account, onClose, onCreated }: Ne
     }
   };
 
-  return (
+  return createPortal(
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- fond de fermeture au clic, équivalent clavier via Échap (useEscapeKey) et le bouton "x" ci-dessous
     <div
-      className="fixed inset-0 flex items-center justify-center z-50"
+      className="fixed inset-0 flex items-center justify-center z-50 p-4"
       style={{ background: "rgba(0, 0, 0, 0.40)" }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="savings-account-modal-title"
         className="w-full max-w-sm p-6 rounded-lg relative max-h-[90vh] overflow-y-auto"
         style={{
           background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.95)",
@@ -101,7 +105,7 @@ export function NewSavingsAccountModal({ type, account, onClose, onCreated }: Ne
           <Icon i="x" size={16} />
         </button>
 
-        <h2 className="text-xl font-headings font-semibold text-foreground mb-6">{title}</h2>
+        <h2 id="savings-account-modal-title" className="text-xl font-headings font-semibold text-foreground mb-6">{title}</h2>
 
         <div className="flex flex-col gap-4">
           <div>
@@ -188,7 +192,7 @@ export function NewSavingsAccountModal({ type, account, onClose, onCreated }: Ne
                     id="savings-category"
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="flex-1 bg-transparent outline-none text-foreground"
+                    className="appearance-none cursor-pointer flex-1 bg-transparent outline-none text-foreground"
                   >
                     <option value="">Tous les revenus</option>
                     {revenuCategories.map((c) => (
@@ -233,6 +237,7 @@ export function NewSavingsAccountModal({ type, account, onClose, onCreated }: Ne
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
@@ -15,9 +16,9 @@ const COLOR_NAMES = ["Vert", "Bleu", "Orange", "Rose", "Indigo", "Turquoise"];
 
 const schema = z.object({
   label: z.string().min(1, "Le nom de l'objectif est requis"),
-  montantCible: z.coerce.number().positive("Le montant doit être positif"),
-  montantEpargne: z.coerce.number().min(0).optional(),
-  contributionMensuelle: z.coerce.number().min(0).optional(),
+  montantCible: z.coerce.number({ error: "Saisissez un montant cible." }).positive("Le montant doit être positif"),
+  montantEpargne: z.coerce.number({ error: "Saisissez un montant." }).min(0, "Le montant ne peut pas être négatif").optional(),
+  contributionMensuelle: z.coerce.number({ error: "Saisissez un montant." }).min(0, "Le montant ne peut pas être négatif").optional(),
   dateCible: z.string().optional(),
 });
 
@@ -75,15 +76,18 @@ export function NewGoalModal({ goal, onClose, onCreated }: NewGoalModalProps) {
     onClose();
   };
 
-  return (
+  return createPortal(
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- fond de fermeture au clic, équivalent clavier via Échap (useEscapeKey) et le bouton "x" ci-dessous
     <div
-      className="fixed inset-0 flex items-center justify-center z-50"
+      className="fixed inset-0 flex items-center justify-center z-50 p-4"
       style={{ background: "rgba(0, 0, 0, 0.40)" }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className="w-full max-w-md p-6 rounded-lg relative"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="goal-modal-title"
+        className="w-full max-w-md p-6 rounded-lg relative max-h-[calc(100dvh-2rem)] overflow-y-auto"
         style={{
           background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.95)",
           backdropFilter: "blur(40px)",
@@ -101,7 +105,7 @@ export function NewGoalModal({ goal, onClose, onCreated }: NewGoalModalProps) {
           <Icon i="x" size={16} />
         </button>
 
-        <h2 className="text-xl font-headings font-semibold text-foreground mb-1">
+        <h2 id="goal-modal-title" className="text-xl font-headings font-semibold text-foreground mb-1">
           {isEditing ? "Modifier l'objectif" : "Nouvel objectif"}
         </h2>
         <p className="text-sm text-muted-foreground mb-6">
@@ -271,6 +275,7 @@ export function NewGoalModal({ goal, onClose, onCreated }: NewGoalModalProps) {
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
