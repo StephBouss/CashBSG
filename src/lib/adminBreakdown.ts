@@ -7,7 +7,6 @@ export interface AccountGroup<K extends string> {
   count: number;
   pct: number;
   actifs: number;
-  admins: number;
   revenusMois: number;
   depensesMois: number;
   messagesIaMois: number;
@@ -23,7 +22,6 @@ function summarize<K extends string>(key: K, users: AdminUserRow[], total: numbe
     count: users.length,
     pct: total > 0 ? Math.round((users.length / total) * 100) : 0,
     actifs: users.filter((u) => u.status === "actif").length,
-    admins: users.filter((u) => u.isAdmin).length,
     revenusMois: sum((u) => u.revenusMois),
     depensesMois: sum((u) => u.depensesMois),
     messagesIaMois: sum((u) => u.messagesIaMois),

@@ -87,7 +87,10 @@ export interface AdminDashboardData {
     activeCount: number;
     inactiveCount: number;
   };
+  /** Comptes clients uniquement : les comptes admin en sont exclus. */
   users: AdminUserRow[];
+  /** Identifiants des comptes admin (absent avec l'ancienne version d'admin-dashboard). */
+  adminIds?: string[];
   recentSignups: AdminUserRow[];
   deviseBreakdown: { devise: string; count: number }[];
   planBreakdown: { plan: AdminPlan; count: number }[];

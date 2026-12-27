@@ -151,12 +151,12 @@ export function AdminBreakdownDetail({ users, mode }: { users: AdminUserRow[]; m
     const conversion = users.length > 0 ? Math.round((payants / users.length) * 100) : 0;
     return (
       <div className="flex flex-col gap-5">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <Stat label="Comptes sur une offre payante" value={`${payants}`} color="#7C3AED" />
           <Stat label="Taux de comptes payants" value={`${conversion} %`} />
           <Stat label="Comptes Gratuit" value={`${users.length - payants}`} />
-          <Stat label="Comptes admin" value={`${users.filter((u) => u.isAdmin).length}`} />
         </div>
+        <p className="text-xs text-muted-foreground">Les comptes admin ne sont pas comptés.</p>
         <p className="text-xs text-muted-foreground">
           L&apos;offre affichée est celle enregistrée sur le compte. Pendant la phase de test, tous les comptes ont accès aux
           fonctionnalités Pro.
@@ -172,7 +172,6 @@ export function AdminBreakdownDetail({ users, mode }: { users: AdminUserRow[]; m
               `${g.actifs} actif${g.actifs > 1 ? "s" : ""}, ${g.count - g.actifs} inactif${g.count - g.actifs > 1 ? "s" : ""}`,
               `${g.messagesIaMois} message${g.messagesIaMois > 1 ? "s" : ""} IA ce mois`,
               `${g.objectifs} objectif${g.objectifs > 1 ? "s" : ""} (${g.objectifsAtteints} atteint${g.objectifsAtteints > 1 ? "s" : ""})`,
-              ...(g.admins > 0 ? [`dont ${g.admins} admin${g.admins > 1 ? "s" : ""}`] : []),
             ]}
           />
         ))}
