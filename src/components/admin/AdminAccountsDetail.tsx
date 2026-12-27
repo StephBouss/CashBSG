@@ -1,8 +1,10 @@
-import { useMemo } from "react";
+import { useId, useMemo, useState } from "react";
+import { MessageCircle } from "lucide-react";
 import { formatDate } from "@/lib/formatters";
 import { CountryTag, PlanBadge, StatusBadge } from "@/components/admin/AdminBadges";
 import { firstName, formatDevise, initials } from "@/lib/adminFormat";
 import type { AdminUserRow } from "@/hooks/useAdminDashboard";
+import { PRENOM_PLACEHOLDER, personalizeMessage, whatsappLink } from "@/lib/adminKpis";
 
 export type AccountsDetailMode = "comptes" | "revenus" | "depenses" | "messages" | "tokens";
 
@@ -12,7 +14,7 @@ interface AdminAccountsDetailProps {
 }
 
 const MIN_TABLE_WIDTH: Record<AccountsDetailMode, number> = {
-  comptes: 1080,
+  comptes: 1200,
   revenus: 820,
   depenses: 860,
   messages: 760,
@@ -28,6 +30,56 @@ const fixedCol = (width: number, align?: "right") => ({
   flexShrink: 0,
   ...(align === "right" ? { textAlign: "right" as const } : {}),
 });
+
+const DEFAULT_WHATSAPP_MESSAGE = `Bonjour ${PRENOM_PLACEHOLDER}, ici l'équipe Iwadu Cash. `;
+
+/** Message commun à tous les comptes, personnalisé par le prénom. */
+function WhatsappComposer({ value, onChange, reachable, total }: { value: string; onChange: (v: string) => void; reachable: number; total: number }) {
+  const id = useId();
+  return (
+    <div className="rounded-lg p-3 flex flex-col gap-2" style={{ background: "rgba(16,185,129,0.06)", border: "1px solid rgba(16,185,129,0.18)" }}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-semibold text-foreground">
+          Message WhatsApp
+        </label>
+        <span className="text-xs text-muted-foreground">
+          {reachable} compte{reachable > 1 ? "s" : ""} sur {total} avec un numéro
+        </span>
+      </div>
+      <textarea
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        rows={2}
+        maxLength={1000}
+        className="w-full rounded-lg px-3 py-2 text-sm text-foreground resize-y outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
+        style={{ background: "var(--color-surface, #fff)", border: "1px solid rgba(0,0,0,0.10)" }}
+      />
+      <p className="text-xs text-muted-foreground">
+        {PRENOM_PLACEHOLDER} est remplacé par le prénom de chaque compte. Le bouton WhatsApp d&apos;une ligne ouvre
+        la conversation avec ce message : il ne reste qu&apos;à l&apos;envoyer.
+      </p>
+    </div>
+  );
+}
+
+function WhatsappButton({ user, message }: { user: AdminUserRow; message: string }) {
+  const link = whatsappLink(user.whatsapp ?? null, personalizeMessage(message, user.nom));
+  if (!link) return <span className="text-xs text-muted-foreground">Pas de numéro</span>;
+  return (
+    <a
+      href={link}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Envoyer un message WhatsApp à ${user.nom || user.email || "ce compte"}`}
+      className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-lg text-xs font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2"
+      style={{ background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.35)", color: "var(--status-good-text, #047857)" }}
+    >
+      <MessageCircle size={14} aria-hidden="true" />
+      WhatsApp
+    </a>
+  );
+}
 
 function SummaryStat({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
@@ -46,6 +98,8 @@ function SummaryStat({ label, value, color }: { label: string; value: string; co
 export function AdminAccountsDetail({ users, mode }: AdminAccountsDetailProps) {
   const actifs = useMemo(() => users.filter((u) => u.status === "actif"), [users]);
   const inactifs = users.length - actifs.length;
+  const [waMessage, setWaMessage] = useState(DEFAULT_WHATSAPP_MESSAGE);
+  const reachable = useMemo(() => users.filter((u) => whatsappLink(u.whatsapp ?? null, "")).length, [users]);
 
   const sorted = useMemo(() => {
     const copy = [...users];
@@ -76,6 +130,9 @@ export function AdminAccountsDetail({ users, mode }: AdminAccountsDetailProps) {
           <SummaryStat label="Offre gratuite" value={`${users.filter((u) => u.plan === "free").length}`} />
           <SummaryStat label="Offres payantes" value={`${users.filter((u) => u.plan !== "free").length}`} color="#7C3AED" />
         </div>
+      )}
+      {mode === "comptes" && (
+        <WhatsappComposer value={waMessage} onChange={setWaMessage} reachable={reachable} total={users.length} />
       )}
       {mode === "revenus" && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -143,6 +200,7 @@ export function AdminAccountsDetail({ users, mode }: AdminAccountsDetailProps) {
             <div style={fixedCol(120)}>Offre</div>
             {mode === "comptes" && (
               <>
+                <div style={fixedCol(120)}>Contacter</div>
                 <div style={fixedCol(110, "right")}>Revenus</div>
                 <div style={fixedCol(110, "right")}>Dépenses</div>
                 <div style={fixedCol(80, "right")}>Objectifs</div>
@@ -204,6 +262,9 @@ export function AdminAccountsDetail({ users, mode }: AdminAccountsDetailProps) {
 
                     {mode === "comptes" && (
                       <>
+                        <div style={fixedCol(120)}>
+                          <WhatsappButton user={u} message={waMessage} />
+                        </div>
                         <div style={fixedCol(110, "right")}>
                           <p className="text-sm font-medium truncate" style={{ color: "var(--color-primary)" }}>{formatDevise(u.revenusMois, u.devise)}</p>
                         </div>

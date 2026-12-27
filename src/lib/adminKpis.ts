@@ -302,6 +302,18 @@ export function whatsappLink(phone: string | null, message: string): string | nu
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
+/** Repère du message libre de l'admin, remplacé par le prénom de chaque compte. */
+export const PRENOM_PLACEHOLDER = "{prénom}";
+
+/** Message WhatsApp personnalisé ; sans prénom connu, le repère disparaît. */
+export function personalizeMessage(template: string, nom: string | null): string {
+  const prenom = firstName(nom);
+  const text = prenom
+    ? template.split(PRENOM_PLACEHOLDER).join(prenom)
+    : template.replace(/[ \u00a0]?\{prénom\}/g, "");
+  return text.trim();
+}
+
 // ---------------------------------------------------------------------------
 // Tableau de pilotage : axe, erreurs, mini-courbes, alertes
 // ---------------------------------------------------------------------------

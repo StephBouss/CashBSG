@@ -125,7 +125,7 @@ Deno.serve(async (req) => {
       { data: aiUsageRows, error: aiUsageError },
     ] =
       await Promise.all([
-        admin.from("profiles").select("id, nom, devise, pays, plan, plan_expires_at, is_admin"),
+        admin.from("profiles").select("id, nom, devise, pays, whatsapp, plan, plan_expires_at, is_admin"),
         admin.from("incomes").select("user_id, montant").is("deleted_at", null).gte("date", start).lte("date", end),
         admin
           .from("expenses")
@@ -196,6 +196,7 @@ Deno.serve(async (req) => {
           nom: profile?.nom ?? null,
           email: u.email,
           pays: profile?.pays ?? null,
+          whatsapp: profile?.whatsapp ?? null,
           devise: profile?.devise ?? "FCFA",
           plan: profile?.plan ?? "free",
           isAdmin: profile?.is_admin ?? false,
