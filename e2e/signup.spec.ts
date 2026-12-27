@@ -30,7 +30,7 @@ test.describe("Inscription", () => {
 
     // Étape 1 — Vous
     await page.locator("#signup-prenom").fill("Awa");
-    await page.locator("#signup-nom").fill("Test E2E");
+    await page.locator("#signup-nom").fill("Testeur");
     await page.locator("#signup-pays").selectOption("GA");
     await page.locator("#signup-telephone").fill("07 12 34 56");
     await page.getByRole("button", { name: "Continuer", exact: true }).click();
