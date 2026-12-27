@@ -145,7 +145,9 @@ export default async function lot1({ db, q, su, as, anon, err, ok }) {
   ok((await err(`select public.set_my_engagement(null, true, 16)`)) !== null, "heure 16 refusée");
   let g = (await q(`select public.set_my_engagement(null, true, 20) as g`))[0].g;
   ok(g.reminder_enabled === true && g.reminder_hour === 20 && g.enabled === true, "réglages enregistrés");
-  ok((await err(`select public.mark_tour_seen(2)`)) !== null, "version future refusée");
+  // Dernière version connue du serveur (1 au lot 1, puis 2, 3… avec les lots suivants).
+  const latest = (await q(`select (public.get_my_engagement() ->> 'tour_latest_version')::int as v`))[0].v;
+  ok((await err(`select public.mark_tour_seen(${latest + 1})`)) !== null, "version future refusée");
   g = (await q(`select public.mark_tour_seen(1) as g`))[0].g;
   ok(g.tour_seen_version === 1, "parcours vu enregistré");
   ok((await err(`select public.mark_tour_seen(0)`)) !== null, "retour en arrière refusé");

@@ -79,8 +79,9 @@ export default function PolitiqueConfidentialitePage() {
           <li>
             Jeux et habitudes (série, baobab) : pour chaque jour où vous utilisez l&apos;application, la date et le
             type d&apos;action (opération notée ou « Rien dépensé aujourd&apos;hui »), jamais le montant ; vos
-            réglages (jeux activés ou non, rappel du soir et son heure, version du parcours guidé déjà vue). Ces
-            données servent uniquement à calculer votre série et votre baobab, ne sont visibles par aucun autre
+            réglages (jeux activés ou non, rappel du soir et son heure, version du parcours guidé déjà vue) ; pour
+            le jeu « Devinez votre semaine », la catégorie posée, votre estimation et le montant réel calculé au
+            moment de votre réponse. Ces données servent uniquement à faire fonctionner ces jeux, ne sont visibles par aucun autre
             utilisateur, et sont supprimées avec votre compte. Vous pouvez couper les jeux à tout moment dans
             « Paramètres ».
           </li>

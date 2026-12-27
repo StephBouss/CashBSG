@@ -1,4 +1,5 @@
 import { TREE_STAGES } from "@/lib/baobab";
+import { GUESS_CLOSES, GUESS_OPENS } from "@/lib/weeklyGuess";
 
 /**
  * Source unique des textes des jeux : fiches de la page « Jeux et habitudes »,
@@ -16,7 +17,7 @@ export const REMINDER_HOURS = { min: 17, max: 21, default: 19 } as const;
 /** Durée du défi « où part mon argent ? ». */
 export const CHALLENGE_DAYS = 7;
 
-export type GameId = "serie" | "baobab" | "defi-7-jours";
+export type GameId = "serie" | "baobab" | "defi-7-jours" | "devinez";
 
 export interface GameCard {
   /** Ancre de la fiche : /app/jeux#<id>. */
@@ -68,6 +69,18 @@ export const GAME_CARDS: readonly GameCard[] = [
     ],
     benefit: "Vos principaux postes de dépenses, expliqués simplement.",
   },
+  {
+    id: "devinez",
+    name: "Devinez votre semaine",
+    icon: "help-circle",
+    objective: "Comparer ce que vous croyez dépenser et la réalité.",
+    steps: [
+      `Du ${GUESS_OPENS.weekday} ${GUESS_OPENS.hour} h au ${GUESS_CLOSES.weekday} soir, une question vous attend.`,
+      "Estimez votre dépense.",
+      "Découvrez le vrai montant.",
+    ],
+    benefit: "Repérer les dépenses qui passent inaperçues.",
+  },
 ];
 
 export interface FaqItem {
@@ -104,7 +117,7 @@ export const GAMES_PRINCIPLE =
 export const REST_DAYS_EXPLANATION = `Si vous oubliez un jour, un jour de repos le couvre automatiquement : ${REST_DAYS_PER_MONTH} par mois, renouvelés le 1er.`;
 
 /** Élément mis en avant par une étape du parcours (attribut data-tour). */
-export type TourTarget = "add" | "no-spend" | "streak-week" | "streak-tree" | "streak-help";
+export type TourTarget = "add" | "no-spend" | "streak-week" | "streak-tree" | "streak-help" | "weekly-guess";
 
 export interface TourStep {
   id: string;
@@ -119,7 +132,7 @@ export interface TourStep {
 }
 
 /** Dernière version du parcours connue de l'application. */
-export const TOUR_VERSION = 1;
+export const TOUR_VERSION = 2;
 
 export const TOUR_STEPS: readonly TourStep[] = [
   {
@@ -164,5 +177,13 @@ export const TOUR_STEPS: readonly TourStep[] = [
     target: "streak-help",
     title: "Besoin d'un rappel ?",
     text: "L'objectif de chaque jeu est expliqué ici, à tout moment.",
+  },
+  {
+    id: "devinez",
+    version: 2,
+    // La carte n'apparaît que pendant le jeu : sinon, carte centrée.
+    target: "weekly-guess",
+    title: "Devinez votre semaine",
+    text: `Chaque ${GUESS_OPENS.weekday} à ${GUESS_OPENS.hour} h, estimez une dépense de la semaine et découvrez le vrai montant.`,
   },
 ];
