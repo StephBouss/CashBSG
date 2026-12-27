@@ -133,7 +133,7 @@ export default function AdminPage() {
     [data?.users, accountQuery, accountPlan]
   );
   const accounts = paginateAccounts(filteredAccounts, accountPage);
-  const subscriptionRevenue = useSubscriptionRevenue(data?.users ?? NO_USERS);
+  const subscriptionRevenue = useSubscriptionRevenue(data?.users ?? NO_USERS, data?.adminIds);
 
   return (
     <div>

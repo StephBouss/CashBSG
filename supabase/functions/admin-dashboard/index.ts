@@ -153,6 +153,20 @@ Deno.serve(async (req) => {
       ]);
     if (aiUsageError) throw aiUsageError;
 
+    // Les comptes admin ne sont pas des clients : ils sont exclus de la liste
+    // des inscrits et de toutes les statistiques (sinon les chiffres sont faussés).
+    const adminIds = new Set((profiles ?? []).filter((p) => p.is_admin).map((p) => p.id));
+    const isClient = (userId: string) => !adminIds.has(userId);
+    const clientAuthUsers = authUsers.filter((u) => isClient(u.id));
+    const clientProfiles = (profiles ?? []).filter((p) => isClient(p.id));
+    const clientIncomes = (incomes ?? []).filter((r) => isClient(r.user_id));
+    const clientExpenses = (expenses ?? []).filter((r) => isClient(r.user_id));
+    const clientAiMessages = (aiMessages ?? []).filter((r) => isClient(r.user_id));
+    const clientAiTokens = (aiTokens ?? []).filter((r) => isClient(r.user_id));
+    const clientGoals = (goals ?? []).filter((g) => isClient(g.user_id));
+    const clientRequests = (pendingRequests ?? []).filter((r) => isClient(r.user_id));
+    const clientAiUsage = (aiUsageRows ?? []).filter((r) => isClient(r.user_id));
+
     const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
 
     function sumByUser(rows: { user_id: string; montant: number }[] | null) {
@@ -163,22 +177,22 @@ Deno.serve(async (req) => {
       return map;
     }
 
-    const revenusByUser = sumByUser(incomes);
-    const depensesByUser = sumByUser(expenses);
+    const revenusByUser = sumByUser(clientIncomes);
+    const depensesByUser = sumByUser(clientExpenses);
 
     const messagesByUser = new Map<string, number>();
-    for (const row of aiMessages ?? []) {
+    for (const row of clientAiMessages) {
       messagesByUser.set(row.user_id, (messagesByUser.get(row.user_id) ?? 0) + 1);
     }
 
     const tokensByUser = new Map<string, number>();
-    for (const row of aiTokens ?? []) {
+    for (const row of clientAiTokens) {
       tokensByUser.set(row.user_id, (tokensByUser.get(row.user_id) ?? 0) + (row.tokens_used ?? 0));
     }
 
     const goalsByUser = new Map<string, number>();
     const goalsAtteintsByUser = new Map<string, number>();
-    for (const g of goals ?? []) {
+    for (const g of clientGoals) {
       goalsByUser.set(g.user_id, (goalsByUser.get(g.user_id) ?? 0) + 1);
       if (g.montant_epargne >= g.montant_cible) {
         goalsAtteintsByUser.set(g.user_id, (goalsAtteintsByUser.get(g.user_id) ?? 0) + 1);
@@ -187,7 +201,7 @@ Deno.serve(async (req) => {
 
     const activeThreshold = new Date(now.getTime() - ACTIVE_WINDOW_DAYS * 24 * 60 * 60 * 1000);
 
-    const users = authUsers
+    const users = clientAuthUsers
       .map((u) => {
         const profile = profileById.get(u.id);
         const lastSignIn = u.last_sign_in_at ? new Date(u.last_sign_in_at) : null;
@@ -215,7 +229,7 @@ Deno.serve(async (req) => {
 
     const usersById = new Map(users.map((u) => [u.id, u]));
 
-    const goalsDetail = (goals ?? []).map((g) => {
+    const goalsDetail = clientGoals.map((g) => {
       const owner = usersById.get(g.user_id);
       return {
         id: g.id,
@@ -231,7 +245,7 @@ Deno.serve(async (req) => {
       };
     });
 
-    const upgradeRequests = (pendingRequests ?? []).map((r) => {
+    const upgradeRequests = clientRequests.map((r) => {
       const owner = usersById.get(r.user_id);
       const profile = profileById.get(r.user_id);
       return {
@@ -250,19 +264,19 @@ Deno.serve(async (req) => {
 
     const totalRevenusMois = Array.from(revenusByUser.values()).reduce((s, v) => s + v, 0);
     const totalDepensesMois = Array.from(depensesByUser.values()).reduce((s, v) => s + v, 0);
-    const totalMessagesIaMois = (aiMessages ?? []).length;
-    const totalTokensIa = (aiTokens ?? []).reduce((s, row) => s + (row.tokens_used ?? 0), 0);
-    const totalObjectifs = (goals ?? []).length;
-    const objectifsAtteints = (goals ?? []).filter((g) => g.montant_epargne >= g.montant_cible).length;
+    const totalMessagesIaMois = clientAiMessages.length;
+    const totalTokensIa = clientAiTokens.reduce((s, row) => s + (row.tokens_used ?? 0), 0);
+    const totalObjectifs = clientGoals.length;
+    const objectifsAtteints = clientGoals.filter((g) => g.montant_epargne >= g.montant_cible).length;
     const activeCount = users.filter((u) => u.status === "actif").length;
 
     const deviseCounts = new Map<string, number>();
-    for (const p of profiles ?? []) {
+    for (const p of clientProfiles) {
       deviseCounts.set(p.devise, (deviseCounts.get(p.devise) ?? 0) + 1);
     }
 
     const planCounts = new Map<string, number>();
-    for (const p of profiles ?? []) {
+    for (const p of clientProfiles) {
       const plan = p.plan ?? "free";
       planCounts.set(plan, (planCounts.get(plan) ?? 0) + 1);
     }
@@ -275,7 +289,7 @@ Deno.serve(async (req) => {
       if (p.plan !== "free" && (!p.plan_expires_at || new Date(p.plan_expires_at) <= now)) return "free";
       return p.plan ?? "free";
     };
-    const aiCostStats = aggregateAiCosts((aiUsageRows ?? []) as AiUsageRow[], effectivePlanOf);
+    const aiCostStats = aggregateAiCosts(clientAiUsage as AiUsageRow[], effectivePlanOf);
     const aiCosts = {
       ...aiCostStats,
       topConsumers: aiCostStats.topConsumers.map((t) => ({
@@ -287,7 +301,7 @@ Deno.serve(async (req) => {
 
     const payload = {
       kpis: {
-        totalComptes: authUsers.length,
+        totalComptes: users.length,
         totalRevenusMois,
         totalDepensesMois,
         totalMessagesIaMois,
@@ -295,9 +309,11 @@ Deno.serve(async (req) => {
         totalObjectifs,
         objectifsAtteints,
         activeCount,
-        inactiveCount: authUsers.length - activeCount,
+        inactiveCount: users.length - activeCount,
       },
       users,
+      // Identifiants admin : servent à exclure leurs paiements du revenu (MRR).
+      adminIds: [...adminIds],
       recentSignups: users.slice(0, 8),
       deviseBreakdown: Array.from(deviseCounts.entries()).map(([devise, count]) => ({ devise, count })),
       planBreakdown: Array.from(planCounts.entries()).map(([plan, count]) => ({ plan, count })),

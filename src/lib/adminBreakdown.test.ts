@@ -12,12 +12,12 @@ describe("groupAccounts", () => {
   it("regroupe, additionne et trie par taille", () => {
     const users = [
       user({ plan: "pro", revenusMois: 100, status: "inactif" }),
-      user({ plan: "pro", revenusMois: 50, isAdmin: true }),
+      user({ plan: "pro", revenusMois: 50 }),
       user({ plan: "free", depensesMois: 30 }),
     ];
     const groups = groupAccounts(users, (u) => u.plan);
     expect(groups.map((g) => g.key)).toEqual(["pro", "free"]);
-    expect(groups[0]).toMatchObject({ count: 2, pct: 67, actifs: 1, admins: 1, revenusMois: 150 });
+    expect(groups[0]).toMatchObject({ count: 2, pct: 67, actifs: 1, revenusMois: 150 });
     expect(groups[1]).toMatchObject({ count: 1, pct: 33, depensesMois: 30 });
   });
   it("liste vide", () => {
