@@ -13,7 +13,8 @@ import { GoogleIcon } from "@/components/ui/GoogleIcon";
 import { CountrySelect } from "@/components/forms/CountrySelect";
 import { PhoneField } from "@/components/forms/PhoneField";
 import { ERROR_CLASS, FIELD_CLASS, LABEL_CLASS } from "@/components/forms/fieldStyles";
-import { DEFAULT_COUNTRY, phoneOf, profileIdentitySchema, type ProfileIdentityValues } from "@/lib/profileIdentity";
+import { isPhoneAvailable } from "@/hooks/useProfile";
+import { DEFAULT_COUNTRY, PHONE_TAKEN_MESSAGE, phoneOf, profileIdentitySchema, type ProfileIdentityValues } from "@/lib/profileIdentity";
 import logoFull from "@/assets/logo-full.svg";
 import logoFullDark from "@/assets/logo-full-dark.svg";
 
@@ -109,8 +110,14 @@ export function SignupForm() {
     return false;
   };
 
-  const onStep1 = () => {
+  const onStep1 = async (values: SignupFormValues) => {
     if (!requireTerms()) return;
+    // Un numéro = un seul compte : prévenu dès l'étape 1 plutôt qu'après.
+    if (!(await isPhoneAvailable(phoneOf(values)))) {
+      setError("telephone", { message: PHONE_TAKEN_MESSAGE });
+      setFocus("telephone");
+      return;
+    }
     setStep(2);
   };
 
@@ -268,8 +275,8 @@ export function SignupForm() {
             error={errors.telephone?.message}
             dialError={errors.dial?.message}
           />
-          <button type="submit" className={`mt-1 ${PRIMARY_BUTTON}`}>
-            Continuer
+          <button type="submit" disabled={isSubmitting} className={`mt-1 ${PRIMARY_BUTTON}`}>
+            {isSubmitting ? "Vérification…" : "Continuer"}
           </button>
         </form>
       ) : (

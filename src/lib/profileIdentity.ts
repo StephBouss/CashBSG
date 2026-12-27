@@ -154,6 +154,8 @@ export function progressLabel(missing: ProfileField[]): string {
   return `${known} information${known > 1 ? "s" : ""} sur 4`;
 }
 
+export const PHONE_TAKEN_MESSAGE = "Ce numéro est déjà utilisé par un autre compte.";
+
 /** Erreur renvoyée par complete_my_profile : le champ concerné est dans `hint`. */
 export function serverFieldOf(error: { hint?: string | null } | null | undefined): ProfileField | null {
   const h = error?.hint;

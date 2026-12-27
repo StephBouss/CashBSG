@@ -86,6 +86,17 @@ export function useCompleteProfile(options: { deferRefresh?: boolean } = {}) {
   return { ...mutation, refresh };
 }
 
+/**
+ * Le numéro est-il libre ? (un numéro = un seul compte). En cas d'erreur
+ * réseau, on laisse passer : le serveur revérifie de toute façon à
+ * l'enregistrement (déclencheur profiles_phone_unique_guard).
+ */
+export async function isPhoneAvailable(phone: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc("phone_is_available", { p_whatsapp: phone });
+  if (error) return true;
+  return data !== false;
+}
+
 export async function updateProfilePreferences(
   userId: string,
   patch: Partial<{ theme: string; langue: string; pays: string; devise: string }>
