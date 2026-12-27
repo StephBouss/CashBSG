@@ -29,7 +29,7 @@ export default defineConfig(({ mode }) => {
       // exclu du run par défaut, lancé explicitement via `npm run test:security`.
       // e2e/**/*.spec.ts sont des parcours Playwright (npm run test:e2e), pas
       // des tests Vitest — le glob par défaut de Vitest les confondrait sinon.
-      exclude: [...configDefaults.exclude, "src/lib/security.integration.test.ts", ".claude/worktrees/**", "e2e/**"],
+      exclude: [...configDefaults.exclude, "src/lib/security.integration.test.ts", ".claude/worktrees/**", "e2e/**", "e2e-mock/**"],
     },
   };
 });

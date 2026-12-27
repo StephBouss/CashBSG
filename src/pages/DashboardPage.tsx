@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { subMonths } from "date-fns";
 import { useIncomes } from "@/hooks/useIncomes";
 import { useExpenses } from "@/hooks/useExpenses";
@@ -8,6 +8,8 @@ import { useMonthlyTrend } from "@/hooks/useMonthlyTrend";
 import { useCategoryTotalsRange } from "@/hooks/useCategoryTotalsRange";
 import { useFinancialSummary, ZERO_FINANCIAL_SUMMARY } from "@/hooks/useFinancialSummary";
 import { useProfile } from "@/hooks/useProfile";
+import { useGamesActive } from "@/hooks/useGamification";
+import { useOnboardingStatus } from "@/hooks/useOnboardingStatus";
 
 import { BalanceHero } from "@/components/dashboard/BalanceHero";
 import { InsightsCard } from "@/components/dashboard/InsightsCard";
@@ -22,6 +24,9 @@ import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Pill } from "@/components/ui/Pill";
 
+// Série, baobab et parcours guidé : chargés seulement si les jeux sont actifs.
+const DashboardGames = lazy(() => import("@/components/games/DashboardGames"));
+
 const monthTitleFormatter = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
 
 /**
@@ -35,6 +40,8 @@ export default function DashboardPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const { data: profile } = useProfile();
   const devise = profile?.devise ?? "FCFA";
+  const games = useGamesActive();
+  const onboarding = useOnboardingStatus();
 
   const { data: incomes = [], refetch: refetchIncomes } = useIncomes();
   const { data: expenses = [], refetch: refetchExpenses } = useExpenses();
@@ -71,7 +78,7 @@ export default function DashboardPage() {
         subtitle="Où vous en êtes, ce qui arrive, et ce qu'il faut regarder."
         action={
           // Sur mobile, le bouton « + » de la barre du bas fait la même chose.
-          <Button onClick={() => setModalOpen(true)} className="hidden md:inline-flex">
+          <Button onClick={() => setModalOpen(true)} className="hidden md:inline-flex" data-tour="add">
             <Icon i="plus" size={16} />
             Nouvelle opération
           </Button>
@@ -80,6 +87,11 @@ export default function DashboardPage() {
 
       <OnboardingChecklist />
       <SpendingChallengeCard />
+      {games.active && !onboarding.loading && onboarding.isComplete && (
+        <Suspense fallback={null}>
+          <DashboardGames />
+        </Suspense>
+      )}
 
       {/* Ordre mobile : verdict → à retenir → objectifs → graphique → opérations.
        * Desktop : colonne principale (2/3) + colonne latérale (1/3). */}

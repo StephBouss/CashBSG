@@ -14,6 +14,7 @@ const ExpensesPage = lazy(() => import("@/pages/ExpensesPage"));
 const TrackerPage = lazy(() => import("@/pages/TrackerPage"));
 const FinancesPage = lazy(() => import("@/pages/FinancesPage"));
 const GoalsPage = lazy(() => import("@/pages/GoalsPage"));
+const GamesPage = lazy(() => import("@/pages/GamesPage"));
 const ReportsPage = lazy(() => import("@/pages/ReportsPage"));
 const AiAdvisorPage = lazy(() => import("@/pages/AiAdvisorPage"));
 const UpgradePage = lazy(() => import("@/pages/UpgradePage"));
@@ -55,6 +56,7 @@ export const router = createBrowserRouter([
           { path: "tracker", element: <LazyPage><TrackerPage /></LazyPage> },
           { path: "finances", element: <LazyPage><FinancesPage /></LazyPage> },
           { path: "objectifs", element: <LazyPage><GoalsPage /></LazyPage> },
+          { path: "jeux", element: <LazyPage><GamesPage /></LazyPage> },
           { path: "rapports", element: <LazyPage><ReportsPage /></LazyPage> },
           { path: "conseiller-ia", element: <LazyPage><AiAdvisorPage /></LazyPage> },
           { path: "mise-a-niveau", element: <LazyPage><UpgradePage /></LazyPage> },

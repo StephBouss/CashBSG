@@ -14,6 +14,22 @@ import {
 } from "@/hooks/useGrowth";
 import { useTrackedExpenses } from "@/hooks/useExpenseTracker";
 import { challengeSegments, type ChallengeDayState } from "@/lib/challengeProgress";
+import { useGamificationSwitch } from "@/hooks/useGamification";
+
+/** Bouton « ? » vers la fiche du défi (seulement si les jeux sont ouverts). */
+function ChallengeHelp() {
+  const { data: gamesOn } = useGamificationSwitch();
+  if (!gamesOn) return null;
+  return (
+    <Link
+      to="/app/jeux#defi-7-jours"
+      aria-label="Comprendre ce jeu"
+      className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-muted-foreground"
+    >
+      <Icon i="help-circle" size={18} />
+    </Link>
+  );
+}
 
 const DISMISS_KEY = "iwadu_challenge_dismissed";
 
@@ -93,7 +109,10 @@ export function SpendingChallengeCard() {
             <Icon i="target" size={18} style={{ color: "var(--color-primary-dark)" }} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-foreground">Défi 7 jours : où part mon argent ?</p>
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-sm font-semibold text-foreground">Défi 7 jours : où part mon argent ?</p>
+              <span className="-mr-2 -mt-3"><ChallengeHelp /></span>
+            </div>
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
               Pendant 7 jours, notez chaque dépense dans le tracker, même les petites. Un rappel vous attend chaque
               soir dans vos notifications. Le 7e jour, Iwadu vous révèle vos principaux postes de dépenses, offert.
@@ -140,7 +159,10 @@ export function SpendingChallengeCard() {
     return (
       <GlassCard solid="action" shine className="p-4 sm:p-5 mb-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-foreground">Défi 7 jours — jour {current}/7</p>
+          <p className="flex min-w-0 items-center text-sm font-semibold text-foreground">
+            Défi 7 jours — jour {current}/7
+            <ChallengeHelp />
+          </p>
           <Link
             to="/app/tracker"
             className="inline-flex flex-shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold"

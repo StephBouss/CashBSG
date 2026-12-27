@@ -1,11 +1,12 @@
 import { NavLink } from "react-router-dom";
 import { clsx } from "clsx";
 import { Icon } from "@/components/ui/Icon";
-import { NAV_ITEMS, upgradeLink } from "@/components/layout/navConfig";
+import { NAV_ITEMS, upgradeLink, visibleNavItems } from "@/components/layout/navConfig";
 import { useProfile } from "@/hooks/useProfile";
 import { useAuth } from "@/hooks/useAuth";
 import { useOnboardingStatus } from "@/hooks/useOnboardingStatus";
 import { useBetaTest } from "@/hooks/useBetaTest";
+import { useGamificationSwitch } from "@/hooks/useGamification";
 import logoIcon from "@/assets/logo-icon.svg";
 import { highlightStyle } from "@/lib/ui/surfaces";
 
@@ -18,6 +19,7 @@ export function Sidebar() {
   const { user } = useAuth();
   const onboarding = useOnboardingStatus();
   const { data: beta } = useBetaTest();
+  const { data: gamesOn = false } = useGamificationSwitch();
 
   const displayName = profile?.nom || user?.email || "";
   const initial = displayName.charAt(0).toUpperCase();
@@ -44,7 +46,7 @@ export function Sidebar() {
 
       {/* Pages */}
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
-        {NAV_ITEMS.map((item) => {
+        {visibleNavItems(NAV_ITEMS, { gamesOn }).map((item) => {
           const action = item.highlight === "action";
           return (
             <NavLink
