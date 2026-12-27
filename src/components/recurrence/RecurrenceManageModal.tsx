@@ -18,6 +18,7 @@ import {
   toMonthValue,
 } from "@/lib/recurrence";
 import type { Category } from "@/types/budget";
+import { todayLocal } from "@/lib/timezones";
 
 interface RecurrenceManageModalProps {
   template: RecurringTransaction;
@@ -32,7 +33,7 @@ const fieldStyle = {
 };
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+  return todayLocal();
 }
 
 /** Modifier ou arrêter une opération récurrente (dépense ou revenu). */

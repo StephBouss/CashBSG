@@ -1,26 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { resolveTimeZone, COUNTRY_TIMEZONES } from "@/lib/timezones";
+import { todayInTimeZone } from "./timezones";
 
-describe("resolveTimeZone", () => {
-  it("resolves a known country code to its IANA timezone", () => {
-    expect(resolveTimeZone("MA")).toBe("Africa/Casablanca");
-    expect(resolveTimeZone("FR")).toBe("Europe/Paris");
+describe("todayInTimeZone", () => {
+  it("à 00 h 30 à Libreville, donne la date locale et non la veille (UTC)", () => {
+    // 00 h 30 à Libreville (UTC+1) = 23 h 30 UTC la veille.
+    expect(todayInTimeZone("GA", new Date("2027-03-01T23:30:00Z"))).toBe("2027-03-02");
   });
 
-  it("falls back to the browser timezone for an unknown country code", () => {
-    const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    expect(resolveTimeZone("XX")).toBe(browserTz);
+  it("à 23 h 30 à New York, reste sur la date locale alors qu'il est déjà demain en UTC", () => {
+    // 23 h 30 à New York (UTC-5 en mars avant l'heure d'été) = 04 h 30 UTC le lendemain.
+    expect(todayInTimeZone("US", new Date("2027-03-02T04:30:00Z"))).toBe("2027-03-01");
   });
 
-  it("falls back to the browser timezone when no country is given", () => {
-    const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    expect(resolveTimeZone(null)).toBe(browserTz);
-    expect(resolveTimeZone(undefined)).toBe(browserTz);
-  });
-
-  it("every mapped timezone is a valid IANA identifier", () => {
-    for (const tz of Object.values(COUNTRY_TIMEZONES)) {
-      expect(() => new Intl.DateTimeFormat("fr-FR", { timeZone: tz })).not.toThrow();
-    }
+  it("se rabat sur Libreville pour un pays inconnu", () => {
+    expect(todayInTimeZone(null, new Date("2027-03-01T23:30:00Z"))).toBe("2027-03-02");
+    expect(todayInTimeZone("ZZ", new Date("2027-03-01T23:30:00Z"))).toBe("2027-03-02");
   });
 });

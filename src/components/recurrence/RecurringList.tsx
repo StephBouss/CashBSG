@@ -2,6 +2,7 @@ import { Icon } from "@/components/ui/Icon";
 import { formatMontant } from "@/lib/formatters";
 import { RECURRENCE_STATE_LABELS, describeRecurrence, recurrenceState } from "@/lib/recurrence";
 import type { RecurringTransaction } from "@/hooks/useRecurringTransactions";
+import { todayLocal } from "@/lib/timezones";
 
 interface RecurringListProps {
   templates: RecurringTransaction[];
@@ -12,7 +13,7 @@ interface RecurringListProps {
 /** Récapitulatif des opérations récurrentes d'un type (dépenses ou revenus). */
 export function RecurringList({ templates, devise, onManage }: RecurringListProps) {
   if (templates.length === 0) return null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocal();
   // Actives d'abord, puis terminées/arrêtées.
   const sorted = [...templates].sort(
     (a, b) => Number(recurrenceState(a, today) !== "active") - Number(recurrenceState(b, today) !== "active")

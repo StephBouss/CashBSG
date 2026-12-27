@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import type { Profile } from "@/types/budget";
 import { useAuth } from "@/hooks/useAuth";
 import { REFERENCE_QUERY_OPTIONS } from "@/lib/queryConfig";
+import { setCurrentCountry } from "@/lib/timezones";
 
 export function useProfile() {
   const { user } = useAuth();
@@ -19,6 +20,7 @@ export function useProfile() {
         .single();
 
       if (error) throw error;
+      setCurrentCountry(data.pays);
 
       return {
         id: data.id,
