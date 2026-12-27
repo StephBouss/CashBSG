@@ -11,8 +11,8 @@ import {
   Sprout,
   TrendingDown,
   TrendingUp,
-  type LucideIcon,
 } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { formatMontant } from "@/lib/formatters";
 import { FIXED_MONTHLY_COSTS_XAF } from "@/lib/adminTargets";
 import {
@@ -40,7 +40,8 @@ import {
   type UsageMonth,
 } from "@/lib/adminUsageKpis";
 import { useAdminUsageKpis } from "@/hooks/useAdminKpis";
-import { AnimatedNumber, Dash, IconBadge, InfoTip, KpiCard, PilotageCard, SubLine, VariationBadge } from "./PilotageUi";
+import { AdminDetailModal } from "@/components/admin/AdminDetailModal";
+import { AnimatedNumber, CompactKpiCard, Dash, IconBadge, PilotageCard, SubLine, VariationBadge } from "./PilotageUi";
 import { STATUS_STYLE, tint, useMounted } from "./pilotageStyle";
 
 // Section E du pilotage (lot 2) : usage et croissance. KPI 7 à 15, sauf le
@@ -69,9 +70,9 @@ function SectionError({ message }: { message: string }) {
 
 function SectionSkeleton() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4" aria-busy="true" aria-label="Chargement des indicateurs d'usage">
-      {Array.from({ length: 4 }).map((_, i) => (
-        <PilotageCard key={i} className="p-5 h-48 motion-safe:animate-pulse">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" aria-busy="true" aria-label="Chargement des indicateurs d'usage">
+      {Array.from({ length: 8 }).map((_, i) => (
+        <PilotageCard key={i} className="p-4 h-32 motion-safe:animate-pulse">
           <div className="h-4 w-1/2 rounded" style={{ background: "var(--divider)" }} />
           <div className="mt-4 h-7 w-2/3 rounded" style={{ background: "var(--divider)" }} />
           <div className="mt-6 h-2 w-full rounded" style={{ background: "var(--divider)" }} />
@@ -81,13 +82,12 @@ function SectionSkeleton() {
   );
 }
 
-/** Titre de carte : pastille + titre + définition. */
-function CardTitle({ Icon, color, label, definition }: { Icon: LucideIcon; color: string; label: string; definition: string }) {
+/** Contenu d'une fenêtre de détail : définition puis le détail de l'indicateur. */
+function DetailBody({ definition, children }: { definition: string; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <IconBadge Icon={Icon} color={color} />
-      <h4 className="flex-1 min-w-0 text-sm font-semibold text-foreground leading-tight">{label}</h4>
-      <InfoTip label={label} text={definition} />
+    <div className="flex flex-col gap-4 min-w-0">
+      <p className="text-sm text-muted-foreground leading-relaxed">{definition}</p>
+      {children}
     </div>
   );
 }
@@ -96,20 +96,14 @@ function CardTitle({ Icon, color, label, definition }: { Icon: LucideIcon; color
 // KPI 7 : entonnoir d'activation
 // ---------------------------------------------------------------------------
 
-function FunnelCard({ cur, prev, previousLabel }: { cur: UsageMonth; prev: UsageMonth; previousLabel: string }) {
+function FunnelDetail({ cur, prev, previousLabel }: { cur: UsageMonth; prev: UsageMonth; previousLabel: string }) {
   const mounted = useMounted();
   const steps = funnelSteps(cur);
   const rate = activationRate(cur);
   const top = Math.max(steps[0].value, 1);
   const colors = ["var(--color-primary)", "var(--color-secondary)", "#A855F7"];
   return (
-    <PilotageCard className="p-4 sm:p-5 flex flex-col gap-3 min-w-0">
-      <CardTitle
-        Icon={Filter}
-        color="var(--color-primary)"
-        label="Activation : inscrits → activés → payants"
-        definition="Inscrits depuis 7 à 30 jours. Activé : au moins 3 opérations saisies (revenus ou dépenses, hors récurrences automatiques) dans ses 7 premiers jours. Payant : a payé une formule depuis."
-      />
+    <DetailBody definition="Inscrits depuis 7 à 30 jours. Activé : au moins 3 opérations saisies (revenus ou dépenses, hors récurrences automatiques) dans ses 7 premiers jours. Payant : a payé une formule depuis.">
       <div className="text-2xl sm:text-[1.7rem] font-semibold font-headings text-foreground leading-tight tabular-nums">
         {rate == null ? (
           <Dash note="Aucun inscrit âgé de 7 à 30 jours." />
@@ -143,7 +137,7 @@ function FunnelCard({ cur, prev, previousLabel }: { cur: UsageMonth; prev: Usage
         ))}
       </ol>
       <VariationBadge variation={rateVariation(rate, activationRate(prev))} previousLabel={previousLabel} />
-    </PilotageCard>
+    </DetailBody>
   );
 }
 
@@ -178,16 +172,10 @@ function RetentionCell({ retained, signups, label }: { retained: number | null; 
   );
 }
 
-function RetentionCard({ cohorts }: { cohorts: RetentionCohort[] }) {
+function RetentionDetail({ cohorts }: { cohorts: RetentionCohort[] }) {
   const rows = [...cohorts].reverse(); // le plus récent en haut
   return (
-    <PilotageCard className="p-4 sm:p-5 flex flex-col gap-3 min-w-0">
-      <CardTitle
-        Icon={Grid3x3}
-        color="var(--color-primary)"
-        label="Rétention par mois d'inscription"
-        definition="Part des inscrits du mois revenus utiliser l'application (opération saisie ou question à l'IA) entre le 7e et le 13e jour (J7), puis entre le 30e et le 36e jour (J30). Une cellule s'affiche quand toute la cohorte a atteint ce délai."
-      />
+    <DetailBody definition="Part des inscrits du mois revenus utiliser l'application (opération saisie ou question à l'IA) entre le 7e et le 13e jour (J7), puis entre le 30e et le 36e jour (J30). Une cellule s'affiche quand toute la cohorte a atteint ce délai.">
       <table className="w-full table-fixed text-xs border-separate border-spacing-0">
         <caption className="sr-only">Rétention à J7 et J30 par mois d&apos;inscription</caption>
         <thead>
@@ -219,7 +207,7 @@ function RetentionCard({ cohorts }: { cohorts: RetentionCohort[] }) {
         </tbody>
       </table>
       <SubLine>Plus la case est foncée, plus la cohorte revient. « à venir » : délai pas encore atteint.</SubLine>
-    </PilotageCard>
+    </DetailBody>
   );
 }
 
@@ -227,70 +215,99 @@ function RetentionCard({ cohorts }: { cohorts: RetentionCohort[] }) {
 // KPI 9 et 11 : utilisateurs actifs, marge estimée
 // ---------------------------------------------------------------------------
 
-function ActiveCard({ cur, prev, previousLabel }: { cur: UsageMonth; prev: UsageMonth; previousLabel: string }) {
-  const a = cur.active;
+function DetailStat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
-    <KpiCard
-      Icon={Activity}
-      color="var(--color-secondary)"
-      label="Utilisateurs actifs"
-      definition="Comptes ayant saisi au moins une opération (hors récurrences automatiques) ou posé une question à l'IA sur les 7 ou 30 derniers jours (jusqu'à la fin du mois pour un mois passé). Comptes admin exclus."
-      value={
-        <>
-          <AnimatedNumber value={a.active_30d} format={fmtInt} />
-          <span className="text-sm font-normal font-sans text-muted-foreground"> sur 30 jours</span>
-        </>
-      }
-      footer={<VariationBadge variation={variation(a.active_30d, prev.active.active_30d)} previousLabel={previousLabel} />}
-    >
-      <SubLine>
-        <span className="font-semibold text-foreground">{fmtInt(a.active_7d)}</span> sur 7 jours ·{" "}
-        <span className="font-semibold text-foreground">{fmtInt(a.active_month)}</span> sur le mois
-      </SubLine>
-      <SubLine>
-        Connexions :{" "}
-        {a.signed_in_7d == null || a.signed_in_30d == null ? (
-          "non disponible pour un mois passé"
-        ) : (
-          <>
-            {fmtInt(a.signed_in_7d)} sur 7 jours · {fmtInt(a.signed_in_30d)} sur 30 jours
-          </>
-        )}
-      </SubLine>
-    </KpiCard>
+    <div className="rounded-lg px-3 py-2.5 min-w-0" style={{ background: "var(--divider)" }}>
+      <p className="text-xs text-muted-foreground leading-snug">{label}</p>
+      <p className="mt-1 text-lg font-semibold font-headings text-foreground tabular-nums leading-tight break-words">{value}</p>
+      {hint && <div className="mt-0.5 text-xs text-muted-foreground leading-snug">{hint}</div>}
+    </div>
   );
 }
 
-function MarginCard({ cur, prev, previousLabel }: { cur: UsageMonth; prev: UsageMonth; previousLabel: string }) {
+function ActiveDetail({ cur, prev, previousLabel }: { cur: UsageMonth; prev: UsageMonth; previousLabel: string }) {
+  const a = cur.active;
+  const p = prev.active;
+  return (
+    <DetailBody definition="Comptes ayant saisi au moins une opération (hors récurrences automatiques) ou posé une question à l'IA sur les 7 ou 30 derniers jours (jusqu'à la fin du mois pour un mois passé). Comptes admin exclus.">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <DetailStat
+          label="Actifs sur 30 jours"
+          value={fmtInt(a.active_30d)}
+          hint={<VariationBadge variation={variation(a.active_30d, p.active_30d)} previousLabel={previousLabel} />}
+        />
+        <DetailStat label="Actifs sur 7 jours" value={fmtInt(a.active_7d)} hint={`${fmtInt(p.active_7d)} en ${previousLabel}`} />
+        <DetailStat label="Actifs sur le mois" value={fmtInt(a.active_month)} hint={`${fmtInt(p.active_month)} en ${previousLabel}`} />
+        <DetailStat label="Connexions sur 7 jours" value={a.signed_in_7d == null ? "—" : fmtInt(a.signed_in_7d)} />
+        <DetailStat label="Connexions sur 30 jours" value={a.signed_in_30d == null ? "—" : fmtInt(a.signed_in_30d)} />
+        <DetailStat
+          label="Part active sur 7 jours"
+          value={a.active_30d > 0 ? formatRate(a.active_7d / a.active_30d) : "—"}
+          hint="des actifs sur 30 jours"
+        />
+      </div>
+      {(a.signed_in_7d == null || a.signed_in_30d == null) && <SubLine>Connexions : non disponibles pour un mois passé.</SubLine>}
+    </DetailBody>
+  );
+}
+
+function MarginDetail({ cur, prev, previousLabel }: { cur: UsageMonth; prev: UsageMonth; previousLabel: string }) {
   const margin = estimatedMargin(cur);
+  const marginPrev = estimatedMargin(prev);
   const positive = margin >= 0;
   const style = positive ? STATUS_STYLE.ahead : STATUS_STYLE.behind;
   const StatusIcon = positive ? TrendingUp : TrendingDown;
+  const signed = (v: number) => `${v < 0 ? "−" : ""}${fmtXaf(Math.abs(v))}`;
+  const rows: [string, number, number][] = [
+    ["Chiffre d'affaires encaissé", cur.revenue, prev.revenue],
+    ["Coût de l'IA", -usdToXaf(cur.ai.cost_usd), -usdToXaf(prev.ai.cost_usd)],
+    ["Charges fixes", -FIXED_MONTHLY_COSTS_XAF, -FIXED_MONTHLY_COSTS_XAF],
+  ];
   return (
-    <KpiCard
-      Icon={Scale}
-      color="#0EA5E9"
-      label="Marge du mois"
+    <DetailBody
       definition={`Estimation : chiffre d'affaires encaissé − coût de l'IA (converti à 600 FCFA le dollar) − charges fixes de ${fmtXaf(FIXED_MONTHLY_COSTS_XAF)} par mois. Hors frais variables non suivis.`}
-      value={<AnimatedNumber value={margin} format={(v) => `${v < 0 ? "−" : ""}${fmtXaf(Math.abs(v))}`} />}
-      footer={<VariationBadge variation={variation(margin, estimatedMargin(prev))} previousLabel={previousLabel} />}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <span
-          className="text-xs font-semibold px-2 py-0.5 rounded-full text-foreground"
-          style={{ background: tint("#0EA5E9", 14), border: `1px solid ${tint("#0EA5E9", 28)}` }}
-        >
-          estimation
-        </span>
-        <span className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: style.text }}>
-          <StatusIcon size={13} aria-hidden="true" />
-          {positive ? "Bénéficiaire" : "Déficitaire"}
-        </span>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <DetailStat
+          label="Marge estimée du mois"
+          value={signed(margin)}
+          hint={<VariationBadge variation={variation(margin, marginPrev)} previousLabel={previousLabel} />}
+        />
+        <DetailStat label={`Marge en ${previousLabel}`} value={signed(marginPrev)} />
+        <DetailStat
+          label="Situation"
+          value={
+            <span className="inline-flex items-center gap-1.5" style={{ color: style.text }}>
+              <StatusIcon size={16} aria-hidden="true" />
+              {positive ? "Bénéficiaire" : "Déficitaire"}
+            </span>
+          }
+        />
       </div>
-      <SubLine>
-        {fmtXaf(cur.revenue)} encaissés − {fmtXaf(usdToXaf(cur.ai.cost_usd))} d&apos;IA − {fmtXaf(FIXED_MONTHLY_COSTS_XAF)} de charges fixes
-      </SubLine>
-    </KpiCard>
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="text-xs text-muted-foreground">
+            <th scope="col" className="text-left font-medium pb-2 pr-3">Poste</th>
+            <th scope="col" className="text-right font-medium pb-2 pl-3">Ce mois</th>
+            <th scope="col" className="text-right font-medium pb-2 pl-3 capitalize">{previousLabel}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, v, w]) => (
+            <tr key={label} style={{ borderTop: "1px solid var(--divider)" }}>
+              <th scope="row" className="text-left font-normal text-foreground py-2 pr-3">{label}</th>
+              <td className="text-right tabular-nums text-foreground py-2 pl-3">{signed(v)}</td>
+              <td className="text-right tabular-nums text-muted-foreground py-2 pl-3">{signed(w)}</td>
+            </tr>
+          ))}
+          <tr style={{ borderTop: "1px solid var(--divider)" }}>
+            <th scope="row" className="text-left font-semibold text-foreground py-2 pr-3">Marge estimée</th>
+            <td className="text-right tabular-nums font-semibold text-foreground py-2 pl-3">{signed(margin)}</td>
+            <td className="text-right tabular-nums text-muted-foreground py-2 pl-3">{signed(marginPrev)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </DetailBody>
   );
 }
 
@@ -298,7 +315,7 @@ function MarginCard({ cur, prev, previousLabel }: { cur: UsageMonth; prev: Usage
 // KPI 12 : inscriptions par jour (30 jours)
 // ---------------------------------------------------------------------------
 
-function SignupsChart({ cur }: { cur: UsageMonth }) {
+function SignupsDetail({ cur }: { cur: UsageMonth }) {
   const mounted = useMounted();
   const days = cur.signups_daily;
   const totals = signupsTotals(cur);
@@ -315,13 +332,7 @@ function SignupsChart({ cur }: { cur: UsageMonth }) {
       : "Aucune donnée d'inscription.";
 
   return (
-    <PilotageCard className="p-4 sm:p-5 flex flex-col gap-3 min-w-0">
-      <CardTitle
-        Icon={BarChart3}
-        color="var(--color-primary)"
-        label="Inscriptions par jour · 30 derniers jours"
-        definition="Nouveaux comptes créés chaque jour (heure de Libreville), hors comptes admin. La partie haute de chaque barre correspond aux inscriptions venues d'un lien de parrainage."
-      />
+    <DetailBody definition="Nouveaux comptes créés chaque jour (heure de Libreville), hors comptes admin. La partie haute de chaque barre correspond aux inscriptions venues d'un lien de parrainage.">
       <p className="text-sm text-foreground">
         <span className="text-xl font-semibold font-headings tabular-nums">{fmtInt(totals.signups)}</span>{" "}
         {plural(totals.signups, "inscription", "inscriptions")}
@@ -407,7 +418,7 @@ function SignupsChart({ cur }: { cur: UsageMonth }) {
           </tbody>
         </table>
       </div>
-    </PilotageCard>
+    </DetailBody>
   );
 }
 
@@ -424,38 +435,26 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function ReferralCard({ cur, monthLabel }: { cur: UsageMonth; monthLabel: string }) {
+function ReferralDetail({ cur, monthLabel }: { cur: UsageMonth; monthLabel: string }) {
   const r = cur.referral;
   return (
-    <PilotageCard className="p-4 sm:p-5 flex flex-col gap-3 min-w-0">
-      <CardTitle
-        Icon={Gift}
-        color="var(--color-secondary)"
-        label="Parrainage"
-        definition="Filleuls inscrits ce mois via un lien de parrainage, filleuls devenus payants ce mois et récompenses accordées aux parrains ce mois."
-      />
+    <DetailBody definition="Filleuls inscrits ce mois via un lien de parrainage, filleuls devenus payants ce mois et récompenses accordées aux parrains ce mois.">
       <dl className="grid grid-cols-3 gap-2">
         <Stat value={fmtInt(r.referred)} label={plural(r.referred, "filleul inscrit", "filleuls inscrits")} />
         <Stat value={fmtInt(r.converted)} label={plural(r.converted, "devenu payant", "devenus payants")} />
         <Stat value={fmtInt(r.rewarded)} label={plural(r.rewarded, "parrain récompensé", "parrains récompensés")} />
       </dl>
       <SubLine>Mouvements de {monthLabel}.</SubLine>
-    </PilotageCard>
+    </DetailBody>
   );
 }
 
-function ChallengeCard({ cur }: { cur: UsageMonth }) {
+function ChallengeDetail({ cur }: { cur: UsageMonth }) {
   const c = cur.challenge;
   const completion = challengeCompletionRate(cur);
   const conversion = challengeConversionRate(cur);
   return (
-    <PilotageCard className="p-4 sm:p-5 flex flex-col gap-3 min-w-0">
-      <CardTitle
-        Icon={Sprout}
-        color="#22C55E"
-        label="Défi 7 jours"
-        definition="Défis commencés ce mois, part terminée, et part des participants devenus payants pendant le défi ou dans les 14 jours après sa fin (mesurée une fois ce délai écoulé)."
-      />
+    <DetailBody definition="Défis commencés ce mois, part terminée, et part des participants devenus payants pendant le défi ou dans les 14 jours après sa fin (mesurée une fois ce délai écoulé).">
       <dl className="grid grid-cols-3 gap-2">
         <Stat value={fmtInt(c.started)} label={plural(c.started, "commencé", "commencés")} />
         <Stat value={formatRate(completion)} label={`${c.completed} ${plural(c.completed, "terminé", "terminés")}`} />
@@ -466,7 +465,7 @@ function ChallengeCard({ cur }: { cur: UsageMonth }) {
           ? "Conversion : aucun défi du mois n'a encore dépassé 14 jours après sa fin."
           : `Conversion mesurée sur ${c.conversion_base} ${plural(c.conversion_base, "participant", "participants")} (${c.converted} ${plural(c.converted, "payant", "payants")}).`}
       </SubLine>
-    </PilotageCard>
+    </DetailBody>
   );
 }
 
@@ -507,19 +506,13 @@ function NpsGauge({ nps }: { nps: number }) {
   );
 }
 
-function SatisfactionCard({ cur }: { cur: UsageMonth }) {
+function SatisfactionDetail({ cur }: { cur: UsageMonth }) {
   const s = cur.satisfaction;
   const nps = npsScore(s);
   const rating = averageRating(s);
   const tone = nps == null ? null : npsTone(nps);
   return (
-    <PilotageCard className="p-4 sm:p-5 flex flex-col gap-3 min-w-0">
-      <CardTitle
-        Icon={Smile}
-        color="#F59E0B"
-        label="Satisfaction"
-        definition="Avis laissés dans l'application et sur la page publique. NPS = % de notes 9-10 moins % de notes 0-6 à la question « recommanderiez-vous Iwadu Cash ? ». Affiché à partir de 5 réponses."
-      />
+    <DetailBody definition="Avis laissés dans l'application et sur la page publique. NPS = % de notes 9-10 moins % de notes 0-6 à la question « recommanderiez-vous Iwadu Cash ? ». Affiché à partir de 5 réponses.">
       {nps == null ? (
         <p className="text-sm text-muted-foreground">
           Pas encore assez d&apos;avis ({s.nps_count}/5 réponses au NPS).
@@ -548,7 +541,7 @@ function SatisfactionCard({ cur }: { cur: UsageMonth }) {
         )}{" "}
         · {fmtInt(s.responses)} {plural(s.responses, "réponse", "réponses")} au total, dont {fmtInt(s.responses_month)} ce mois
       </SubLine>
-    </PilotageCard>
+    </DetailBody>
   );
 }
 
@@ -556,8 +549,166 @@ function SatisfactionCard({ cur }: { cur: UsageMonth }) {
 // Section
 // ---------------------------------------------------------------------------
 
+type UsageKpiKey = "funnel" | "retention" | "active" | "margin" | "signups" | "referral" | "challenge" | "satisfaction";
+
+const USAGE_DETAIL_META: Record<UsageKpiKey, { icon: string; color: string; title: string }> = {
+  funnel: { icon: "trending-up", color: "#059669", title: "Activation" },
+  retention: { icon: "repeat", color: "#059669", title: "Rétention par mois d'inscription" },
+  active: { icon: "users", color: "#3B82F6", title: "Utilisateurs actifs" },
+  margin: { icon: "pie-chart", color: "#0EA5E9", title: "Marge du mois" },
+  signups: { icon: "file-bar-chart", color: "#059669", title: "Inscriptions" },
+  referral: { icon: "gift", color: "#3B82F6", title: "Parrainage" },
+  challenge: { icon: "zap", color: "#22C55E", title: "Défi 7 jours" },
+  satisfaction: { icon: "star", color: "#F59E0B", title: "Satisfaction" },
+};
+
+/** Inscriptions regroupées par blocs de 5 jours, pour une mini-courbe lisible. */
+function signupsBuckets(cur: UsageMonth): number[] {
+  const out: number[] = [];
+  cur.signups_daily.forEach((d, i) => {
+    const k = Math.floor(i / 5);
+    out[k] = (out[k] ?? 0) + d.signups;
+  });
+  return out;
+}
+
+const signedXaf = (v: number) => `${v < 0 ? "−" : ""}${fmtXaf(Math.abs(v))}`;
+
+function UsageGrid({
+  cur,
+  prev,
+  cohorts,
+  previousLabel,
+  onOpen,
+}: {
+  cur: UsageMonth;
+  prev: UsageMonth;
+  cohorts: RetentionCohort[];
+  previousLabel: string;
+  onOpen: (k: UsageKpiKey) => void;
+}) {
+  const steps = funnelSteps(cur);
+  const activation = activationRate(cur);
+  const latestD7 = [...cohorts].reverse().find((c) => c.d7 != null);
+  const latestD30 = [...cohorts].reverse().find((c) => c.d30 != null);
+  const d7 = latestD7 ? retentionRate(latestD7.d7, latestD7.signups) : null;
+  const d30 = latestD30 ? retentionRate(latestD30.d30, latestD30.signups) : null;
+  const margin = estimatedMargin(cur);
+  const totals = signupsTotals(cur);
+  const r = cur.referral;
+  const c = cur.challenge;
+  const sat = cur.satisfaction;
+  const nps = npsScore(sat);
+  const rating = averageRating(sat);
+  const tone = nps == null ? null : npsTone(nps);
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+      <CompactKpiCard
+        Icon={Filter}
+        color="var(--color-primary)"
+        label="Activation"
+        value={activation == null ? "—" : <AnimatedNumber value={Math.round(activation * 100)} format={(v) => `${v} % activés`} />}
+        note={`${fmtInt(steps[0].value)} inscrits → ${fmtInt(steps[1].value)} activés → ${fmtInt(steps[2].value)} payants`}
+        variation={<VariationBadge variation={rateVariation(activation, activationRate(prev))} previousLabel={previousLabel} />}
+        onOpen={() => onOpen("funnel")}
+      />
+      <CompactKpiCard
+        Icon={Grid3x3}
+        color="var(--color-primary)"
+        label="Rétention"
+        value={d7 == null ? "—" : `J7 ${formatRate(d7)}`}
+        note={
+          latestD7
+            ? `Cohorte ${formatMonthShort(latestD7.month.slice(0, 7))} · J30 ${d30 == null ? "à venir" : formatRate(d30)}`
+            : "Aucune cohorte n'a encore atteint J7"
+        }
+        onOpen={() => onOpen("retention")}
+      />
+      <CompactKpiCard
+        Icon={Activity}
+        color="var(--color-secondary)"
+        label="Utilisateurs actifs"
+        value={<AnimatedNumber value={cur.active.active_30d} format={(v) => `${fmtInt(v)} sur 30 j`} />}
+        note={`${fmtInt(cur.active.active_7d)} sur 7 jours · ${fmtInt(cur.active.active_month)} sur le mois`}
+        variation={<VariationBadge variation={variation(cur.active.active_30d, prev.active.active_30d)} previousLabel={previousLabel} />}
+        onOpen={() => onOpen("active")}
+      />
+      <CompactKpiCard
+        Icon={Scale}
+        color="#0EA5E9"
+        label="Marge du mois"
+        value={<AnimatedNumber value={margin} format={signedXaf} />}
+        note={margin >= 0 ? "Bénéficiaire · estimation" : "Déficitaire · estimation"}
+        noteTone={margin < 0 ? "bad" : undefined}
+        variation={<VariationBadge variation={variation(margin, estimatedMargin(prev))} previousLabel={previousLabel} />}
+        onOpen={() => onOpen("margin")}
+      />
+      <CompactKpiCard
+        Icon={BarChart3}
+        color="var(--color-primary)"
+        label="Inscriptions"
+        value={<AnimatedNumber value={totals.signups} format={fmtInt} />}
+        sparkValues={signupsBuckets(cur)}
+        note={`Sur 30 jours, dont ${fmtInt(totals.referred)} par parrainage${totals.referredShare != null ? ` (${formatRate(totals.referredShare)})` : ""}`}
+        onOpen={() => onOpen("signups")}
+      />
+      <CompactKpiCard
+        Icon={Gift}
+        color="var(--color-secondary)"
+        label="Parrainage"
+        value={`${fmtInt(r.referred)} ${plural(r.referred, "filleul", "filleuls")}`}
+        note={`${fmtInt(r.converted)} ${plural(r.converted, "devenu payant", "devenus payants")} · ${fmtInt(r.rewarded)} ${plural(r.rewarded, "parrain récompensé", "parrains récompensés")}`}
+        onOpen={() => onOpen("referral")}
+      />
+      <CompactKpiCard
+        Icon={Sprout}
+        color="#22C55E"
+        label="Défi 7 jours"
+        value={`${fmtInt(c.started)} ${plural(c.started, "commencé", "commencés")}`}
+        note={`${formatRate(challengeCompletionRate(cur))} terminés · ${formatRate(challengeConversionRate(cur))} devenus payants`}
+        onOpen={() => onOpen("challenge")}
+      />
+      <CompactKpiCard
+        Icon={Smile}
+        color="#F59E0B"
+        label="Satisfaction"
+        value={nps == null ? "—" : `NPS ${nps > 0 ? "+" : nps < 0 ? "−" : ""}${Math.abs(nps)}`}
+        note={
+          nps == null
+            ? `Pas encore assez d'avis (${sat.nps_count}/5 au NPS)`
+            : `${tone?.label} · note ${rating == null ? "—" : rating.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " / 5"}`
+        }
+        onOpen={() => onOpen("satisfaction")}
+      />
+    </div>
+  );
+}
+
+function UsageDetail({ kpi, cur, prev, cohorts, month, previousLabel }: { kpi: UsageKpiKey; cur: UsageMonth; prev: UsageMonth; cohorts: RetentionCohort[]; month: string; previousLabel: string }) {
+  switch (kpi) {
+    case "funnel":
+      return <FunnelDetail cur={cur} prev={prev} previousLabel={previousLabel} />;
+    case "retention":
+      return <RetentionDetail cohorts={cohorts} />;
+    case "active":
+      return <ActiveDetail cur={cur} prev={prev} previousLabel={previousLabel} />;
+    case "margin":
+      return <MarginDetail cur={cur} prev={prev} previousLabel={previousLabel} />;
+    case "signups":
+      return <SignupsDetail cur={cur} />;
+    case "referral":
+      return <ReferralDetail cur={cur} monthLabel={formatMonthLong(month)} />;
+    case "challenge":
+      return <ChallengeDetail cur={cur} />;
+    case "satisfaction":
+      return <SatisfactionDetail cur={cur} />;
+  }
+}
+
 export default function AdminUsageSection({ month, previousLabel }: { month: string; previousLabel: string }) {
   const usage = useAdminUsageKpis(month);
+  const [openKpi, setOpenKpi] = useState<UsageKpiKey | null>(null);
   const error = pilotageErrorMessage(usage.error);
 
   return (
@@ -579,22 +730,30 @@ export default function AdminUsageSection({ month, previousLabel }: { month: str
       ) : usage.isLoading || !usage.data ? (
         <SectionSkeleton />
       ) : (
-        <div className="flex flex-col gap-3 sm:gap-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-            <FunnelCard cur={usage.data.current} prev={usage.data.previous} previousLabel={previousLabel} />
-            <RetentionCard cohorts={usage.data.retention} />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-            <ActiveCard cur={usage.data.current} prev={usage.data.previous} previousLabel={previousLabel} />
-            <MarginCard cur={usage.data.current} prev={usage.data.previous} previousLabel={previousLabel} />
-          </div>
-          <SignupsChart cur={usage.data.current} />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-            <ReferralCard cur={usage.data.current} monthLabel={formatMonthLong(month)} />
-            <ChallengeCard cur={usage.data.current} />
-            <SatisfactionCard cur={usage.data.current} />
-          </div>
-        </div>
+        <UsageGrid
+          cur={usage.data.current}
+          prev={usage.data.previous}
+          cohorts={usage.data.retention}
+          previousLabel={previousLabel}
+          onOpen={setOpenKpi}
+        />
+      )}
+
+      {openKpi && usage.data && (
+        <AdminDetailModal
+          {...USAGE_DETAIL_META[openKpi]}
+          subtitle={formatMonthLong(month).replace(/^./, (ch) => ch.toUpperCase())}
+          onClose={() => setOpenKpi(null)}
+        >
+          <UsageDetail
+            kpi={openKpi}
+            cur={usage.data.current}
+            prev={usage.data.previous}
+            cohorts={usage.data.retention}
+            month={month}
+            previousLabel={previousLabel}
+          />
+        </AdminDetailModal>
       )}
     </section>
   );
