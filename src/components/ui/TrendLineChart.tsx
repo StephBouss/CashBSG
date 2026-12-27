@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 interface TrendPoint {
   label: string;
   value: number;
@@ -19,6 +21,9 @@ function xPercent(i: number, count: number) {
 
 export function TrendLineChart({ points, color = "var(--color-primary)", height = 140 }: TrendLineChartProps) {
   const H = height;
+  // Identifiant propre à chaque graphique : dérivé de la couleur, il devenait
+  // invalide pour une variable CSS (« var(--…) ») et la zone se remplissait en noir.
+  const gradientId = `trend-grad-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const values = points.map((p) => p.value);
   const max = Math.max(...values, 0);
   const min = Math.min(...values, 0);
@@ -28,10 +33,13 @@ export function TrendLineChart({ points, color = "var(--color-primary)", height 
     return H - PAD - ((v - min) / range) * (H - 2 * PAD);
   }
 
+  // Un seul point : ligne plate sur toute la largeur plutôt qu'un triangle.
+  const lineValues = values.length === 1 ? [values[0], values[0]] : values;
+
   function buildPath() {
-    return values
+    return lineValues
       .map((v, i) => {
-        const x = PAD + (i / Math.max(1, values.length - 1)) * (W - 2 * PAD);
+        const x = PAD + (i / Math.max(1, lineValues.length - 1)) * (W - 2 * PAD);
         const y = norm(v);
         return `${i === 0 ? "M" : "L"} ${x} ${y}`;
       })
@@ -44,7 +52,6 @@ export function TrendLineChart({ points, color = "var(--color-primary)", height 
     return `${buildPath()} L ${xN} ${H - PAD} L ${x0} ${H - PAD} Z`;
   }
 
-  const gradientId = `trend-grad-${color.replace("#", "")}`;
 
   if (points.length === 0) {
     return <p className="text-sm text-muted-foreground">Pas encore de données.</p>;

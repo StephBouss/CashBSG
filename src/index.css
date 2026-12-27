@@ -224,6 +224,20 @@
   );
 }
 
+/* Champs de formulaire écrits avec les utilitaires clairs (bg-white/70,
+   border-black/10) : en thème sombre, fond de verre sombre et bordure
+   claire, sinon le texte clair devient illisible sur un fond gris clair. */
+[data-theme="vert-nuit"] .bg-white\/70,
+[data-theme="gris-nuit"] .bg-white\/70,
+[data-theme="violet-nuit"] .bg-white\/70 {
+  background-color: rgba(var(--glass-r), var(--glass-g), var(--glass-b), 0.7);
+}
+[data-theme="vert-nuit"] .border-black\/10,
+[data-theme="gris-nuit"] .border-black\/10,
+[data-theme="violet-nuit"] .border-black\/10 {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
 
 
 /* Page d'accueil en thème sombre : verre plus clair que le fond pour que

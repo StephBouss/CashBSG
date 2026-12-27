@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
@@ -17,7 +18,7 @@ import { earliestRecurrenceStart, isRecurrenceFrequence, monthEnd } from "@/lib/
 const schema = z
   .object({
     nom: z.string().min(1, "La description est requise"),
-    montant: z.coerce.number().positive("Le montant doit être positif"),
+    montant: z.coerce.number({ error: "Saisissez un montant." }).positive("Le montant doit être positif"),
     categoryId: z.string().optional(),
     date: z.string().min(1, "La date est requise"),
     mode: z.enum(["ponctuel", "recurrent"]),
@@ -129,7 +130,7 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
     onClose();
   };
 
-  return (
+  return createPortal(
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- fond de fermeture au clic, équivalent clavier via Échap (useEscapeKey) et le bouton "x" ci-dessous
     <div
       className="fixed inset-0 flex items-center justify-center z-50"
@@ -137,6 +138,9 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-transaction-title"
         className="w-full max-w-md p-6 rounded-lg relative max-h-[calc(100dvh-2rem)] overflow-y-auto"
         style={{
           background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.95)",
@@ -156,7 +160,7 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
           <Icon i="x" size={16} />
         </button>
 
-        <h2 className="text-xl font-headings font-semibold text-foreground mb-1">
+        <h2 id="add-transaction-title" className="text-xl font-headings font-semibold text-foreground mb-1">
           Ajouter une transaction
         </h2>
         <p className="text-sm text-muted-foreground mb-6">Revenu ou dépense</p>
@@ -181,7 +185,7 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
               className="flex-1 py-2 px-4 rounded-lg font-medium text-sm"
               style={{
                 background: type === "depense" ? "rgba(239,68,68,0.08)" : "rgba(0,0,0,0.04)",
-                color: type === "depense" ? "#7F1D1D" : "var(--color-ink)",
+                color: type === "depense" ? "var(--status-bad-text)" : "var(--color-ink)",
                 border: type === "depense" ? "1px solid rgba(239,68,68,0.2)" : "1px solid transparent",
               }}
             >
@@ -240,7 +244,7 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
                 <select
                   id="tx-category"
                   {...register("categoryId")}
-                  className="flex-1 bg-transparent outline-none text-foreground"
+                  className="appearance-none cursor-pointer flex-1 bg-transparent outline-none text-foreground"
                 >
                   <option value="">Sélectionner</option>
                   {filteredCategories.map((c) => (
@@ -317,6 +321,7 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
