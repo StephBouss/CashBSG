@@ -9,6 +9,8 @@ export function adminClient() {
   });
 }
 
+/** Compte E2E_TEST_EMAIL : utilisateur ordinaire (pas administrateur, sinon
+ * /app renvoie vers /admin), profil complet et formule déjà choisie. */
 export async function loginAsTestAccount(page: Page) {
   await page.goto("/login");
   await page.getByPlaceholder("Email").fill(process.env.E2E_TEST_EMAIL!);

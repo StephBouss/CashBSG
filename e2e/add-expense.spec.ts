@@ -24,6 +24,8 @@ test.describe("Saisie d'une dépense", () => {
     await expect(page.getByText("Ajouter une transaction")).not.toBeVisible();
 
     await page.goto("/app/depenses");
-    await expect(page.getByText(label)).toBeVisible();
+    // La liste existe en version mobile (masquée ici) et en tableau : on ne
+    // retient que l'élément visible.
+    await expect(page.getByText(label).filter({ visible: true })).toBeVisible();
   });
 });

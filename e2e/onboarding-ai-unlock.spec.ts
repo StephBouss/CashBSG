@@ -28,7 +28,7 @@ test.describe("Déverrouillage d'Iwadu via l'onboarding", () => {
     await page.getByPlaceholder("Ex: Salaire principal").fill(incomeLabel);
     await page.getByPlaceholder("0").fill("2000");
     await page.getByRole("button", { name: "Ajouter", exact: true }).click();
-    await expect(page.getByText(incomeLabel)).toBeVisible();
+    await expect(page.getByText(incomeLabel).filter({ visible: true }).first()).toBeVisible();
 
     // Ajoute la dépense manquante (le type "Dépense" est présélectionné depuis cette page).
     await page.goto("/app/depenses");
@@ -37,16 +37,20 @@ test.describe("Déverrouillage d'Iwadu via l'onboarding", () => {
     await page.getByPlaceholder("Ex: Salaire principal").fill(expenseLabel);
     await page.getByPlaceholder("0").fill("500");
     await page.getByRole("button", { name: "Ajouter", exact: true }).click();
-    await expect(page.getByText(expenseLabel).first()).toBeVisible();
+    // Version mobile masquée + tableau : seul l'élément visible compte.
+    await expect(page.getByText(expenseLabel).filter({ visible: true }).first()).toBeVisible();
 
     // Iwadu est débloqué ; il demande ensuite le consentement exprès (DeepSeek).
     await page.goto("/app/conseiller-ia");
     await expect(page.getByText("Iwadu n'est pas encore débloqué")).not.toBeVisible();
     const consent = page.getByText("Activer l'assistant IA");
+    const chat = page.getByPlaceholder("Posez une question...");
+    // isVisible() ne patiente pas : on attend que l'un des deux écrans soit affiché.
+    await expect(consent.or(chat)).toBeVisible();
     if (await consent.isVisible()) {
       await page.getByRole("checkbox").check();
       await page.getByRole("button", { name: "Activer l'assistant" }).click();
     }
-    await expect(page.getByPlaceholder("Posez une question...")).toBeVisible();
+    await expect(chat).toBeVisible();
   });
 });
