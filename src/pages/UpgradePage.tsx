@@ -55,6 +55,34 @@ function BetaTestNotice({ beta }: { beta: BetaTest }) {
   );
 }
 
+// Le compte administrateur ne paie jamais de formule (refus aussi côté base,
+// dans prepare_payment).
+function AdminNotice() {
+  return (
+    <div className="flex flex-col min-w-0 max-w-3xl">
+      <PageHeader
+        title={
+          <>
+            Compte <PageHeader.Highlight>administrateur</PageHeader.Highlight>
+          </>
+        }
+      />
+      <GlassCard className="p-6 sm:p-8 flex flex-col gap-4">
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Le compte administrateur ne peut pas payer de formule. Les formules se souscrivent depuis un compte client.
+        </p>
+        <Link
+          to="/app"
+          className="self-start min-h-[44px] inline-flex items-center gap-2 px-5 rounded-xl text-sm font-semibold"
+          style={{ background: "#047857", color: "#fff" }}
+        >
+          Retour à l&apos;accueil
+        </Link>
+      </GlassCard>
+    </div>
+  );
+}
+
 // Désactivable sans redéploiement côté base (app_settings.founder_pricing),
 // et masquable côté front par VITE_FOUNDER_PRICING=false.
 const FOUNDER_UI_ENABLED = import.meta.env.VITE_FOUNDER_PRICING !== "false";
@@ -81,8 +109,10 @@ export default function UpgradePage({ onboarding = false }: { onboarding?: boole
 
   if (!profile || !beta) return null;
 
+  if (profile.isAdmin) return <AdminNotice />;
+
   // Phase de test : rien n'est en vente, la page présente le test à la place
-  // des formules (admins compris).
+  // des formules.
   if (beta.active && !onboarding) return <BetaTestNotice beta={beta} />;
 
   // Offre de fin de test (-30 % sur Essentiel et Pro) pour les comptes créés
