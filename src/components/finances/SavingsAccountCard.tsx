@@ -12,6 +12,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { AddMovementModal } from "@/components/finances/AddMovementModal";
 import { NewSavingsAccountModal } from "@/components/finances/NewSavingsAccountModal";
 import type { SavingsAccount } from "@/types/budget";
+import { todayLocal } from "@/lib/timezones";
 
 const dateFormatter = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
 
@@ -61,7 +62,7 @@ export function SavingsAccountCard({ account, color, onChanged }: SavingsAccount
     if (!user || suggestedAmount <= 0) return;
     setAddingSuggested(true);
     try {
-      await createSavingsMovement(user.id, account.id, suggestedAmount, new Date().toISOString().slice(0, 10));
+      await createSavingsMovement(user.id, account.id, suggestedAmount, todayLocal());
       refetch();
       onChanged();
     } finally {

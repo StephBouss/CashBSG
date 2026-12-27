@@ -5,6 +5,7 @@ import { AmountInput } from "@/components/ui/AmountInput";
 import { useAuth } from "@/hooks/useAuth";
 import { createSavingsMovement } from "@/hooks/useSavingsMovements";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
+import { todayLocal } from "@/lib/timezones";
 
 interface AddMovementModalProps {
   accountId: string;
@@ -17,7 +18,7 @@ export function AddMovementModal({ accountId, accountNom, onClose, onCreated }: 
   const { user } = useAuth();
   const [sens, setSens] = useState<"depot" | "retrait">("depot");
   const [montant, setMontant] = useState<number | undefined>(undefined);
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(todayLocal);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEscapeKey(onClose);

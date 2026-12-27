@@ -5,6 +5,7 @@ import type { TrackedExpense } from "@/types/budget";
 import { useAuth } from "@/hooks/useAuth";
 import { LIVE_QUERY_OPTIONS } from "@/lib/queryConfig";
 import { softDelete } from "@/lib/softDelete";
+import { todayLocal } from "@/lib/timezones";
 
 export function useTrackedExpenses() {
   const { user } = useAuth();
@@ -62,7 +63,7 @@ export interface TrackedExpenseInput {
 }
 
 export async function createTrackedExpense(userId: string, input: TrackedExpenseInput) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLocal();
   const { error } = await supabase.from("expenses").insert({
     user_id: userId,
     nom: input.nom,

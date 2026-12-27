@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Icon } from "@/components/ui/Icon";
@@ -12,6 +12,8 @@ import {
   useSpendingChallenge,
   useStartSpendingChallenge,
 } from "@/hooks/useGrowth";
+import { useTrackedExpenses } from "@/hooks/useExpenseTracker";
+import { challengeSegments, type ChallengeDayState } from "@/lib/challengeProgress";
 
 const DISMISS_KEY = "iwadu_challenge_dismissed";
 
@@ -38,6 +40,23 @@ const onActionButton = {
   boxShadow: "0 6px 16px rgba(4,120,87,0.25)",
 };
 
+/** Segment du défi : la forme et la couleur distinguent les trois états. */
+function segmentStyle(state: ChallengeDayState): CSSProperties {
+  if (state === "note") return { background: "var(--color-primary)" };
+  if (state === "manque")
+    return {
+      background:
+        "repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-foreground) 30%, transparent) 0 3px, transparent 3px 6px)",
+    };
+  return { background: "transparent", border: "1px dashed color-mix(in srgb, var(--color-foreground) 35%, transparent)" };
+}
+
+const SEGMENT_LABEL: Record<ChallengeDayState, string> = {
+  note: "noté",
+  manque: "passé sans note",
+  avenir: "à venir",
+};
+
 const primaryButton = {
   background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))",
 };
@@ -53,6 +72,7 @@ export function SpendingChallengeCard() {
   const [dismissed, setDismissed] = useState(readDismissed);
   const { data: profile } = useProfile();
   const aiConsent = !!profile?.aiConsentAt;
+  const { data: tracked = [] } = useTrackedExpenses();
 
   const day = challenge ? challengeDay(challenge.startDate, new Date()) : 0;
   const reviewDue = !!challenge && (day >= 7 || challenge.status === "completed");
@@ -112,6 +132,11 @@ export function SpendingChallengeCard() {
   // 2) Défi en cours (jours 1 à 6)
   if (!reviewDue) {
     const current = Math.max(1, Math.min(day, 7));
+    const { days, noted } = challengeSegments(
+      challenge.startDate,
+      new Date(),
+      tracked.map((t) => t.createdAt)
+    );
     return (
       <GlassCard solid="action" shine className="p-4 sm:p-5 mb-5">
         <div className="flex items-center justify-between gap-3">
@@ -125,21 +150,18 @@ export function SpendingChallengeCard() {
             Noter une dépense
           </Link>
         </div>
-        <div className="mt-3 flex gap-1" aria-hidden="true">
-          {Array.from({ length: 7 }, (_, i) => (
-            <span
-              key={i}
-              className="h-1.5 flex-1 rounded-full"
-              style={{
-                background:
-                  i < current
-                    ? "var(--color-primary)"
-                    : "color-mix(in srgb, var(--color-primary) 20%, transparent)",
-              }}
-            />
+        <ol
+          className="mt-3 flex gap-1"
+          aria-label={`Jours du défi : ${days.map((d, i) => `jour ${i + 1} ${SEGMENT_LABEL[d]}`).join(", ")}`}
+        >
+          {days.map((state, i) => (
+            <li key={i} className={`flex-1 rounded-full ${state === "note" ? "h-2" : "h-1.5 self-center"}`} style={segmentStyle(state)} />
           ))}
-        </div>
-        <p className="text-xs text-muted-foreground mt-2">
+        </ol>
+        <p className="text-xs font-medium text-foreground mt-2">
+          {noted} jour{noted > 1 ? "s" : ""} noté{noted > 1 ? "s" : ""} sur 7
+        </p>
+        <p className="text-xs text-muted-foreground mt-0.5">
           Encore {7 - current} jour{7 - current > 1 ? "s" : ""} avant votre bilan « Où part mon argent ? ».
         </p>
       </GlassCard>

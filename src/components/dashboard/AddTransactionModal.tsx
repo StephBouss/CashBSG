@@ -14,6 +14,7 @@ import { createIncome } from "@/hooks/useIncomes";
 import { createRecurringTransaction, RECURRING_QUERY_KEY } from "@/hooks/useRecurringTransactions";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { earliestRecurrenceStart, isRecurrenceFrequence, monthEnd } from "@/lib/recurrence";
+import { todayLocal } from "@/lib/timezones";
 
 const schema = z
   .object({
@@ -28,7 +29,7 @@ const schema = z
   })
   .superRefine((values, ctx) => {
     if (values.mode !== "recurrent") return;
-    if (values.date && values.date < earliestRecurrenceStart(new Date().toISOString().slice(0, 10))) {
+    if (values.date && values.date < earliestRecurrenceStart(todayLocal())) {
       ctx.addIssue({
         code: "custom",
         path: ["date"],
@@ -73,7 +74,7 @@ export function AddTransactionModal({ onClose, onCreated, defaultType = "depense
   } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      date: new Date().toISOString().slice(0, 10),
+      date: todayLocal(),
       mode: "ponctuel",
       frequence: "mensuel",
       sansFin: true,

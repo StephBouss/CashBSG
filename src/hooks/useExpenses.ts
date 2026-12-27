@@ -6,6 +6,7 @@ import type { Expense } from "@/types/budget";
 import { useAuth } from "@/hooks/useAuth";
 import { LIVE_QUERY_OPTIONS } from "@/lib/queryConfig";
 import { softDelete } from "@/lib/softDelete";
+import { todayLocal } from "@/lib/timezones";
 
 export interface UseExpensesOptions {
   /** Désactivez pour les appels secondaires (ex: mois de comparaison) afin
@@ -142,7 +143,7 @@ export function useOverdueExpenses(limit = 100) {
 export async function markExpensePaid(expenseId: string, paidAt?: string) {
   const { error } = await supabase.rpc("mark_expense_paid", {
     p_expense_id: expenseId,
-    p_paid_at: paidAt ?? new Date().toISOString().slice(0, 10),
+    p_paid_at: paidAt ?? todayLocal(),
   });
 
   if (error) throw error;

@@ -76,12 +76,12 @@ export function Header({ onOpenMenu, showNotifications = true }: HeaderProps) {
       {/* Right side */}
       <div className="flex items-center gap-3 md:gap-4 flex-shrink-0">
         {/* Notification */}
-        <div className={showNotifications ? "hidden sm:block relative" : "hidden"}>
+        <div className={showNotifications ? "relative" : "hidden"}>
           <button
             type="button"
             aria-label="Notifications"
             onClick={() => setNotifOpen((o) => !o)}
-            className="relative w-9 h-9 rounded-lg flex items-center justify-center"
+            className="relative w-11 h-11 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center"
             style={{
               background: "rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.6)",
               border: "1px solid rgba(var(--glass-r),var(--glass-g),var(--glass-b),0.75)",
@@ -103,22 +103,24 @@ export function Header({ onOpenMenu, showNotifications = true }: HeaderProps) {
               {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- fond de fermeture au clic, équivalent clavier via Échap (useEscapeKey) */}
               <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
               <div
-                className="absolute right-0 top-11 z-50 w-80 rounded-xl overflow-hidden"
+                // Mobile : panneau fixe sur toute la largeur (marges de 8 px) pour
+                // ne jamais déborder ; à partir de sm, ancré sous la cloche.
+                className="fixed left-2 right-2 top-16 z-50 rounded-xl overflow-hidden sm:absolute sm:left-auto sm:right-0 sm:top-11 sm:w-80"
                 style={{
-                  background: "rgba(255,255,255,0.98)",
+                  background: "color-mix(in srgb, var(--color-background) 97%, transparent)",
                   backdropFilter: "blur(40px)",
-                  border: "1px solid rgba(0,0,0,0.08)",
+                  border: "1px solid var(--divider)",
                   boxShadow: "0 16px 48px rgba(0,0,0,0.18)",
                 }}
               >
-                <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
-                  <p className="text-sm font-semibold" style={{ color: "#111827" }}>Notifications</p>
+                <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "var(--divider)" }}>
+                  <p className="text-sm font-semibold text-foreground">Notifications</p>
                   {unreadCount > 0 && (
                     <button
                       type="button"
                       onClick={() => markAllRead.mutate()}
-                      className="text-xs"
-                      style={{ color: "var(--color-primary)" }}
+                      className="text-xs font-medium min-h-[44px] sm:min-h-0"
+                      style={{ color: "var(--accent-text)" }}
                     >
                       Tout marquer comme lu
                     </button>
@@ -126,7 +128,7 @@ export function Header({ onOpenMenu, showNotifications = true }: HeaderProps) {
                 </div>
                 <div className="max-h-80 overflow-y-auto">
                   {notifications.length === 0 ? (
-                    <p className="text-xs px-4 py-6 text-center" style={{ color: "#6B7280" }}>
+                    <p className="text-xs px-4 py-6 text-center text-muted-foreground">
                       Aucune notification.
                     </p>
                   ) : (
@@ -137,13 +139,13 @@ export function Header({ onOpenMenu, showNotifications = true }: HeaderProps) {
                         onClick={() => !n.read && markRead.mutate(n.id)}
                         className="w-full text-left px-4 py-3 border-b"
                         style={{
-                          borderColor: "rgba(0,0,0,0.04)",
-                          background: n.read ? "transparent" : "rgba(16,185,129,0.06)",
+                          borderColor: "var(--divider)",
+                          background: n.read ? "transparent" : "color-mix(in srgb, var(--color-primary) 10%, transparent)",
                         }}
                       >
-                        <p className="text-xs font-semibold" style={{ color: "#111827" }}>{n.title}</p>
-                        <p className="text-xs mt-0.5" style={{ color: "#6B7280" }}>{n.message}</p>
-                        <p className="text-[10px] mt-1" style={{ color: "#9CA3AF" }}>
+                        <p className="text-xs font-semibold text-foreground">{n.title}</p>
+                        <p className="text-xs mt-0.5 text-muted-foreground">{n.message}</p>
+                        <p className="text-[10px] mt-1 text-muted-foreground">
                           {notifTimeFormatter.format(new Date(n.createdAt))}
                         </p>
                       </button>
