@@ -77,6 +77,14 @@ export default function PolitiqueConfidentialitePage() {
             des dépenses notées pendant le défi sont transmis à l&apos;assistant IA.
           </li>
           <li>
+            Jeux et habitudes (série, baobab) : pour chaque jour où vous utilisez l&apos;application, la date et le
+            type d&apos;action (opération notée ou « Rien dépensé aujourd&apos;hui »), jamais le montant ; vos
+            réglages (jeux activés ou non, rappel du soir et son heure, version du parcours guidé déjà vue). Ces
+            données servent uniquement à calculer votre série et votre baobab, ne sont visibles par aucun autre
+            utilisateur, et sont supprimées avec votre compte. Vous pouvez couper les jeux à tout moment dans
+            « Paramètres ».
+          </li>
+          <li>
             Avis de la phase de test, si vous remplissez le formulaire « Donner mon avis » : nom, pays, vos
             impressions et suggestions, vos notes, et vos réponses facultatives (profil, outils de budget, moyens de
             paiement préférés, prix acceptable). Ils servent uniquement à améliorer Iwadu Cash et à étudier les

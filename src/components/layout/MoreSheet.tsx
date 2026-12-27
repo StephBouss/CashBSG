@@ -5,12 +5,14 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useBetaTest } from "@/hooks/useBetaTest";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
+import { useGamificationSwitch } from "@/hooks/useGamification";
 
 /** Panneau du bas « Plus » : les pages qui ne tiennent pas dans la barre mobile. */
 export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { signOut } = useAuth();
   const { data: profile } = useProfile();
   const { data: beta } = useBetaTest();
+  const { data: gamesOn = false } = useGamificationSwitch();
   useEscapeKey(onClose);
   if (!open) return null;
   const upgrade = upgradeLink({ betaActive: !!beta?.active, plan: profile?.plan });
@@ -31,7 +33,7 @@ export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => voi
       >
         <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-black/15" />
         <div className="grid grid-cols-3 gap-2">
-          {moreSheetItems().map((item) => (
+          {moreSheetItems({ gamesOn }).map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

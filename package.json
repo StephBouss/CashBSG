@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:security": "vitest run --config vite.security.config.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:mock": "playwright test -c playwright.mock.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",

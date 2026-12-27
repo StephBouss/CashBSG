@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useClaimPendingReferral } from "@/hooks/useGrowth";
 import { useBetaTest } from "@/hooks/useBetaTest";
+import { useStreakAutoRefresh } from "@/hooks/useGamification";
 import { CHOOSE_PLAN_PATH } from "@/lib/plan";
 import { missingProfileFields } from "@/lib/profileIdentity";
 
@@ -24,7 +25,7 @@ const CompleteProfileModal = lazy(() =>
 );
 
 // Données recalculées après un ajout depuis le bouton « + » mobile.
-const AFTER_ADD_KEYS = ["incomes", "expenses", "financial-summary", "monthly-trend", "overdue-expenses", "onboarding-counts"];
+const AFTER_ADD_KEYS = ["incomes", "expenses", "financial-summary", "monthly-trend", "overdue-expenses", "onboarding-counts", "streak"];
 
 export function AppLayout() {
   const { user, loading } = useAuth();
@@ -36,6 +37,8 @@ export function AppLayout() {
   const { data: beta, isLoading: betaLoading } = useBetaTest();
   // Lien de parrainage mémorisé à l'inscription : transmis une fois connecté.
   useClaimPendingReferral();
+  // Série du jour relue après chaque écriture, sur tous les écrans.
+  useStreakAutoRefresh();
 
   if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;

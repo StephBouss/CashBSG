@@ -14,6 +14,8 @@ import { canExport, effectivePlan } from "@/lib/plan";
 import { LANGUAGES, CURRENCIES } from "@/lib/preferences";
 import type { CurrencyOption, LanguageOption } from "@/lib/preferences";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { HabitsSettings } from "@/components/settings/HabitsSettings";
+import { useGamificationSwitch } from "@/hooks/useGamification";
 
 function SettingsSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -260,6 +262,7 @@ export default function SettingsPage() {
   const setAiConsent = useSetAiConsent();
   const updatePreferences = useUpdateProfilePreferences();
   const navigate = useNavigate();
+  const { data: gamesOn } = useGamificationSwitch();
 
   const { data: catalog } = usePlanCatalog();
   const csvAllowed = canExport(findPlanEntry(catalog, profile ? effectivePlan(profile.plan, profile.planExpiresAt) : "free"));
@@ -380,6 +383,15 @@ export default function SettingsPage() {
 
           <SettingsRow icon="bell" label="Notifications" desc="Gérez vos alertes" badge="Bientôt disponible" />
         </SettingsSection>
+
+        {/* Habitudes et rappels (jeux) */}
+        {gamesOn && (
+          <div id="habitudes">
+            <SettingsSection title="Habitudes et rappels">
+              <HabitsSettings />
+            </SettingsSection>
+          </div>
+        )}
 
         {/* Parrainage */}
         <SettingsSection title="Parrainage">
