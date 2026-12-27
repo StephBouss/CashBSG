@@ -7,11 +7,14 @@ export interface MockState {
   tourSeen: number;
   todayDone: boolean;
   theme: string;
+  /** Jeu de la semaine : fermé, question prête, ou déjà répondu. */
+  guess: "closed" | "question" | "answered";
+  guessValue: number | null;
   calls: { name: string; body: unknown }[];
 }
 
 export function defaultState(p: Partial<MockState> = {}): MockState {
-  return { gamesOn: true, enabled: true, tourSeen: 0, todayDone: false, theme: "default", calls: [], ...p };
+  return { gamesOn: true, enabled: true, tourSeen: 0, todayDone: false, theme: "default", guess: "closed", guessValue: null, calls: [], ...p };
 }
 
 const USER_ID = "00000000-0000-4000-8000-000000000001";
@@ -90,8 +93,19 @@ function engagement(s: MockState) {
     reminder_enabled: false,
     reminder_hour: 19,
     tour_seen_version: s.tourSeen,
-    tour_latest_version: 1,
+    tour_latest_version: 2,
   };
+}
+
+const WEEK = "2027-03-01";
+function weekly(s: MockState) {
+  if (s.guess === "closed") return { status: "closed", opens_on: "2027-03-07", last_result: null };
+  if (s.guess === "question") return { status: "question", week_start: WEEK, kind: "category", category_name: "Transport" };
+  const guess = s.guessValue ?? 10000;
+  const actual = 14500;
+  const gap = Math.abs(guess - actual) / actual;
+  const label = gap <= 0.1 ? "En plein dans le mille !" : gap <= 0.25 ? "Tout près !" : gap <= 0.5 ? "Pas loin." : "Surprise !";
+  return { status: "answered", week_start: WEEK, kind: "category", category_name: "Transport", guess, actual, label };
 }
 
 function rpc(name: string, body: Record<string, unknown>, s: MockState): unknown {
@@ -111,6 +125,12 @@ function rpc(name: string, body: Record<string, unknown>, s: MockState): unknown
     case "mark_tour_seen":
       s.tourSeen = Number(body.p_version);
       return engagement(s);
+    case "get_weekly_guess":
+      return weekly(s);
+    case "submit_weekly_guess":
+      s.guess = "answered";
+      s.guessValue = Number(body.p_amount);
+      return weekly(s);
     case "get_beta_test":
       return [{ active: false, ends_at: null, ai_weekly_limit: null, offer_active: false, offer_discount_pct: 0, offer_months: 0, offer_plans: [], offer_valid_until: null }];
     default:

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -8,10 +8,24 @@ import { useGamesActive, useSetEngagement, useStreak } from "@/hooks/useGamifica
 import { useOnboardingStatus } from "@/hooks/useOnboardingStatus";
 import { useSpendingChallenge, useStartSpendingChallenge } from "@/hooks/useGrowth";
 import { TOUR_REPLAY_PARAM } from "@/hooks/useGuidedTour";
+import { useWeeklyGuess, type WeeklyGuess } from "@/hooks/useWeeklyGuess";
+import { GUESS_OPENS, NOT_ENOUGH_TEXT } from "@/lib/weeklyGuess";
 import { nextStageSentence, treeProgress, TREE_STAGES } from "@/lib/baobab";
 import { CHALLENGE_DAYS, GAME_CARDS, GAMES_FAQ, GAMES_PRINCIPLE, type GameCard, type GameId } from "@/lib/gamesGuide";
 // Même calcul que la carte du défi (jour 1 = lancement, heure de Libreville).
 import { challengeDay } from "../../supabase/functions/_shared/aiCost.ts";
+
+const WeeklyGuessSheet = lazy(() => import("@/components/games/WeeklyGuessSheet"));
+
+function guessStateText(g: WeeklyGuess | undefined): string {
+  if (!g) return "Chargement…";
+  if (g.status === "question") return "Question prête";
+  if (g.status === "answered") return `Votre résultat cette semaine : ${g.label}`;
+  const last = g.status === "closed" || g.status === "not_enough" ? g.lastResult : null;
+  const opens = `Ouvre ${GUESS_OPENS.weekday} à ${GUESS_OPENS.hour} h`;
+  if (g.status === "not_enough") return NOT_ENOUGH_TEXT;
+  return last ? `${opens} · dernier résultat : ${last.label}` : opens;
+}
 
 const primaryClass = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold text-white";
 const primaryStyle = { background: "var(--primary-gradient)" };
@@ -116,6 +130,8 @@ export default function GamesPage() {
   const navigate = useNavigate();
   const [openIds, setOpenIds] = useState<Set<GameId>>(new Set());
   const [showStages, setShowStages] = useState(false);
+  const [guessOpen, setGuessOpen] = useState(false);
+  const { data: guess } = useWeeklyGuess(switchOn && (engagement?.enabled ?? true));
   const handledHash = useRef<string | null>(null);
 
   // Fiche ouverte par son ancre : dépliée, visible, focus sur son titre.
@@ -294,6 +310,27 @@ export default function GamesPage() {
             )
           }
         />
+
+        <GameSheet
+          card={card("devinez")}
+          open={openIds.has("devinez")}
+          onToggle={() => toggle("devinez")}
+          visual={<Icon i="help-circle" size={28} style={{ color: "var(--color-primary)" }} />}
+          state={guessStateText(guess)}
+          action={
+            guess && (guess.status === "question" || guess.status === "answered") ? (
+              <button type="button" className={primaryClass} style={primaryStyle} onClick={() => setGuessOpen(true)}>
+                <Icon i="play-circle" size={16} />
+                {guess.status === "question" ? "Jouer" : "Voir le résultat"}
+              </button>
+            ) : null
+          }
+        />
+        {guessOpen && guess && (guess.status === "question" || guess.status === "answered") && (
+          <Suspense fallback={null}>
+            <WeeklyGuessSheet state={guess} onClose={() => setGuessOpen(false)} />
+          </Suspense>
+        )}
 
         <GlassCard className="p-4 sm:p-5">
           <h2 className="font-headings text-lg font-semibold text-foreground">Questions fréquentes</h2>

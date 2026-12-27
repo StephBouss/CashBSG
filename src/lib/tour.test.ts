@@ -6,7 +6,7 @@ const base = {
   gamesActive: true,
   onboardingComplete: true,
   seenVersion: 0,
-  serverLatest: 1,
+  serverLatest: 2,
   otherDialogOpen: false,
   saveFailedThisSession: false,
   autoStarts: 0,
@@ -20,13 +20,14 @@ describe("parcours guidé : étapes à montrer", () => {
   });
 
   it("utilisateur déjà passé : rien en automatique, tout en « Revoir »", () => {
-    expect(tourStepsToShow({ mode: "auto", seenVersion: 1, todayDone: false })).toEqual([]);
+    expect(tourStepsToShow({ mode: "auto", seenVersion: 2, todayDone: false })).toEqual([]);
     expect(tourStepsToShow({ mode: "replay", seenVersion: 1, todayDone: false })).toHaveLength(TOUR_STEPS.length);
   });
 
   it("nouvelle version : seulement la nouvelle étape", () => {
-    const steps: TourStep[] = [...TOUR_STEPS, { id: "devinez", version: 2, target: null, title: "t", text: "x" }];
-    expect(tourStepsToShow({ mode: "auto", seenVersion: 1, todayDone: false, steps }).map((s) => s.id)).toEqual(["devinez"]);
+    expect(tourStepsToShow({ mode: "auto", seenVersion: 1, todayDone: false }).map((s) => s.id)).toEqual(["devinez"]);
+    const steps: TourStep[] = [...TOUR_STEPS, { id: "rappel", version: 3, target: null, title: "t", text: "x" }];
+    expect(tourStepsToShow({ mode: "auto", seenVersion: 2, todayDone: false, steps }).map((s) => s.id)).toEqual(["rappel"]);
     expect(tourStepsToShow({ mode: "auto", seenVersion: 0, todayDone: false, steps })).toHaveLength(steps.length);
   });
 
@@ -51,7 +52,8 @@ describe("parcours guidé : lancement automatique", () => {
     expect(shouldAutoStartTour({ ...base, otherDialogOpen: true })).toBe(false);
   });
   it("déjà vu, ou échec d'enregistrement dans la session : pas de relance", () => {
-    expect(shouldAutoStartTour({ ...base, seenVersion: 1 })).toBe(false);
+    expect(shouldAutoStartTour({ ...base, seenVersion: 2 })).toBe(false);
+    expect(shouldAutoStartTour({ ...base, seenVersion: 1 })).toBe(true);
     expect(shouldAutoStartTour({ ...base, saveFailedThisSession: true })).toBe(false);
   });
   it("interrompu : reproposé une seule fois", () => {
@@ -59,9 +61,9 @@ describe("parcours guidé : lancement automatique", () => {
     expect(shouldAutoStartTour({ ...base, autoStarts: 2 })).toBe(false);
   });
   it("version enregistrée bornée par le serveur", () => {
-    expect(tourVersionToSave(1)).toBe(1);
     expect(tourVersionToSave(0)).toBe(0);
-    expect(tourVersionToSave(9)).toBe(1);
+    expect(tourVersionToSave(9)).toBe(2);
+    expect(tourVersionToSave(1)).toBe(1);
     expect(shouldAutoStartTour({ ...base, serverLatest: 0 })).toBe(false);
   });
 });

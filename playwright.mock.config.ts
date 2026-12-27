@@ -15,6 +15,8 @@ export default defineConfig({
   testDir: "./e2e-mock",
   outputDir: "./test-results/mock",
   fullyParallel: false,
+  // Parcours complets avec une capture par étape : plus longs que 30 s.
+  timeout: 90_000,
   workers: 1,
   retries: 0,
   reporter: [["list"]],

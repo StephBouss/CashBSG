@@ -5,6 +5,8 @@ import { GAME_CARDS, GAMES_FAQ, REMINDER_HOURS, REST_DAYS_PER_MONTH, TOUR_STEPS,
 import { COUNTRY_TIMEZONES } from "@/lib/timezones";
 
 const sql = readFileSync("supabase/migrations/20261228090000_gamification_serie_baobab.sql", "utf8");
+// tour_latest_version() est redéfinie par chaque lot : la dernière migration fait foi.
+const latestTourSql = readFileSync("supabase/migrations/20261229090000_gamification_devinez.sql", "utf8");
 
 describe("guide des jeux : mêmes règles que le SQL", () => {
   it("jours de repos par mois", () => {
@@ -25,7 +27,9 @@ describe("guide des jeux : mêmes règles que le SQL", () => {
   });
 
   it("version du parcours", () => {
-    const body = sql.match(/function public\.tour_latest_version\(\)[\s\S]*?\$\$([\s\S]*?)\$\$/)?.[1] ?? "";
+    // La dernière définition fait foi (le bloc Rollback de l'en-tête en contient une plus ancienne).
+    const bodies = [...latestTourSql.matchAll(/create or replace function public\.tour_latest_version\(\)[\s\S]*?\$\$([\s\S]*?)\$\$/g)];
+    const body = bodies[bodies.length - 1]?.[1] ?? "";
     expect(body).toMatch(new RegExp(`\\b${TOUR_VERSION}\\b`));
     expect(Math.max(...TOUR_STEPS.map((s) => s.version))).toBe(TOUR_VERSION);
   });
@@ -45,7 +49,7 @@ describe("guide des jeux : fiches complètes", () => {
       expect(c.steps.length).toBeGreaterThanOrEqual(3);
       expect(c.benefit.length).toBeGreaterThan(10);
     }
-    expect(GAME_CARDS.map((c) => c.id)).toEqual(["serie", "baobab", "defi-7-jours"]);
+    expect(GAME_CARDS.map((c) => c.id)).toEqual(["serie", "baobab", "defi-7-jours", "devinez"]);
   });
 
   it("les textes citent les constantes", () => {
